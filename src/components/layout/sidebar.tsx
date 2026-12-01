@@ -9,6 +9,7 @@ import {
   ShoppingCart,
   FileText,
   Users,
+  Wallet,
   Store,
   Menu,
   X,
@@ -21,6 +22,7 @@ const navItems = [
   { href: "/sales", label: "Sales", icon: ShoppingCart },
   { href: "/invoices", label: "Invoices", icon: FileText },
   { href: "/customers", label: "Customers", icon: Users },
+  { href: "/expenses", label: "Expenses", icon: Wallet },
 ];
 
 export function Sidebar() {
