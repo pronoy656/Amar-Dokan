@@ -184,6 +184,11 @@ function DashboardPreview() {
   );
 }
 
+async function CopyrightYear() {
+  "use cache";
+  return new Date().getFullYear();
+}
+
 export default function HomePage() {
   return (
     <div className="flex min-h-screen flex-col">
@@ -205,13 +210,16 @@ export default function HomePage() {
             <a href="#pricing" className="text-muted-foreground hover:text-foreground">
               Pricing
             </a>
+            <Link href="/portal" className="font-semibold text-emerald-700 hover:text-emerald-800">
+              Customer Portal
+            </Link>
           </nav>
           <div className="flex items-center gap-2">
-            <Button variant="ghost" asChild>
-              <Link href="/login">Sign in</Link>
+            <Button variant="ghost" nativeButton={false} render={<Link href="/login" />}>
+              Sign in
             </Button>
-            <Button asChild>
-              <Link href="/register">Get started</Link>
+            <Button nativeButton={false} render={<Link href="/register" />}>
+              Get started
             </Button>
           </div>
         </div>
@@ -239,20 +247,20 @@ export default function HomePage() {
             <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Button
                 size="lg"
-                asChild
+                nativeButton={false}
+                render={<Link href="/register" />}
                 className="bg-amber-400 font-semibold text-emerald-950 hover:bg-amber-300"
               >
-                <Link href="/register">
-                  Start free <ArrowRight className="ml-2 h-4 w-4" />
-                </Link>
+                Start free <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
               <Button
                 size="lg"
                 variant="outline"
-                asChild
+                nativeButton={false}
+                render={<Link href="/login" />}
                 className="border-white/40 bg-white/10 text-white hover:bg-white/20 hover:text-white"
               >
-                <Link href="/login">Try the demo</Link>
+                Try the demo
               </Button>
             </div>
             <p className="mt-4 text-sm text-emerald-50/80">
@@ -349,8 +357,13 @@ export default function HomePage() {
                     <li className="flex gap-2"><Check className="h-4 w-4 text-emerald-600" /> Sales & stock tracking</li>
                     <li className="flex gap-2"><Check className="h-4 w-4 text-emerald-600" /> Customer due list</li>
                   </ul>
-                  <Button variant="outline" className="w-full" asChild>
-                    <Link href="/register">Start free</Link>
+                  <Button
+                    variant="outline"
+                    className="w-full"
+                    nativeButton={false}
+                    render={<Link href="/register" />}
+                  >
+                    Start free
                   </Button>
                 </CardContent>
               </Card>
@@ -371,8 +384,12 @@ export default function HomePage() {
                     <li className="flex gap-2"><Check className="h-4 w-4 text-emerald-600" /> Staff accounts</li>
                     <li className="flex gap-2"><Check className="h-4 w-4 text-emerald-600" /> Priority support</li>
                   </ul>
-                  <Button className="w-full" asChild>
-                    <Link href="/register">Start Pro trial</Link>
+                  <Button
+                    className="w-full"
+                    nativeButton={false}
+                    render={<Link href="/register" />}
+                  >
+                    Start Pro trial
                   </Button>
                 </CardContent>
               </Card>
@@ -392,12 +409,11 @@ export default function HomePage() {
             </p>
             <Button
               size="lg"
-              asChild
+              nativeButton={false}
+              render={<Link href="/register" />}
               className="mt-8 bg-amber-400 font-semibold text-emerald-950 hover:bg-amber-300"
             >
-              <Link href="/register">
-                Create free account <ArrowRight className="ml-2 h-4 w-4" />
-              </Link>
+              Create free account <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
           </div>
         </section>
@@ -411,7 +427,7 @@ export default function HomePage() {
             </span>
             Amar Dokan
           </div>
-          <p>© {new Date().getFullYear()} Amar Dokan. Built for small shops in Bangladesh.</p>
+          <p>© <CopyrightYear /> Amar Dokan. Built for small shops in Bangladesh.</p>
         </div>
       </footer>
     </div>

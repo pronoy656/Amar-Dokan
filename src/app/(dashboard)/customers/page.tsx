@@ -35,7 +35,7 @@ export default function CustomersPage() {
         </Button>
       </div>
 
-      <div className="rounded-xl border">
+      <div className="rounded-xl border bg-card shadow-xs">
         <Table>
           <TableHeader>
             <TableRow>

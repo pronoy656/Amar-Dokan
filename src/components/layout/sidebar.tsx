@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { signOut } from "next-auth/react";
 import {
   LayoutDashboard,
   Package,
@@ -10,92 +11,259 @@ import {
   FileText,
   Users,
   Wallet,
+  ShieldCheck,
   Store,
   Menu,
   X,
+  LogOut,
+  Plus,
+  ExternalLink,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
-const navItems = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/products", label: "Products", icon: Package },
-  { href: "/sales", label: "Sales", icon: ShoppingCart },
-  { href: "/invoices", label: "Invoices", icon: FileText },
-  { href: "/customers", label: "Customers", icon: Users },
-  { href: "/expenses", label: "Expenses", icon: Wallet },
+const navSections = [
+  {
+    title: "Overview",
+    items: [
+      { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+    ],
+  },
+  {
+    title: "Store & POS",
+    items: [
+      { href: "/sales", label: "New Sale (POS)", icon: ShoppingCart },
+      { href: "/products", label: "Products", icon: Package },
+      { href: "/invoices", label: "Invoices", icon: FileText },
+    ],
+  },
+  {
+    title: "Accounts",
+    items: [
+      { href: "/customers", label: "Customers (বাকি)", icon: Users },
+      { href: "/expenses", label: "Expenses", icon: Wallet },
+    ],
+  },
+  {
+    title: "Administration",
+    items: [
+      { href: "/admin", label: "Admin Panel", icon: ShieldCheck },
+      { href: "/portal", label: "Customer Portal", icon: ExternalLink },
+    ],
+  },
 ];
 
-export function Sidebar() {
+const pageTitles: Record<string, { title: string; subtitle: string }> = {
+  "/dashboard": {
+    title: "Dashboard Overview",
+    subtitle: "Daily sales, stock health and customer dues at a glance",
+  },
+  "/sales": {
+    title: "Point of Sale",
+    subtitle: "Create quick bills and update inventory automatically",
+  },
+  "/products": {
+    title: "Product Catalog",
+    subtitle: "Manage pricing, stock counts and low-stock alerts",
+  },
+  "/invoices": {
+    title: "Invoices & Billing",
+    subtitle: "Track paid, partial and due customer invoices",
+  },
+  "/customers": {
+    title: "Customers & বাকি",
+    subtitle: "Monitor customer profiles and outstanding dues",
+  },
+  "/expenses": {
+    title: "Shop Expenses",
+    subtitle: "Record rent, utility bills and daily operating costs",
+  },
+  "/admin": {
+    title: "Admin Control Center",
+    subtitle: "Shop profile, staff roles, permissions and system settings",
+  },
+};
+
+export function DashboardShell({
+  accountSlot,
+  children,
+}: {
+  accountSlot: ReactNode;
+  children: ReactNode;
+}) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
-  return (
-    <>
-      {/* Mobile top bar */}
-      <header className="fixed inset-x-0 top-0 z-40 flex h-16 items-center gap-2 border-b bg-background px-4 lg:hidden">
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          aria-label="Open menu"
-          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border hover:bg-muted"
-        >
-          <Menu className="h-5 w-5" />
-        </button>
-        <Store className="h-6 w-6" />
-        <span className="text-lg font-semibold">Amar Dokan</span>
-      </header>
+  const activeMeta =
+    Object.entries(pageTitles).find(
+      ([prefix]) => pathname === prefix || pathname.startsWith(prefix + "/")
+    )?.[1] ?? {
+      title: "Amar Dokan",
+      subtitle: "Shop management admin panel",
+    };
 
-      {/* Backdrop */}
+  return (
+    <div className="flex min-h-screen bg-muted/30">
+      {/* Mobile Backdrop */}
       {open && (
         <div
-          className="fixed inset-0 z-40 bg-black/50 lg:hidden"
+          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-xs lg:hidden"
           onClick={() => setOpen(false)}
           aria-hidden="true"
         />
       )}
 
+      {/* Sidebar */}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-64 shrink-0 flex-col border-r bg-background transition-transform duration-300 lg:static lg:z-auto lg:translate-x-0",
+          "fixed inset-y-0 left-0 z-50 flex w-72 shrink-0 flex-col bg-emerald-950 text-emerald-50 shadow-xl transition-transform duration-300 lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:translate-x-0",
           open ? "translate-x-0" : "-translate-x-full"
         )}
       >
-        <div className="flex h-16 items-center gap-2 border-b px-6">
-          <Store className="h-6 w-6" />
-          <span className="text-lg font-semibold">Amar Dokan</span>
+        {/* Brand Header */}
+        <div className="flex h-16 items-center gap-3 border-b border-white/10 px-5">
+          <Link
+            href="/dashboard"
+            onClick={() => setOpen(false)}
+            className="flex items-center gap-2.5"
+          >
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500 text-emerald-950 shadow-sm">
+              <Store className="h-5 w-5" />
+            </span>
+            <div>
+              <span className="block text-base font-bold leading-none text-white">
+                Amar Dokan
+              </span>
+              <span className="mt-1 block text-[11px] font-medium text-emerald-300/80">
+                Admin Workspace
+              </span>
+            </div>
+          </Link>
           <button
             type="button"
             onClick={() => setOpen(false)}
             aria-label="Close menu"
-            className="ml-auto inline-flex h-9 w-9 items-center justify-center rounded-lg hover:bg-muted lg:hidden"
+            className="ml-auto inline-flex h-8 w-8 items-center justify-center rounded-lg text-emerald-200 hover:bg-white/10 lg:hidden"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
-        <nav className="flex-1 space-y-1 overflow-y-auto p-4">
-          {navItems.map((item) => {
-            const isActive =
-              pathname === item.href || pathname.startsWith(item.href + "/");
-            const Icon = item.icon;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setOpen(false)}
-                className={cn(
-                  "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-                  isActive
-                    ? "bg-primary text-primary-foreground"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                )}
-              >
-                <Icon className="h-4 w-4" />
-                {item.label}
-              </Link>
-            );
-          })}
+
+        {/* Navigation */}
+        <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-5">
+          {navSections.map((section) => (
+            <div key={section.title} className="space-y-1.5">
+              <p className="px-3 text-[11px] font-semibold tracking-wider text-emerald-300/60 uppercase">
+                {section.title}
+              </p>
+              <div className="space-y-1">
+                {section.items.map((item) => {
+                  const isActive =
+                    pathname === item.href ||
+                    pathname.startsWith(item.href + "/");
+                  const Icon = item.icon;
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setOpen(false)}
+                      className={cn(
+                        "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all",
+                        isActive
+                          ? "bg-emerald-500 text-emerald-950 shadow-sm"
+                          : "text-emerald-100/80 hover:bg-white/10 hover:text-white"
+                      )}
+                    >
+                      <Icon className="h-4 w-4 shrink-0" />
+                      <span>{item.label}</span>
+                      {isActive && (
+                        <span className="ml-auto h-1.5 w-1.5 rounded-full bg-emerald-950" />
+                      )}
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </nav>
+
+        {/* Account & Sign Out */}
+        <div className="space-y-2.5 border-t border-white/10 p-3">
+          {accountSlot}
+          <div className="flex items-center gap-2">
+            <Link
+              href="/"
+              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-white/5 px-3 py-2 text-xs font-medium text-emerald-100/80 transition-colors hover:bg-white/10 hover:text-white"
+            >
+              <ExternalLink className="h-3.5 w-3.5" />
+              Storefront
+            </Link>
+            <button
+              type="button"
+              onClick={() => signOut({ callbackUrl: "/login" })}
+              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-white/5 px-3 py-2 text-xs font-medium text-rose-200 transition-colors hover:bg-rose-500/20 hover:text-rose-100"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              Sign out
+            </button>
+          </div>
+        </div>
       </aside>
-    </>
+
+      {/* Main Content Area */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Top Admin Header */}
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b bg-background/85 px-4 backdrop-blur-md sm:px-6 lg:px-8">
+          <div className="flex min-w-0 items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setOpen(true)}
+              aria-label="Open menu"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border bg-background hover:bg-muted lg:hidden"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold text-foreground sm:text-base">
+                {activeMeta.title}
+              </p>
+              <p className="hidden truncate text-xs text-muted-foreground sm:block">
+                {activeMeta.subtitle}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2">
+            <span className="hidden items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 md:inline-flex">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              BDT (৳) · Live
+            </span>
+            <Button
+              size="sm"
+              variant="outline"
+              nativeButton={false}
+              render={<Link href="/admin" />}
+              className="hidden sm:inline-flex"
+            >
+              <ShieldCheck className="mr-1.5 h-3.5 w-3.5" />
+              Admin
+            </Button>
+            <Button
+              size="sm"
+              nativeButton={false}
+              render={<Link href="/sales" />}
+              className="bg-emerald-600 text-white hover:bg-emerald-700"
+            >
+              <Plus className="mr-1.5 h-3.5 w-3.5" />
+              New Sale
+            </Button>
+          </div>
+        </header>
+
+        <main className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6 lg:p-8">
+          {children}
+        </main>
+      </div>
+    </div>
   );
 }

@@ -39,7 +39,7 @@ export default function InvoicesPage() {
         </Button>
       </div>
 
-      <div className="rounded-xl border">
+      <div className="rounded-xl border bg-card shadow-xs">
         <Table>
           <TableHeader>
             <TableRow>
