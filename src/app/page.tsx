@@ -175,8 +175,8 @@ const dashboardStats = [
 ];
 
 const topProducts = [
-  { icon: Wheat, name: "মিনিকেট চাল ৫ কেজি", sold: "120 টি" },
-  { icon: Milk, name: "সয়াবিন তেল ১ লিটার", sold: "98 টি" },
+  { icon: Wheat, name: "চাল ৫ কেজি", sold: "120 টি" },
+  { icon: Milk, name: "তেল ১ লিটার", sold: "98 টি" },
   { icon: Egg, name: "ডিম (ডজন)", sold: "85 টি" },
 ];
 
@@ -344,8 +344,8 @@ export default function HomePage() {
             </a>
           </nav>
           <Button asChild className="rounded-full bg-violet-600 px-5 hover:bg-violet-700">
-            <Link href="/register">
-              এখনই শুরু করুন <ArrowRight className="ml-1.5 h-4 w-4" />
+            <Link href="/register" className="inline-flex items-center justify-center gap-1.5">
+              এখনই শুরু করুন <ArrowRight className="h-4 w-4 shrink-0" />
             </Link>
           </Button>
         </div>
@@ -385,8 +385,8 @@ export default function HomePage() {
                   asChild
                   className="rounded-full bg-violet-600 px-7 shadow-lg shadow-violet-600/25 hover:bg-violet-700"
                 >
-                  <Link href="/register">
-                    এখনই শুরু করুন <ArrowRight className="ml-2 h-4 w-4" />
+                  <Link href="/register" className="inline-flex items-center justify-center gap-2">
+                    এখনই শুরু করুন <ArrowRight className="h-4 w-4 shrink-0" />
                   </Link>
                 </Button>
                 <Button
@@ -395,8 +395,8 @@ export default function HomePage() {
                   asChild
                   className="rounded-full border-violet-200 px-7 text-violet-700 hover:bg-violet-50 hover:text-violet-800"
                 >
-                  <Link href="/login">
-                    <Play className="mr-2 h-4 w-4 fill-current" /> ডেমো দেখুন
+                  <Link href="/login" className="inline-flex items-center justify-center gap-2">
+                    <Play className="h-4 w-4 shrink-0 fill-current" /> ডেমো দেখুন
                   </Link>
                 </Button>
               </div>
@@ -410,6 +410,7 @@ export default function HomePage() {
                   src="/images/shopkeeper-hero.webp"
                   alt="হাসিমুখে দোকানদার তার দোকানে"
                   fill
+                  sizes="(max-width: 640px) 100vw, 400px"
                   className="object-cover"
                   priority
                 />
@@ -566,8 +567,8 @@ export default function HomePage() {
                 asChild
                 className="shrink-0 rounded-full bg-white px-7 font-semibold text-violet-700 shadow-lg hover:bg-violet-50"
               >
-                <Link href="/register">
-                  এখনই শুরু করুন <ArrowRight className="ml-2 h-4 w-4" />
+                <Link href="/register" className="inline-flex items-center justify-center gap-2">
+                  এখনই শুরু করুন <ArrowRight className="h-4 w-4 shrink-0" />
                 </Link>
               </Button>
             </div>
@@ -615,7 +616,7 @@ export default function HomePage() {
           </div>
         </div>
         <div className="border-t border-violet-100 py-4 text-center text-xs text-violet-950/50">
-          © {new Date().getFullYear()} Amar Dokan. সর্বস্বত্ব সংরক্ষিত।
+          © 2026 Amar Dokan. সর্বস্বত্ব সংরক্ষিত।
         </div>
       </footer>
     </div>
