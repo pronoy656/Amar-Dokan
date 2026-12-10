@@ -1,0 +1,130 @@
+"use client";
+
+import { useMemo, useState, useTransition } from "react";
+import { Search, Pencil, Trash2 } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  ProductFormDialog,
+  type ProductFormValues,
+} from "@/components/products/product-form-dialog";
+import { deleteProduct } from "@/app/(dashboard)/products/actions";
+
+export function ProductsTable({ products }: { products: ProductFormValues[] }) {
+  const [query, setQuery] = useState("");
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [, startTransition] = useTransition();
+
+  const filtered = useMemo(
+    () =>
+      products.filter(
+        (p) =>
+          p.name.toLowerCase().includes(query.toLowerCase()) ||
+          (p.sku ?? "").toLowerCase().includes(query.toLowerCase())
+      ),
+    [products, query]
+  );
+
+  function handleDelete(product: ProductFormValues) {
+    if (!window.confirm(`Delete "${product.name}"? This cannot be undone.`)) {
+      return;
+    }
+    setDeletingId(product.id);
+    startTransition(async () => {
+      await deleteProduct(product.id);
+      setDeletingId(null);
+    });
+  }
+
+  return (
+    <>
+      <div className="relative max-w-sm">
+        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          placeholder="Search by name or SKU..."
+          className="pl-9"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+      </div>
+
+      <div className="rounded-xl border bg-card shadow-xs">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Product</TableHead>
+              <TableHead>SKU</TableHead>
+              <TableHead className="text-right">Purchase</TableHead>
+              <TableHead className="text-right">Selling</TableHead>
+              <TableHead className="text-right">Stock</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead className="text-right">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {filtered.map((product) => {
+              const isLow = product.stock <= product.lowStockAlert;
+              return (
+                <TableRow key={product.id}>
+                  <TableCell className="font-medium">{product.name}</TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {product.sku ?? "—"}
+                  </TableCell>
+                  <TableCell className="text-right">৳{product.purchasePrice}</TableCell>
+                  <TableCell className="text-right">৳{product.sellingPrice}</TableCell>
+                  <TableCell className="text-right">
+                    {product.stock} {product.unit}
+                  </TableCell>
+                  <TableCell>
+                    {isLow ? (
+                      <Badge variant="destructive">Low stock</Badge>
+                    ) : (
+                      <Badge variant="secondary">In stock</Badge>
+                    )}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <ProductFormDialog
+                      product={product}
+                      trigger={
+                        <Button variant="ghost" size="icon" aria-label="Edit product">
+                          <Pencil className="h-4 w-4" />
+                        </Button>
+                      }
+                    />
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label="Delete product"
+                      disabled={deletingId === product.id}
+                      onClick={() => handleDelete(product)}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+            {filtered.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={7} className="py-8 text-center text-muted-foreground">
+                  {products.length === 0
+                    ? "No products yet. Add your first product to get started."
+                    : "No products match your search."}
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
+      </div>
+    </>
+  );
+}
