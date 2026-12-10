@@ -27,6 +27,8 @@ import {
   Star,
   ShieldCheck,
   Zap,
+  Quote,
+  ChevronDown,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -100,6 +102,66 @@ const features = [
     description: "আপনার গ্রাহকদের সম্পূর্ণ তথ্য সংরক্ষণ করুন।",
     chip: "from-fuchsia-500 to-pink-600",
     glow: "group-hover:shadow-fuchsia-200",
+  },
+];
+
+const reviews = [
+  {
+    name: "মোঃ রফিকুল ইসলাম",
+    shop: "রফিক জেনারেল স্টোর, মিরপুর",
+    initial: "র",
+    color: "from-violet-500 to-purple-600",
+    quote:
+      "আগে খাতায় হিসাব রাখতাম, প্রায়ই ভুল হতো। Amar Dokan ব্যবহারের পর থেকে বাকির হিসাব একদম পরিষ্কার — কোন গ্রাহকের কত বাকি এক নজরেই দেখতে পাই।",
+  },
+  {
+    name: "সুমন চন্দ্র দাস",
+    shop: "সুমন মুদি দোকান, নারায়ণগঞ্জ",
+    initial: "স",
+    color: "from-amber-500 to-orange-600",
+    quote:
+      "কোন পণ্য শেষ হয়ে আসছে সেটা আগেই অ্যালার্ট পাই। স্টক ফুরিয়ে যাওয়ার আগেই অর্ডার করতে পারি — বিক্রি আর বন্ধ হয় না।",
+  },
+  {
+    name: "আব্দুল করিম",
+    shop: "করিম স্টোর, চট্টগ্রাম",
+    initial: "ক",
+    color: "from-emerald-500 to-teal-600",
+    quote:
+      "মোবাইল থেকেই সব হিসাব দেখতে পারি। দোকানে না থাকলেও আজকের বিক্রি কত হলো জানতে পারি। আমার মতো ছোট দোকানদারের জন্য একদম পারফেক্ট।",
+  },
+];
+
+const faqs = [
+  {
+    question: "Amar Dokan ব্যবহার করতে কি কম্পিউটার লাগবে?",
+    answer:
+      "না, কম্পিউটার লাগবে না। মোবাইল, ট্যাবলেট বা কম্পিউটার — যেকোনো ডিভাইসের ব্রাউজার থেকেই Amar Dokan ব্যবহার করতে পারবেন। কোনো অ্যাপ ইনস্টল করারও দরকার নেই।",
+  },
+  {
+    question: "আমার দোকানের তথ্য কি নিরাপদ থাকবে?",
+    answer:
+      "হ্যাঁ, সম্পূর্ণ নিরাপদ। আপনার সব তথ্য এনক্রিপ্ট করে সংরক্ষণ করা হয় এবং প্রতিদিন ব্যাকআপ নেওয়া হয়। আপনার দোকানের তথ্য শুধু আপনিই দেখতে পারবেন — অন্য কোনো দোকানদার বা তৃতীয় পক্ষের সাথে শেয়ার করা হয় না।",
+  },
+  {
+    question: "বাকির হিসাব কীভাবে রাখব?",
+    answer:
+      "প্রথমে গ্রাহকের নাম ও মোবাইল নম্বর যোগ করুন। এরপর বিক্রির সময় 'বাকি' অপশন বেছে নিলেই সেই গ্রাহকের নামে বাকি জমা হবে। গ্রাহক টাকা পরিশোধ করলে এক ক্লিকেই হিসাব আপডেট হয়ে যাবে, আর বাকি থাকলে গ্রাহককে নোটিফিকেশনও পাঠাতে পারবেন।",
+  },
+  {
+    question: "ফ্রি ট্রায়াল আছে কি?",
+    answer:
+      "হ্যাঁ, ১৪ দিনের সম্পূর্ণ ফ্রি ট্রায়াল আছে — কোনো কার্ড বা পেমেন্ট তথ্য লাগবে না। ট্রায়াল শেষে পছন্দ হলে সাবস্ক্রিপশন নিতে পারবেন, না নিলে কোনো চার্জ কাটা হবে না।",
+  },
+  {
+    question: "আমার দোকানে অনেক পণ্য আছে, সব যোগ করতে কতক্ষণ লাগবে?",
+    answer:
+      "পণ্য একটা একটা করে যোগ করতে পারবেন, আবার এক্সেল/CSV ফাইল দিয়ে একসাথে অনেক পণ্যও আপলোড করতে পারবেন। সাধারণত একটি দোকানের সব পণ্য যোগ করতে ৩০ মিনিটের বেশি লাগে না।",
+  },
+  {
+    question: "সাপোর্ট কীভাবে পাব?",
+    answer:
+      "আমাদের বাংলা সাপোর্ট টিম প্রতিদিন সকাল ৯টা থেকে রাত ১০টা পর্যন্ত লাইভ চ্যাট ও ফোনে সাহায্য করে। যেকোনো সমস্যায় ড্যাশবোর্ডের সাপোর্ট অপশন থেকে সরাসরি যোগাযোগ করতে পারবেন।",
   },
 ];
 
@@ -639,6 +701,64 @@ export default function HomePage() {
           </div>
         </section>
 
+        {/* Reviews */}
+        <section id="reviews" className="py-24">
+          <div className="mx-auto max-w-7xl px-6">
+            <p className="flex items-center justify-center gap-3 text-sm font-bold uppercase tracking-wider text-violet-600">
+              <span className="h-px w-10 bg-gradient-to-r from-transparent to-violet-400" />
+              গ্রাহকদের মতামত
+              <span className="h-px w-10 bg-gradient-to-l from-transparent to-violet-400" />
+            </p>
+            <h2 className="mt-3 text-center text-3xl font-bold tracking-tight text-violet-950 sm:text-[2.6rem]">
+              দোকানদাররা যা{" "}
+              <span className="bg-gradient-to-r from-violet-600 to-fuchsia-500 bg-clip-text text-transparent">
+                বলছেন
+              </span>
+            </h2>
+            <div className="mt-4 flex items-center justify-center gap-2 text-violet-950/70">
+              <span className="flex text-amber-400">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <Star key={i} className="h-5 w-5 fill-current" />
+                ))}
+              </span>
+              <span className="font-semibold text-violet-950">৪.৯/৫</span>
+              <span>— ৫০০+ দোকানদারের রিভিউ</span>
+            </div>
+            <div className="mt-12 grid gap-6 md:grid-cols-3">
+              {reviews.map((review) => (
+                <figure
+                  key={review.name}
+                  className="group relative flex h-full flex-col rounded-[1.75rem] border border-violet-100 bg-white p-7 shadow-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl hover:shadow-violet-100"
+                >
+                  <Quote className="absolute right-6 top-6 h-8 w-8 text-violet-100 transition-colors group-hover:text-violet-200" />
+                  <span className="flex text-amber-400">
+                    {Array.from({ length: 5 }).map((_, i) => (
+                      <Star key={i} className="h-4 w-4 fill-current" />
+                    ))}
+                  </span>
+                  <blockquote className="mt-4 flex-1 leading-relaxed text-violet-950/70">
+                    “{review.quote}”
+                  </blockquote>
+                  <figcaption className="mt-6 flex items-center gap-3 border-t border-violet-100 pt-5">
+                    <span
+                      className={cn(
+                        "flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br text-lg font-bold text-white shadow-md",
+                        review.color
+                      )}
+                    >
+                      {review.initial}
+                    </span>
+                    <span>
+                      <span className="block font-bold text-violet-950">{review.name}</span>
+                      <span className="block text-sm text-violet-950/55">{review.shop}</span>
+                    </span>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+        </section>
+
         {/* How it works */}
         <section id="how" className="py-24">
           <div className="mx-auto max-w-7xl px-6">
@@ -673,6 +793,50 @@ export default function HomePage() {
                 </div>
               ))}
             </div>
+          </div>
+        </section>
+
+        {/* FAQ */}
+        <section id="faq" className="relative overflow-hidden bg-gradient-to-br from-violet-50 via-white to-fuchsia-50/60 py-24">
+          <div className="pointer-events-none absolute -right-24 top-10 h-72 w-72 rounded-full bg-violet-200/40 blur-3xl" />
+          <div className="pointer-events-none absolute -left-24 bottom-10 h-72 w-72 rounded-full bg-fuchsia-200/40 blur-3xl" />
+          <div className="relative mx-auto max-w-3xl px-6">
+            <p className="flex items-center justify-center gap-3 text-sm font-bold uppercase tracking-wider text-violet-600">
+              <span className="h-px w-10 bg-gradient-to-r from-transparent to-violet-400" />
+              সাধারণ জিজ্ঞাসা
+              <span className="h-px w-10 bg-gradient-to-l from-transparent to-violet-400" />
+            </p>
+            <h2 className="mt-3 text-center text-3xl font-bold tracking-tight text-violet-950 sm:text-[2.6rem]">
+              আপনার{" "}
+              <span className="bg-gradient-to-r from-violet-600 to-fuchsia-500 bg-clip-text text-transparent">
+                প্রশ্নের উত্তর
+              </span>
+            </h2>
+            <p className="mx-auto mt-3 max-w-xl text-center text-violet-950/60">
+              Amar Dokan সম্পর্কে সবচেয়ে বেশি জিজ্ঞাসিত প্রশ্নগুলোর উত্তর এখানে পাবেন।
+            </p>
+            <div className="mt-12 space-y-4">
+              {faqs.map((faq) => (
+                <details
+                  key={faq.question}
+                  className="group rounded-3xl border border-violet-100 bg-white shadow-sm transition-shadow open:shadow-xl open:shadow-violet-100"
+                >
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-5 font-bold text-violet-950 [&::-webkit-details-marker]:hidden">
+                    {faq.question}
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-violet-100 text-violet-600 transition-transform duration-300 group-open:rotate-180">
+                      <ChevronDown className="h-4 w-4" />
+                    </span>
+                  </summary>
+                  <p className="px-6 pb-6 leading-relaxed text-violet-950/65">{faq.answer}</p>
+                </details>
+              ))}
+            </div>
+            <p className="mt-10 text-center text-violet-950/60">
+              আরও প্রশ্ন আছে?{" "}
+              <a href="#support" className="font-semibold text-violet-700 underline-offset-4 hover:underline">
+                আমাদের সাপোর্ট টিমের সাথে কথা বলুন
+              </a>
+            </p>
           </div>
         </section>
 
