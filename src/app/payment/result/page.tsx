@@ -1,13 +1,38 @@
 import Link from "next/link";
-import { CheckCircle2, XCircle, Ban } from "lucide-react";
+import { CheckCircle2, XCircle, Ban, HelpCircle, Clock } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { db } from "@/lib/db";
 
 export default async function PaymentResultPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string }>;
+  searchParams: Promise<{ status?: string; tran_id?: string }>;
 }) {
-  const { status } = await searchParams;
+  const { tran_id: tranId } = await searchParams;
+
+  // Never trust the ?status= query param alone: the message comes from
+  // the payment's real status in the database. Without a tran_id (or
+  // with an unknown one) nothing is confirmed — show a neutral message
+  // instead of a success screen.
+  type DisplayStatus = "success" | "cancelled" | "failed" | "pending" | "unknown";
+  let status: DisplayStatus = "unknown";
+
+  if (tranId) {
+    const payment = await db.payment.findUnique({
+      where: { tranId },
+      select: { status: true },
+    });
+    if (payment) {
+      status =
+        payment.status === "PAID"
+          ? "success"
+          : payment.status === "CANCELLED"
+            ? "cancelled"
+            : payment.status === "PENDING"
+              ? "pending"
+              : "failed";
+    }
+  }
 
   const config =
     status === "success"
@@ -23,12 +48,26 @@ export default async function PaymentResultPage({
             title: "Payment cancelled · পেমেন্ট বাতিল হয়েছে",
             message: "আপনি পেমেন্ট বাতিল করেছেন। কোনো টাকা কাটা হয়নি।",
           }
-        : {
-            icon: <XCircle className="h-14 w-14 text-rose-600" />,
-            title: "Payment failed · পেমেন্ট ব্যর্থ হয়েছে",
-            message:
-              "দুঃখিত, পেমেন্ট সম্পন্ন করা যায়নি। আবার চেষ্টা করুন।",
-          };
+        : status === "pending"
+          ? {
+              icon: <Clock className="h-14 w-14 text-amber-500" />,
+              title: "Payment is being confirmed · পেমেন্ট যাচাই করা হচ্ছে",
+              message:
+                "আপনার পেমেন্ট এখনো যাচাই হচ্ছে। কিছুক্ষণ পর Billing বা Portal থেকে হিসাব দেখে নিন।",
+            }
+          : status === "unknown"
+            ? {
+                icon: <HelpCircle className="h-14 w-14 text-muted-foreground" />,
+                title: "Payment status could not be confirmed",
+                message:
+                  "এই পেমেন্টের অবস্থা যাচাই করা যায়নি। টাকা কাটা গেছে কিনা Billing বা Portal থেকে দেখে নিন।",
+              }
+            : {
+                icon: <XCircle className="h-14 w-14 text-rose-600" />,
+                title: "Payment failed · পেমেন্ট ব্যর্থ হয়েছে",
+                message:
+                  "দুঃখিত, পেমেন্ট সম্পন্ন করা যায়নি। আবার চেষ্টা করুন।",
+              };
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-muted/25 px-4">

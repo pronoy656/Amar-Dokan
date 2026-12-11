@@ -31,8 +31,15 @@ export async function POST(
     await markPaymentFailed(tranId, "FAILED");
   }
 
+  // Pass tran_id along so the result page can verify the payment's
+  // real status in the database instead of trusting ?status= alone.
+  const resultParams = new URLSearchParams({ status: outcome });
+  if (tranId) {
+    resultParams.set("tran_id", tranId);
+  }
+
   return NextResponse.redirect(
-    `${appUrl()}/payment/result?status=${outcome}`,
+    `${appUrl()}/payment/result?${resultParams.toString()}`,
     { status: 303 }
   );
 }
