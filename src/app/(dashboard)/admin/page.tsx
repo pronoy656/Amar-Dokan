@@ -61,7 +61,7 @@ async function AdminContent() {
   const shop = currentUser?.shop;
   const shopId = shop?.id;
 
-  const [products, customers, invoices, sales, expenses] = shopId
+  const [products, customers, invoices, sales, expenses, invoiceTotals] = shopId
     ? await Promise.all([
         db.product.findMany({
           where: { shopId },
@@ -91,12 +91,18 @@ async function AdminContent() {
           where: { shopId },
           select: { amount: true },
         }),
+        db.invoice.aggregate({
+          where: { shopId },
+          _sum: { total: true, paidAmount: true },
+        }),
       ])
-    : [[], [], [], [], []];
+    : [[], [], [], [], [], null];
 
   const posSalesTotal = sales.reduce((sum, s) => sum + Number(s.total), 0);
-  const invoicedTotal = invoices.reduce((sum, inv) => sum + Number(inv.total), 0);
-  const invoicedPaid = invoices.reduce((sum, inv) => sum + Number(inv.paidAmount), 0);
+  // Every POS sale also generates an invoice, so turnover comes from sales
+  // alone and collections from invoice payments — never both added together.
+  const invoicedTotal = Number(invoiceTotals?._sum.total ?? 0);
+  const invoicedPaid = Number(invoiceTotals?._sum.paidAmount ?? 0);
   const totalExpenses = expenses.reduce((sum, e) => sum + Number(e.amount), 0);
   const totalDue = customers.reduce((sum, c) => sum + Number(c.dueAmount), 0);
 
@@ -111,8 +117,8 @@ async function AdminContent() {
   const estimatedInventoryMargin = stockRetailValue - stockCostValue;
   const lowStockProducts = products.filter((p) => p.stock <= p.lowStockAlert);
 
-  const grossTurnover = posSalesTotal + invoicedTotal;
-  const cashCollected = posSalesTotal + invoicedPaid;
+  const grossTurnover = posSalesTotal;
+  const cashCollected = invoicedPaid;
   const collectionRate =
     invoicedTotal > 0 ? Math.round((invoicedPaid / invoicedTotal) * 100) : 100;
   const netCashFlow = cashCollected - totalExpenses;
@@ -182,8 +188,7 @@ async function AdminContent() {
           <CardContent>
             <p className="text-2xl font-bold">৳{grossTurnover.toLocaleString()}</p>
             <p className="mt-1 text-xs text-muted-foreground">
-              POS ৳{posSalesTotal.toLocaleString()} + Invoices ৳
-              {invoicedTotal.toLocaleString()}
+              All-time POS sales · Invoiced ৳{invoicedTotal.toLocaleString()}
             </p>
           </CardContent>
         </Card>
