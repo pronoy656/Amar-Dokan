@@ -85,8 +85,10 @@ export async function deleteCustomer(customerId: string) {
 }
 
 /**
- * Records a due (বাকি) collection: reduces the customer's outstanding
- * balance by the collected amount, never below zero.
+ * Records a due (বাকি) collection: settles the customer's oldest
+ * unpaid invoices first, then reduces the outstanding balance by the
+ * same collected amount — all in one transaction, so the invoice list
+ * and the customer due can never disagree.
  */
 export async function collectDue(
   customerId: string,
@@ -110,12 +112,49 @@ export async function collectDue(
     return { error: "Customer not found." };
   }
 
-  const remaining = Math.max(0, Number(customer.dueAmount) - amount.data);
-  await db.customer.update({
-    where: { id: customer.id },
-    data: { dueAmount: remaining },
+  // Clamp to what is actually owed — never collect more than the due.
+  const collected = Math.min(amount.data, Number(customer.dueAmount));
+  if (collected <= 0) {
+    return { error: "This customer has no outstanding due." };
+  }
+
+  await db.$transaction(async (tx) => {
+    let remaining = collected;
+
+    // Settle oldest unpaid invoices first, like a gateway due payment.
+    const openInvoices = await tx.invoice.findMany({
+      where: {
+        shopId: shop.id,
+        customerId: customer.id,
+        status: { in: ["DUE", "PARTIAL"] },
+      },
+      orderBy: { createdAt: "asc" },
+    });
+    for (const invoice of openInvoices) {
+      if (remaining <= 0) break;
+      const invoiceDue = Number(invoice.total) - Number(invoice.paidAmount);
+      const applied = Math.min(invoiceDue, remaining);
+      const newPaid = Number(invoice.paidAmount) + applied;
+      await tx.invoice.update({
+        where: { id: invoice.id },
+        data: {
+          paidAmount: newPaid,
+          status: newPaid >= Number(invoice.total) ? "PAID" : "PARTIAL",
+        },
+      });
+      remaining -= applied;
+    }
+
+    await tx.customer.update({
+      where: { id: customer.id },
+      data: {
+        dueAmount: Math.max(0, Number(customer.dueAmount) - collected),
+      },
+    });
   });
 
   revalidatePath("/customers");
+  revalidatePath("/invoices");
+  revalidatePath("/dashboard");
   return { success: true };
 }
