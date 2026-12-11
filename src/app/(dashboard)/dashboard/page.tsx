@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import {
   TrendingUp,
   Package,
@@ -12,6 +13,8 @@ import {
   Sparkles,
   Clock,
 } from "lucide-react";
+import { db } from "@/lib/db";
+import { getCurrentShop } from "@/lib/shop";
 import {
   Card,
   CardContent,
@@ -22,85 +25,6 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SalesChart } from "@/components/dashboard/sales-chart";
-
-const stats = [
-  {
-    title: "Today's Sales",
-    value: "৳19,700",
-    trend: "+12.5%",
-    description: "vs yesterday (৳17,510)",
-    icon: TrendingUp,
-    iconBg: "bg-emerald-100 text-emerald-700",
-    trendStyle: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  },
-  {
-    title: "Stock Value",
-    value: "৳1,84,250",
-    trend: "276 units",
-    description: "Across 6 active products",
-    icon: Package,
-    iconBg: "bg-sky-100 text-sky-700",
-    trendStyle: "bg-sky-50 text-sky-700 border-sky-200",
-  },
-  {
-    title: "Low Stock Alerts",
-    value: "1 Item",
-    trend: "Attention",
-    description: "Needs restocking soon",
-    icon: AlertTriangle,
-    iconBg: "bg-amber-100 text-amber-700",
-    trendStyle: "bg-amber-50 text-amber-700 border-amber-200",
-  },
-  {
-    title: "Customer Due (বাকি)",
-    value: "৳1,170",
-    trend: "2 accounts",
-    description: "Pending collections",
-    icon: Wallet,
-    iconBg: "bg-rose-100 text-rose-700",
-    trendStyle: "bg-rose-50 text-rose-700 border-rose-200",
-  },
-];
-
-const lowStockItems = [
-  { name: "Milk Powder 500g", sku: "MLK-500", stock: 4, alert: 5, unit: "pack" },
-  { name: "Soybean Oil 2L", sku: "OIL-2L", stock: 18, alert: 20, unit: "bottle" },
-];
-
-const recentSales = [
-  {
-    id: "INV-1042",
-    customer: "Rahim Uddin",
-    items: "Miniket Rice 5kg × 2, Sugar 1kg × 1",
-    total: "৳860",
-    status: "Paid",
-    time: "10:24 AM",
-  },
-  {
-    id: "INV-1041",
-    customer: "Fatema Begum",
-    items: "Soybean Oil 2L × 1",
-    total: "৳385",
-    status: "Partial",
-    time: "9:58 AM",
-  },
-  {
-    id: "INV-1040",
-    customer: "Karim Store",
-    items: "Tea Leaf 200g × 3, Soap Bar × 4",
-    total: "৳625",
-    status: "Due",
-    time: "9:31 AM",
-  },
-  {
-    id: "INV-1039",
-    customer: "Walk-in customer",
-    items: "Sugar 1kg × 5",
-    total: "৳700",
-    status: "Paid",
-    time: "8:47 AM",
-  },
-];
 
 const quickActions = [
   {
@@ -133,7 +57,161 @@ const quickActions = [
   },
 ];
 
-export default function DashboardPage() {
+function startOfDay(date: Date) {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
+export default async function DashboardPage() {
+  await connection();
+  const shop = await getCurrentShop();
+
+  const now = new Date();
+  const todayStart = startOfDay(now);
+  const yesterdayStart = new Date(todayStart);
+  yesterdayStart.setDate(yesterdayStart.getDate() - 1);
+  const weekStart = new Date(todayStart);
+  weekStart.setDate(weekStart.getDate() - 6);
+
+  const [
+    todaySalesAgg,
+    yesterdaySalesAgg,
+    weekSales,
+    weekExpenses,
+    products,
+    dueAgg,
+    dueAccounts,
+    recentInvoices,
+  ] = await Promise.all([
+    db.sale.aggregate({
+      where: { shopId: shop.id, createdAt: { gte: todayStart } },
+      _sum: { total: true },
+    }),
+    db.sale.aggregate({
+      where: {
+        shopId: shop.id,
+        createdAt: { gte: yesterdayStart, lt: todayStart },
+      },
+      _sum: { total: true },
+    }),
+    db.sale.findMany({
+      where: { shopId: shop.id, createdAt: { gte: weekStart } },
+      select: { total: true, createdAt: true },
+    }),
+    db.expense.findMany({
+      where: { shopId: shop.id, createdAt: { gte: weekStart } },
+      select: { amount: true, createdAt: true },
+    }),
+    db.product.findMany({ where: { shopId: shop.id } }),
+    db.customer.aggregate({
+      where: { shopId: shop.id },
+      _sum: { dueAmount: true },
+    }),
+    db.customer.count({
+      where: { shopId: shop.id, dueAmount: { gt: 0 } },
+    }),
+    db.invoice.findMany({
+      where: { shopId: shop.id },
+      orderBy: { createdAt: "desc" },
+      take: 4,
+      include: {
+        customer: { select: { name: true } },
+        items: {
+          include: { product: { select: { name: true } } },
+        },
+      },
+    }),
+  ]);
+
+  const todaySales = Number(todaySalesAgg._sum.total ?? 0);
+  const yesterdaySales = Number(yesterdaySalesAgg._sum.total ?? 0);
+  const salesTrend =
+    yesterdaySales > 0
+      ? `${todaySales >= yesterdaySales ? "+" : ""}${(
+          ((todaySales - yesterdaySales) / yesterdaySales) *
+          100
+        ).toFixed(1)}%`
+      : "—";
+
+  const stockValue = products.reduce(
+    (sum, product) => sum + Number(product.purchasePrice) * product.stock,
+    0
+  );
+  const totalUnits = products.reduce((sum, product) => sum + product.stock, 0);
+  const lowStockItems = products
+    .filter((product) => product.stock <= product.lowStockAlert)
+    .sort((a, b) => a.stock - b.stock)
+    .slice(0, 4);
+  const totalDue = Number(dueAgg._sum.dueAmount ?? 0);
+
+  const weeklySalesTotal = weekSales.reduce(
+    (sum, sale) => sum + Number(sale.total),
+    0
+  );
+  const weeklyExpensesTotal = weekExpenses.reduce(
+    (sum, expense) => sum + Number(expense.amount),
+    0
+  );
+  const netMargin = weeklySalesTotal - weeklyExpensesTotal;
+
+  const chartData = Array.from({ length: 7 }, (_, index) => {
+    const dayStart = new Date(weekStart);
+    dayStart.setDate(dayStart.getDate() + index);
+    const dayEnd = new Date(dayStart);
+    dayEnd.setDate(dayEnd.getDate() + 1);
+    const inDay = (date: Date) => date >= dayStart && date < dayEnd;
+    return {
+      day: dayStart.toLocaleDateString("en-GB", { weekday: "short" }),
+      sales: weekSales
+        .filter((sale) => inDay(sale.createdAt))
+        .reduce((sum, sale) => sum + Number(sale.total), 0),
+      expenses: weekExpenses
+        .filter((expense) => inDay(expense.createdAt))
+        .reduce((sum, expense) => sum + Number(expense.amount), 0),
+    };
+  });
+
+  const stats = [
+    {
+      title: "Today's Sales",
+      value: `৳${todaySales.toLocaleString()}`,
+      trend: salesTrend,
+      description: `vs yesterday (৳${yesterdaySales.toLocaleString()})`,
+      icon: TrendingUp,
+      iconBg: "bg-emerald-100 text-emerald-700",
+      trendStyle: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    },
+    {
+      title: "Stock Value",
+      value: `৳${stockValue.toLocaleString()}`,
+      trend: `${totalUnits} units`,
+      description: `Across ${products.length} active products`,
+      icon: Package,
+      iconBg: "bg-sky-100 text-sky-700",
+      trendStyle: "bg-sky-50 text-sky-700 border-sky-200",
+    },
+    {
+      title: "Low Stock Alerts",
+      value: `${lowStockItems.length} Item${lowStockItems.length === 1 ? "" : "s"}`,
+      trend: lowStockItems.length > 0 ? "Attention" : "All good",
+      description:
+        lowStockItems.length > 0
+          ? "Needs restocking soon"
+          : "Stock levels look healthy",
+      icon: AlertTriangle,
+      iconBg: "bg-amber-100 text-amber-700",
+      trendStyle: "bg-amber-50 text-amber-700 border-amber-200",
+    },
+    {
+      title: "Customer Due (বাকি)",
+      value: `৳${totalDue.toLocaleString()}`,
+      trend: `${dueAccounts} account${dueAccounts === 1 ? "" : "s"}`,
+      description: "Pending collections",
+      icon: Wallet,
+      iconBg: "bg-rose-100 text-rose-700",
+      trendStyle: "bg-rose-50 text-rose-700 border-rose-200",
+    },
+  ];
+
   return (
     <div className="space-y-6">
       {/* Hero Banner */}
@@ -144,16 +222,21 @@ export default function DashboardPage() {
           <div className="space-y-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-medium text-amber-200 ring-1 ring-white/20">
               <Sparkles className="h-3.5 w-3.5" />
-              আজকের ব্যবসার সারসংক্ষেপ · Shop Operations
+              আজকের ব্যবসার সারসংক্ষেপ · {shop.name}
             </span>
             <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
               Welcome back to your Shop Command Center
             </h1>
             <p className="max-w-xl text-sm text-emerald-50/90">
               Weekly sales reached{" "}
-              <span className="font-semibold text-white">৳1,15,700</span> with{" "}
-              <span className="font-semibold text-amber-300">৳1,00,900</span> net
-              cash margin after shop expenses.
+              <span className="font-semibold text-white">
+                ৳{weeklySalesTotal.toLocaleString()}
+              </span>{" "}
+              with{" "}
+              <span className="font-semibold text-amber-300">
+                ৳{netMargin.toLocaleString()}
+              </span>{" "}
+              net cash margin after shop expenses.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
@@ -227,12 +310,12 @@ export default function DashboardPage() {
             </div>
             <div className="flex items-center gap-2 text-xs">
               <span className="rounded-lg border bg-muted/50 px-2.5 py-1 font-medium text-foreground">
-                Weekly Sales: ৳1,15,700
+                Weekly Sales: ৳{weeklySalesTotal.toLocaleString()}
               </span>
             </div>
           </CardHeader>
           <CardContent>
-            <SalesChart />
+            <SalesChart data={chartData} />
           </CardContent>
         </Card>
 
@@ -279,7 +362,7 @@ export default function DashboardPage() {
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
               <CardTitle>Recent Transactions</CardTitle>
-              <CardDescription>Latest bills and payments recorded today.</CardDescription>
+              <CardDescription>Latest bills and payments recorded.</CardDescription>
             </div>
             <Button
               size="sm"
@@ -291,48 +374,63 @@ export default function DashboardPage() {
             </Button>
           </CardHeader>
           <CardContent>
-            <div className="divide-y">
-              {recentSales.map((sale) => (
-                <div
-                  key={sale.id}
-                  className="flex flex-col justify-between gap-2 py-3.5 first:pt-0 last:pb-0 sm:flex-row sm:items-center"
-                >
-                  <div className="min-w-0 space-y-0.5">
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs font-semibold text-emerald-700">
-                        {sale.id}
+            {recentInvoices.length === 0 ? (
+              <p className="py-4 text-sm text-muted-foreground">
+                No sales yet. Open the POS and complete your first sale.
+              </p>
+            ) : (
+              <div className="divide-y">
+                {recentInvoices.map((invoice) => (
+                  <div
+                    key={invoice.id}
+                    className="flex flex-col justify-between gap-2 py-3.5 first:pt-0 last:pb-0 sm:flex-row sm:items-center"
+                  >
+                    <div className="min-w-0 space-y-0.5">
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono text-xs font-semibold text-emerald-700">
+                          {invoice.invoiceNo}
+                        </span>
+                        <span className="text-sm font-medium text-foreground">
+                          {invoice.customer?.name ?? "Walk-in customer"}
+                        </span>
+                      </div>
+                      <p className="truncate text-xs text-muted-foreground">
+                        {invoice.items
+                          .map((item) => `${item.product.name} × ${item.quantity}`)
+                          .join(", ")}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-3 self-end sm:self-center">
+                      <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                        <Clock className="h-3 w-3" />
+                        {invoice.createdAt.toLocaleTimeString("en-GB", {
+                          hour: "numeric",
+                          minute: "2-digit",
+                        })}
                       </span>
-                      <span className="text-sm font-medium text-foreground">
-                        {sale.customer}
+                      <Badge
+                        variant={
+                          invoice.status === "PAID"
+                            ? "secondary"
+                            : invoice.status === "DUE"
+                              ? "destructive"
+                              : "outline"
+                        }
+                      >
+                        {invoice.status === "PAID"
+                          ? "Paid"
+                          : invoice.status === "DUE"
+                            ? "Due"
+                            : "Partial"}
+                      </Badge>
+                      <span className="min-w-[64px] text-right text-sm font-semibold">
+                        ৳{Number(invoice.total).toLocaleString()}
                       </span>
                     </div>
-                    <p className="truncate text-xs text-muted-foreground">
-                      {sale.items}
-                    </p>
                   </div>
-                  <div className="flex items-center gap-3 self-end sm:self-center">
-                    <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                      <Clock className="h-3 w-3" />
-                      {sale.time}
-                    </span>
-                    <Badge
-                      variant={
-                        sale.status === "Paid"
-                          ? "secondary"
-                          : sale.status === "Due"
-                            ? "destructive"
-                            : "outline"
-                      }
-                    >
-                      {sale.status}
-                    </Badge>
-                    <span className="min-w-[64px] text-right text-sm font-semibold">
-                      {sale.total}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </CardContent>
         </Card>
 
@@ -352,36 +450,43 @@ export default function DashboardPage() {
             </Button>
           </CardHeader>
           <CardContent className="space-y-3">
-            {lowStockItems.map((item) => {
-              const critical = item.stock <= item.alert;
-              const pct = Math.min(100, Math.round((item.stock / (item.alert * 2)) * 100));
-              return (
-                <div
-                  key={item.sku}
-                  className="space-y-2 rounded-xl border p-3.5"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <p className="text-sm font-medium">{item.name}</p>
-                      <p className="font-mono text-[11px] text-muted-foreground">
-                        {item.sku} · Alert at {item.alert} {item.unit}
-                      </p>
+            {lowStockItems.length === 0 ? (
+              <p className="py-2 text-sm text-muted-foreground">
+                All products are above their low-stock alert level.
+              </p>
+            ) : (
+              lowStockItems.map((item) => {
+                const critical = item.stock <= item.lowStockAlert;
+                const pct = Math.min(
+                  100,
+                  Math.round((item.stock / Math.max(1, item.lowStockAlert * 2)) * 100)
+                );
+                return (
+                  <div key={item.id} className="space-y-2 rounded-xl border p-3.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <p className="text-sm font-medium">{item.name}</p>
+                        <p className="font-mono text-[11px] text-muted-foreground">
+                          {item.sku ?? "No SKU"} · Alert at {item.lowStockAlert}{" "}
+                          {item.unit}
+                        </p>
+                      </div>
+                      <Badge variant={critical ? "destructive" : "secondary"}>
+                        {item.stock} {item.unit}
+                      </Badge>
                     </div>
-                    <Badge variant={critical ? "destructive" : "secondary"}>
-                      {item.stock} {item.unit}
-                    </Badge>
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                      <div
+                        className={`h-full rounded-full ${
+                          critical ? "bg-destructive" : "bg-amber-500"
+                        }`}
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
                   </div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
-                    <div
-                      className={`h-full rounded-full ${
-                        critical ? "bg-destructive" : "bg-amber-500"
-                      }`}
-                      style={{ width: `${pct}%` }}
-                    />
-                  </div>
-                </div>
-              );
-            })}
+                );
+              })
+            )}
             <p className="text-xs text-muted-foreground">
               Restock critical items promptly to keep POS checkout uninterrupted.
             </p>

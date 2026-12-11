@@ -11,17 +11,13 @@ import {
   YAxis,
 } from "recharts";
 
-const data = [
-  { day: "Sat", sales: 12400, expenses: 2100 },
-  { day: "Sun", sales: 15800, expenses: 1850 },
-  { day: "Mon", sales: 11200, expenses: 1400 },
-  { day: "Tue", sales: 18900, expenses: 2600 },
-  { day: "Wed", sales: 16400, expenses: 1950 },
-  { day: "Thu", sales: 21300, expenses: 3200 },
-  { day: "Fri", sales: 19700, expenses: 1700 },
-];
+export type SalesChartPoint = {
+  day: string;
+  sales: number;
+  expenses: number;
+};
 
-export function SalesChart() {
+export function SalesChart({ data }: { data: SalesChartPoint[] }) {
   return (
     <div className="h-[300px] w-full">
       <ResponsiveContainer width="100%" height="100%">
