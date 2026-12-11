@@ -434,12 +434,11 @@ export default function HomePage() {
             </a>
           </nav>
           <Button
-            asChild
+            nativeButton={false}
+            render={<Link href="/register" />}
             className="rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-600 px-6 shadow-lg shadow-violet-600/30 transition-transform hover:scale-[1.03] hover:from-violet-700 hover:to-fuchsia-700"
           >
-            <Link href="/register" className="inline-flex items-center justify-center gap-1.5">
               এখনই শুরু করুন <ArrowRight className="h-4 w-4 shrink-0" />
-            </Link>
           </Button>
         </div>
       </header>
@@ -487,22 +486,20 @@ export default function HomePage() {
               >
                 <Button
                   size="lg"
-                  asChild
+                  nativeButton={false}
+                  render={<Link href="/register" />}
                   className="h-13 rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-600 px-8 text-base shadow-xl shadow-violet-600/35 transition-all hover:scale-[1.03] hover:shadow-2xl hover:shadow-violet-600/40"
                 >
-                  <Link href="/register" className="inline-flex items-center justify-center gap-2">
                     এখনই শুরু করুন <ArrowRight className="h-4 w-4 shrink-0" />
-                  </Link>
                 </Button>
                 <Button
                   size="lg"
                   variant="outline"
-                  asChild
+                  nativeButton={false}
+                  render={<Link href="/login" />}
                   className="h-13 rounded-full border-violet-200 bg-white/80 px-8 text-base text-violet-700 shadow-sm backdrop-blur transition-all hover:scale-[1.03] hover:bg-violet-50 hover:text-violet-800"
                 >
-                  <Link href="/login" className="inline-flex items-center justify-center gap-2">
                     <Play className="h-4 w-4 shrink-0 fill-current" /> ডেমো দেখুন
-                  </Link>
                 </Button>
               </div>
 
@@ -690,12 +687,11 @@ export default function HomePage() {
               </ul>
               <Button
                 size="lg"
-                asChild
+                nativeButton={false}
+                render={<Link href="/login" />}
                 className="mt-8 h-12 rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-600 px-7 shadow-xl shadow-violet-600/30 transition-all hover:scale-[1.03] hover:shadow-2xl hover:shadow-violet-600/40"
               >
-                <Link href="/login" className="inline-flex items-center justify-center gap-2">
                   ড্যাশবোর্ড দেখুন <ArrowRight className="h-4 w-4 shrink-0" />
-                </Link>
               </Button>
             </div>
           </div>
@@ -868,12 +864,11 @@ export default function HomePage() {
               </div>
               <Button
                 size="lg"
-                asChild
+                nativeButton={false}
+                render={<Link href="/register" />}
                 className="h-13 shrink-0 rounded-full bg-white px-8 text-base font-semibold text-violet-700 shadow-2xl transition-all hover:scale-[1.04] hover:bg-violet-50"
               >
-                <Link href="/register" className="inline-flex items-center justify-center gap-2">
                   এখনই শুরু করুন <ArrowRight className="h-4 w-4 shrink-0" />
-                </Link>
               </Button>
             </div>
           </div>
