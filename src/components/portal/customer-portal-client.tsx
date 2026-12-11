@@ -75,6 +75,7 @@ type PortalResponse = {
   };
   shops: PortalShopEntry[];
   error?: string;
+  needsOtp?: boolean;
 };
 
 const demoCustomers = [
@@ -198,6 +199,73 @@ export function CustomerPortalClient() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // OTP step: dues are only shown after the phone owner proves it
+  // with a 6-digit code. After that this device is trusted for 30 days.
+  const [step, setStep] = useState<"phone" | "otp">("phone");
+  const [otp, setOtp] = useState("");
+  const [otpLoading, setOtpLoading] = useState(false);
+  const [otpError, setOtpError] = useState<string | null>(null);
+  const [otpSent, setOtpSent] = useState(false);
+  const [devCode, setDevCode] = useState<string | null>(null);
+
+  async function sendOtp(targetPhone: string) {
+    setOtpLoading(true);
+    setOtpError(null);
+    setDevCode(null);
+    try {
+      const res = await fetch("/api/portal/send-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone: targetPhone }),
+      });
+      const json = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        error?: string;
+        devCode?: string;
+      } | null;
+      if (!res.ok || !json?.ok) {
+        setOtpError(json?.error ?? "OTP পাঠানো যায়নি।");
+        return;
+      }
+      setOtpSent(true);
+      setStep("otp");
+      if (json.devCode) setDevCode(json.devCode);
+    } catch {
+      setOtpError("নেটওয়ার্ক সমস্যা হয়েছে। আবার চেষ্টা করুন।");
+    } finally {
+      setOtpLoading(false);
+    }
+  }
+
+  async function verifyOtp(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setOtpLoading(true);
+    setOtpError(null);
+    try {
+      const res = await fetch("/api/portal/verify-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone, code: otp }),
+      });
+      const json = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        error?: string;
+      } | null;
+      if (!res.ok || !json?.ok) {
+        setOtpError(json?.error ?? "যাচাই করা যায়নি।");
+        return;
+      }
+      // Trusted now — the lookup below succeeds without another OTP.
+      setStep("phone");
+      setOtp("");
+      await lookupPhone(phone);
+    } catch {
+      setOtpError("নেটওয়ার্ক সমস্যা হয়েছে। আবার চেষ্টা করুন।");
+    } finally {
+      setOtpLoading(false);
+    }
+  }
+
   async function lookupPhone(targetPhone: string) {
     const cleaned = targetPhone.trim();
     if (cleaned.length < 6) {
@@ -214,6 +282,13 @@ export function CustomerPortalClient() {
       const json = (await res.json()) as PortalResponse;
       if (!res.ok) {
         setError(json.error ?? "হিসাব লোড করা যায়নি।");
+        return;
+      }
+      // This device is not trusted for this number yet — prove
+      // ownership with an OTP first.
+      if (json.needsOtp) {
+        setData(null);
+        await sendOtp(cleaned);
         return;
       }
       setData(json);
@@ -288,6 +363,58 @@ export function CustomerPortalClient() {
           )}
         </CardContent>
       </Card>
+
+      {/* OTP verification */}
+      {step === "otp" && (
+        <Card className="border-amber-200/80 shadow-sm">
+          <CardHeader>
+            <CardTitle className="text-xl">OTP দিয়ে যাচাই করুন</CardTitle>
+            <CardDescription>
+              {phone} নম্বরে ৬ সংখ্যার একটি কোড পাঠানো হয়েছে। কোডটি দিলে
+              আপনার বাকির হিসাব দেখতে পাবেন। এই device-এ ৩০ দিন মনে থাকবে।
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={verifyOtp} className="flex flex-col gap-3 sm:flex-row">
+              <Input
+                type="text"
+                inputMode="numeric"
+                maxLength={6}
+                placeholder="৬ সংখ্যার কোড"
+                className="h-11 flex-1 text-center text-lg tracking-[0.5em]"
+                value={otp}
+                onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
+                disabled={otpLoading}
+              />
+              <Button
+                type="submit"
+                className="h-11 bg-emerald-600 px-6 text-white hover:bg-emerald-700"
+                disabled={otpLoading || otp.length !== 6}
+              >
+                {otpLoading ? "যাচাই হচ্ছে..." : "যাচাই করুন"}
+              </Button>
+            </form>
+            {devCode && (
+              <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+                ডেভ মোড (SMS provider এখনো বসানো হয়নি): আপনার কোড {devCode}
+              </p>
+            )}
+            {otpError && (
+              <p className="mt-3 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+                {otpError}
+              </p>
+            )}
+            <button
+              type="button"
+              onClick={() => void sendOtp(phone)}
+              disabled={otpLoading}
+              className="mt-3 text-sm font-medium text-emerald-700 underline-offset-4 hover:underline disabled:opacity-50"
+            >
+              {otpSent ? "কোড আবার পাঠান" : "কোড পাঠান"}
+            </button>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Results */}
       {data && !data.found && (

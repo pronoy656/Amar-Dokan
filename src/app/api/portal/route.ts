@@ -1,28 +1,12 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { normalizePhone } from "@/lib/phone";
-
-// Best-effort in-memory rate limit: 10 portal lookups per IP per minute.
-// (Per-instance only — enough to stop casual number-guessing.)
-const LOOKUP_LIMIT = 10;
-const LOOKUP_WINDOW_MS = 60_000;
-const lookups = new Map<string, { count: number; resetAt: number }>();
-
-function isRateLimited(ip: string): boolean {
-  const now = Date.now();
-  const entry = lookups.get(ip);
-  if (!entry || now >= entry.resetAt) {
-    lookups.set(ip, { count: 1, resetAt: now + LOOKUP_WINDOW_MS });
-    return false;
-  }
-  entry.count += 1;
-  return entry.count > LOOKUP_LIMIT;
-}
+import { isTrustedDevice } from "@/lib/portal-otp";
+import { clientIp, isPortalRateLimited } from "@/lib/portal-rate-limit";
 
 export async function GET(request: Request) {
-  const forwardedFor = request.headers.get("x-forwarded-for");
-  const ip = forwardedFor?.split(",")[0]?.trim() || "unknown";
-  if (isRateLimited(ip)) {
+  const ip = clientIp(request);
+  if (isPortalRateLimited(ip)) {
     return NextResponse.json(
       { error: "Too many lookups. Please try again in a minute." },
       { status: 429, headers: { "Retry-After": "60" } }
@@ -38,6 +22,13 @@ export async function GET(request: Request) {
       { error: "Please enter a valid 11-digit mobile number (01XXXXXXXXX)." },
       { status: 400 }
     );
+  }
+
+  // Dues are only shown to this phone's owner: either this browser
+  // already proved ownership with an OTP (trusted device, 30 days),
+  // or the client must complete the OTP step first.
+  if (!(await isTrustedDevice(phone))) {
+    return NextResponse.json({ needsOtp: true, phone });
   }
 
   // Exact match only: a partial number must never reveal a customer's dues.

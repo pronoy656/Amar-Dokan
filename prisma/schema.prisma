@@ -62,6 +62,31 @@ model VerificationToken {
   @@unique([identifier, token])
 }
 
+// ---------- Customer portal (OTP + trusted device) ----------
+model PortalOtp {
+  id        String    @id @default(cuid())
+  phone     String
+  codeHash  String
+  expiresAt DateTime
+  attempts  Int       @default(0)
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([phone, createdAt])
+}
+
+model PortalDevice {
+  id         String   @id @default(cuid())
+  phone      String
+  deviceHash String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  lastUsedAt DateTime @default(now())
+
+  @@unique([phone, deviceHash])
+  @@index([phone])
+}
+
 // ---------- Shop domain ----------
 model Shop {
   id        String     @id @default(cuid())
