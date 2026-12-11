@@ -19,10 +19,15 @@ export async function POST(
   if (status === "success" && tranId && valId) {
     const result = await confirmPayment(tranId, valId);
     outcome = result.ok ? "success" : "failed";
+  } else if (status === "success" && tranId) {
+    // Success redirect arrived without a val_id (gateway quirk): do NOT
+    // mark the payment FAILED — the IPN webhook may still confirm it
+    // with server-to-server validation. Leave it PENDING.
+    outcome = "failed";
   } else if (status === "cancel" && tranId) {
     await markPaymentFailed(tranId, "CANCELLED");
     outcome = "cancelled";
-  } else if (tranId) {
+  } else if (status === "fail" && tranId) {
     await markPaymentFailed(tranId, "FAILED");
   }
 
