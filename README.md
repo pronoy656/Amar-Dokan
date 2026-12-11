@@ -16,7 +16,7 @@
 
 </div>
 
-![Amar Dokan cover](docs/cover.jpg)
+![Amar Dokan cover](docs/file_0000000017e081fd9a6f4227989d82a4.png)
 
 ---
 
