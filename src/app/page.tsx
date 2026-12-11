@@ -26,6 +26,7 @@ import {
   Wheat,
   Star,
   ShieldCheck,
+  Smartphone,
   Zap,
   Quote,
   ChevronDown,
@@ -509,28 +510,12 @@ export default function HomePage() {
                 style={{ animationDelay: "0.4s" }}
               >
                 <span className="flex items-center gap-2">
-                  <span className="flex -space-x-2">
-                    {["র", "ক", "স", "ম"].map((initial, i) => (
-                      <span
-                        key={initial}
-                        className={cn(
-                          "flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold text-white ring-2 ring-white",
-                          ["bg-violet-500", "bg-fuchsia-500", "bg-sky-500", "bg-amber-500"][i]
-                        )}
-                      >
-                        {initial}
-                      </span>
-                    ))}
-                  </span>
-                  ৫০০+ দোকানদার ব্যবহার করছেন
+                  <Smartphone className="h-4 w-4 text-violet-600" />
+                  মোবাইল, ট্যাবলেট, কম্পিউটার — সবখানেই চলে
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <span className="flex text-amber-400">
-                    {Array.from({ length: 5 }).map((_, i) => (
-                      <Star key={i} className="h-4 w-4 fill-current" />
-                    ))}
-                  </span>
-                  ৪.৯ রেটিং
+                  <Check className="h-4 w-4 text-emerald-500" />
+                  কোনো অ্যাপ ইনস্টল লাগে না
                 </span>
                 <span className="flex items-center gap-1.5">
                   <ShieldCheck className="h-4 w-4 text-emerald-500" />
