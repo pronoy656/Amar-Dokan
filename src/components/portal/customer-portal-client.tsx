@@ -13,6 +13,7 @@ import {
   AlertCircle,
   ShoppingBag,
   Calendar,
+  CreditCard,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -106,6 +107,84 @@ function invoiceStatusBadge(status: PortalInvoice["status"]) {
     );
   }
   return <Badge variant="destructive">Due · বাকি</Badge>;
+}
+
+function PayDueButton({
+  customerId,
+  dueAmount,
+}: {
+  customerId: string;
+  dueAmount: number;
+}) {
+  const [amount, setAmount] = useState(String(dueAmount));
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  if (dueAmount <= 0) return null;
+
+  async function handlePay() {
+    const value = Number(amount);
+    if (!value || value <= 0) {
+      setError("সঠিক পরিমাণ লিখুন।");
+      return;
+    }
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/payments/due", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ customerId, amount: value }),
+      });
+      const data = (await res.json().catch(() => null)) as {
+        gatewayUrl?: string;
+        error?: string;
+      } | null;
+      if (!res.ok || !data?.gatewayUrl) {
+        setError(data?.error ?? "পেমেন্ট শুরু করা যায়নি।");
+        setLoading(false);
+        return;
+      }
+      window.location.href = data.gatewayUrl;
+    } catch {
+      setError("নেটওয়ার্ক সমস্যা হয়েছে। আবার চেষ্টা করুন।");
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="space-y-1.5">
+      <div className="flex items-center gap-2">
+        <div className="relative">
+          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
+            ৳
+          </span>
+          <Input
+            type="number"
+            min="1"
+            max={dueAmount}
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+            className="h-9 w-32 pl-7"
+            aria-label="Payment amount"
+          />
+        </div>
+        <Button
+          size="sm"
+          onClick={handlePay}
+          disabled={loading}
+          className="bg-emerald-600 hover:bg-emerald-700"
+        >
+          <CreditCard className="mr-1.5 h-4 w-4" />
+          {loading ? "অপেক্ষা করুন..." : "বাকি পরিশোধ করুন"}
+        </Button>
+      </div>
+      {error && <p className="text-xs text-destructive">{error}</p>}
+      <p className="text-[11px] text-muted-foreground">
+        bKash, Nagad, Rocket ও card দিয়ে পেমেন্ট করা যাবে
+      </p>
+    </div>
+  );
 }
 
 export function CustomerPortalClient() {
@@ -394,6 +473,10 @@ export function CustomerPortalClient() {
                         বাকি: ৳{entry.dueAmount.toLocaleString()}
                       </div>
                     </div>
+                    <PayDueButton
+                      customerId={entry.customerId}
+                      dueAmount={entry.dueAmount}
+                    />
                   </div>
                 </CardHeader>
 

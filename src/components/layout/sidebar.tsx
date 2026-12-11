@@ -13,6 +13,7 @@ import {
   Wallet,
   ShieldCheck,
   Store,
+  CreditCard,
   Menu,
   X,
   LogOut,
@@ -48,6 +49,7 @@ const navSections = [
     title: "Administration",
     items: [
       { href: "/admin", label: "Admin Panel", icon: ShieldCheck },
+      { href: "/billing", label: "Billing & Plan", icon: CreditCard },
       { href: "/portal", label: "Customer Portal", icon: ExternalLink },
     ],
   },
