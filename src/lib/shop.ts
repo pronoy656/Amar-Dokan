@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
@@ -5,8 +6,12 @@ import { db } from "@/lib/db";
 /**
  * Returns the signed-in user's shop, or redirects to /login.
  * Every dashboard query must be scoped to this shop's id.
+ *
+ * Cached per request: layout, pages and server actions that all call
+ * this helper share one auth check + one shop lookup instead of
+ * repeating them for every call.
  */
-export async function getCurrentShop() {
+export const getCurrentShop = cache(async function getCurrentShop() {
   const session = await auth();
   if (!session?.user?.id) {
     redirect("/login");
@@ -20,4 +25,4 @@ export async function getCurrentShop() {
   }
 
   return shop;
-}
+});

@@ -101,7 +101,19 @@ export default async function DashboardPage() {
       where: { shopId: shop.id, createdAt: { gte: weekStart } },
       select: { amount: true, createdAt: true },
     }),
-    db.product.findMany({ where: { shopId: shop.id } }),
+    db.product.findMany({
+      where: { shopId: shop.id },
+      // Only the columns the dashboard actually uses — no full rows.
+      select: {
+        id: true,
+        name: true,
+        sku: true,
+        unit: true,
+        purchasePrice: true,
+        stock: true,
+        lowStockAlert: true,
+      },
+    }),
     db.customer.aggregate({
       where: { shopId: shop.id },
       _sum: { dueAmount: true },
