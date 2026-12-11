@@ -5,6 +5,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { getCurrentShop } from "@/lib/shop";
 import { newInvoiceNo } from "@/lib/invoice-no";
+import { saleTotals } from "@/lib/money";
 
 const saleSchema = z.object({
   items: z
@@ -73,12 +74,15 @@ export async function completeSale(
     }
   }
 
-  const total = items.reduce((sum, item) => {
-    const product = productById.get(item.productId)!;
-    return sum + Number(product.sellingPrice) * item.quantity;
-  }, 0);
-  const paid = Math.min(paidAmount, total);
-  const due = total - paid;
+  // Integer-paisa math: float multiplication (0.1 * 3) drifts by a paisa,
+  // so totals are computed in paisa and converted back to exact 2 decimals.
+  const { total, paid, due } = saleTotals(
+    items.map((item) => ({
+      price: productById.get(item.productId)!.sellingPrice.toString(),
+      quantity: item.quantity,
+    })),
+    paidAmount
+  );
 
   if (due > 0 && !customerId) {
     return {
