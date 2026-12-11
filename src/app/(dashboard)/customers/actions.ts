@@ -23,6 +23,19 @@ const customerSchema = z.object({
 });
 
 export type CustomerFormState = { error?: string; success?: boolean };
+export type DeleteResult = { error?: string; success?: boolean };
+
+function isForeignKeyError(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    (error as { code?: string }).code === "P2003"
+  );
+}
+
+// Update must never touch dueAmount: it only changes through invoice
+// payments and due collections, so it cannot drift from the invoices.
+const updateCustomerSchema = customerSchema.omit({ dueAmount: true });
 
 function parseCustomerForm(formData: FormData) {
   return customerSchema.safeParse({
@@ -30,6 +43,14 @@ function parseCustomerForm(formData: FormData) {
     phone: formData.get("phone") ?? undefined,
     address: formData.get("address") ?? undefined,
     dueAmount: formData.get("dueAmount") || 0,
+  });
+}
+
+function parseUpdateCustomerForm(formData: FormData) {
+  return updateCustomerSchema.safeParse({
+    name: formData.get("name"),
+    phone: formData.get("phone") ?? undefined,
+    address: formData.get("address") ?? undefined,
   });
 }
 
@@ -57,7 +78,7 @@ export async function updateCustomer(
   formData: FormData
 ): Promise<CustomerFormState> {
   const shop = await getCurrentShop();
-  const parsed = parseCustomerForm(formData);
+  const parsed = parseUpdateCustomerForm(formData);
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Invalid input." };
   }
@@ -74,14 +95,44 @@ export async function updateCustomer(
   return { success: true };
 }
 
-export async function deleteCustomer(customerId: string) {
+export async function deleteCustomer(customerId: string): Promise<DeleteResult> {
   const shop = await getCurrentShop();
 
-  await db.customer.deleteMany({
-    where: { id: customerId, shopId: shop.id },
-  });
+  try {
+    const customer = await db.customer.findFirst({
+      where: { id: customerId, shopId: shop.id },
+      select: { id: true },
+    });
+    if (!customer) {
+      return { error: "Customer not found." };
+    }
+
+    // A customer with invoices cannot be deleted — the invoices
+    // reference them. Tell the user instead of a 500.
+    const invoiceCount = await db.invoice.count({
+      where: { customerId, shopId: shop.id },
+    });
+    if (invoiceCount > 0) {
+      return {
+        error:
+          "এই customer-এর invoice আছে, তাই delete করা যাবে না।",
+      };
+    }
+
+    await db.customer.deleteMany({
+      where: { id: customerId, shopId: shop.id },
+    });
+  } catch (error) {
+    if (isForeignKeyError(error)) {
+      return {
+        error: "এই customer-এর invoice আছে, তাই delete করা যাবে না।",
+      };
+    }
+    throw error;
+  }
 
   revalidatePath("/customers");
+  return { success: true };
 }
 
 /**

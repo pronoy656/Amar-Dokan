@@ -22,6 +22,7 @@ import { deleteProduct } from "@/app/(dashboard)/products/actions";
 export function ProductsTable({ products }: { products: ProductFormValues[] }) {
   const [query, setQuery] = useState("");
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [, startTransition] = useTransition();
 
   const filtered = useMemo(
@@ -39,14 +40,23 @@ export function ProductsTable({ products }: { products: ProductFormValues[] }) {
       return;
     }
     setDeletingId(product.id);
+    setDeleteError(null);
     startTransition(async () => {
-      await deleteProduct(product.id);
+      const result = await deleteProduct(product.id);
+      if (result.error) {
+        setDeleteError(result.error);
+      }
       setDeletingId(null);
     });
   }
 
   return (
     <>
+      {deleteError && (
+        <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          {deleteError}
+        </p>
+      )}
       <div className="relative max-w-sm">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input

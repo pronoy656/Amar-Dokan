@@ -74,12 +74,56 @@ export async function updateProduct(
   return { success: true };
 }
 
-export async function deleteProduct(productId: string) {
+export type DeleteResult = { error?: string; success?: boolean };
+
+function isForeignKeyError(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    (error as { code?: string }).code === "P2003"
+  );
+}
+
+export async function deleteProduct(productId: string): Promise<DeleteResult> {
   const shop = await getCurrentShop();
 
-  await db.product.deleteMany({
-    where: { id: productId, shopId: shop.id },
-  });
+  try {
+    const product = await db.product.findFirst({
+      where: { id: productId, shopId: shop.id },
+      select: { id: true },
+    });
+    if (!product) {
+      return { error: "Product not found." };
+    }
+
+    // A product with sales history cannot be deleted — its sale and
+    // invoice records reference it. Tell the user instead of a 500.
+    const usedInSales = await db.saleItem.count({
+      where: { productId },
+    });
+    const usedInInvoices = await db.invoiceItem.count({
+      where: { productId },
+    });
+    if (usedInSales > 0 || usedInInvoices > 0) {
+      return {
+        error:
+          "এই product-এর বিক্রি আছে, তাই delete করা যাবে না। Stock 0 করে রাখতে পারেন।",
+      };
+    }
+
+    await db.product.deleteMany({
+      where: { id: productId, shopId: shop.id },
+    });
+  } catch (error) {
+    if (isForeignKeyError(error)) {
+      return {
+        error:
+          "এই product-এর বিক্রি আছে, তাই delete করা যাবে না। Stock 0 করে রাখতে পারেন।",
+      };
+    }
+    throw error;
+  }
 
   revalidatePath("/products");
+  return { success: true };
 }

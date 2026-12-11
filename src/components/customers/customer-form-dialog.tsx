@@ -92,21 +92,30 @@ export function CustomerFormDialog({
                       defaultValue={customer?.phone ?? ""}
                     />
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="customer-due">
-                      {customer ? "Due amount (৳)" : "Opening due (৳)"}
-                    </Label>
-                    <Input
-                      id="customer-due"
-                      name="dueAmount"
-                      type="number"
-                      min="0"
-                      step="0.01"
-                      placeholder="0"
-                      defaultValue={customer?.dueAmount ?? 0}
-                    />
-                  </div>
+                  {/* Opening due is only set when creating a customer.
+                      After that, due changes only via invoice payments
+                      and due collections — never by hand-editing. */}
+                  {!customer && (
+                    <div className="space-y-2">
+                      <Label htmlFor="customer-due">Opening due (৳)</Label>
+                      <Input
+                        id="customer-due"
+                        name="dueAmount"
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        placeholder="0"
+                        defaultValue={0}
+                      />
+                    </div>
+                  )}
                 </div>
+                {customer && customer.dueAmount > 0 && (
+                  <p className="rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">
+                    Outstanding due: ৳{customer.dueAmount.toLocaleString()} —
+                    collect it from the customer list, not by editing.
+                  </p>
+                )}
                 <div className="space-y-2">
                   <Label htmlFor="customer-address">Address (optional)</Label>
                   <Input
