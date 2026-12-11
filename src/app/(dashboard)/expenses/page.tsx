@@ -1,32 +1,47 @@
+import { connection } from "next/server";
 import { Wallet, CalendarDays, CalendarRange } from "lucide-react";
+import { db } from "@/lib/db";
+import { getCurrentShop } from "@/lib/shop";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { ExpenseFormDialog } from "@/components/expenses/expense-form-dialog";
+import { ExpensesTable } from "@/components/expenses/expenses-table";
 
-const expenses = [
-  { id: "1", title: "Shop rent", amount: 12000, note: "December rent", date: "1 Dec 2026" },
-  { id: "2", title: "Electricity bill", amount: 1450, note: "November bill", date: "30 Nov 2026" },
-  { id: "3", title: "Transport", amount: 350, note: "Van fare for stock delivery", date: "29 Nov 2026" },
-  { id: "4", title: "Packaging bags", amount: 620, note: "500 pcs poly bags", date: "28 Nov 2026" },
-  { id: "5", title: "Tea & snacks", amount: 180, note: "For staff", date: "28 Nov 2026" },
-  { id: "6", title: "Mobile recharge", amount: 200, note: "Shop SIM", date: "27 Nov 2026" },
-];
+export default async function ExpensesPage() {
+  await connection();
+  const shop = await getCurrentShop();
 
-const summaryCards = [
-  { title: "Today", value: 12000, icon: Wallet },
-  { title: "This week", value: 13800, icon: CalendarDays },
-  { title: "This month", value: 14800, icon: CalendarRange },
-];
+  const now = new Date();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const startOfWeek = new Date(startOfToday);
+  startOfWeek.setDate(startOfWeek.getDate() - 6);
+  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
 
-export default function ExpensesPage() {
-  const total = expenses.reduce((sum, e) => sum + e.amount, 0);
+  const [expenses, todayAgg, weekAgg, monthAgg] = await Promise.all([
+    db.expense.findMany({
+      where: { shopId: shop.id },
+      orderBy: { createdAt: "desc" },
+    }),
+    db.expense.aggregate({
+      where: { shopId: shop.id, createdAt: { gte: startOfToday } },
+      _sum: { amount: true },
+    }),
+    db.expense.aggregate({
+      where: { shopId: shop.id, createdAt: { gte: startOfWeek } },
+      _sum: { amount: true },
+    }),
+    db.expense.aggregate({
+      where: { shopId: shop.id, createdAt: { gte: startOfMonth } },
+      _sum: { amount: true },
+    }),
+  ]);
+
+  const total = expenses.reduce((sum, expense) => sum + Number(expense.amount), 0);
+
+  const summaryCards = [
+    { title: "Today", value: Number(todayAgg._sum.amount ?? 0), icon: Wallet },
+    { title: "Last 7 days", value: Number(weekAgg._sum.amount ?? 0), icon: CalendarDays },
+    { title: "This month", value: Number(monthAgg._sum.amount ?? 0), icon: CalendarRange },
+  ];
 
   return (
     <div className="space-y-6">
@@ -64,34 +79,20 @@ export default function ExpensesPage() {
         })}
       </div>
 
-      <div className="rounded-xl border bg-card shadow-xs">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Title</TableHead>
-              <TableHead>Note</TableHead>
-              <TableHead>Date</TableHead>
-              <TableHead className="text-right">Amount</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {expenses.map((expense) => (
-              <TableRow key={expense.id}>
-                <TableCell className="font-medium">{expense.title}</TableCell>
-                <TableCell className="text-muted-foreground">
-                  {expense.note}
-                </TableCell>
-                <TableCell className="text-muted-foreground">
-                  {expense.date}
-                </TableCell>
-                <TableCell className="text-right font-medium">
-                  ৳{expense.amount.toLocaleString()}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
+      <ExpensesTable
+        expenses={expenses.map((expense) => ({
+          id: expense.id,
+          title: expense.title,
+          amount: Number(expense.amount),
+          note: expense.note,
+          date: expense.createdAt.toISOString().slice(0, 10),
+          displayDate: expense.createdAt.toLocaleDateString("en-GB", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+          }),
+        }))}
+      />
     </div>
   );
 }
