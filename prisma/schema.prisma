@@ -99,6 +99,7 @@ model Product {
   updatedAt     DateTime      @updatedAt
 
   @@index([shopId])
+  @@index([shopId, stock])
 }
 
 model Customer {
@@ -115,6 +116,7 @@ model Customer {
   updatedAt DateTime  @updatedAt
 
   @@index([shopId])
+  @@index([shopId, dueAmount])
 }
 
 model Sale {
@@ -154,6 +156,7 @@ model Invoice {
 
   @@unique([shopId, invoiceNo])
   @@index([shopId, createdAt])
+  @@index([shopId, status, createdAt])
 }
 
 enum InvoiceStatus {
@@ -214,4 +217,5 @@ model Payment {
   updatedAt  DateTime      @updatedAt
 
   @@index([shopId, createdAt])
+  @@index([shopId, status, createdAt])
 }
