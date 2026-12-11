@@ -2,9 +2,9 @@
 
 # 🛍️ Amar Dokan
 
-### দোকানের হিসাব, এখন খাতার বদলে এক ক্লিকে
+### Shop accounts, now one click instead of a paper ledger
 
-**বাংলাদেশের ছোট দোকানের জন্য সম্পূর্ণ ব্যবস্থাপনা — স্টক, বিক্রি, ইনভয়েস, বাকি আর দৈনিক হিসাব, সব এক জায়গায়।**
+**Complete management for small shops in Bangladesh — stock, sales, invoices, customer dues (বাকি) and daily reports, all in one place.**
 
 [![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)](https://nextjs.org)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react)](https://react.dev)
@@ -20,28 +20,28 @@
 
 ---
 
-## কেন Amar Dokan?
+## Why Amar Dokan?
 
-বাংলাদেশের বেশিরভাগ ছোট দোকান এখনো কাগজের খাতায় হিসাব রাখে। খাতা হারালে হিসাব হারায়, বাকি আদায় হয় না, স্টক শেষ হলে টের পাওয়া যায় দেরিতে। Amar Dokan সেই খাতাটাকে ডিজিটাল করে — ফোন বা কম্পিউটারের ব্রাউজার থেকেই সব হিসাব, কোনো অ্যাপ ইনস্টল করতে হয় না।
+Most small shops in Bangladesh still keep their accounts in a paper ledger (খাতা). Lose the ledger and the accounts are gone, dues never get collected, and stock running out is noticed too late. Amar Dokan turns that ledger digital — everything from a phone or computer browser, no app install needed.
 
 ---
 
 ## ✨ Features
 
-| Feature | যা করতে পারবেন |
+| Feature | What you can do |
 |---|---|
-| 🧾 **Point of Sale (POS)** | পণ্য ট্যাপ করে বিল বানান, কাস্টমার বাছুন, পেমেন্ট লিখুন — বাকিটা নিজে নিজে বাকি (due) হয়ে যাবে |
-| ⚡ **Atomic Checkout** | এক বিক্রিতে sale, invoice, স্টক কমানো আর কাস্টমারের বাকি — সব এক database transaction-এ |
-| 📦 **Inventory** | কেনা দাম / বিক্রি দাম, স্টক, ইউনিট আর low-stock alert সহ পণ্যের তালিকা |
-| 👥 **বাকি খাতা** | কোন কাস্টমারের কত বাকি, এক ক্লিকে বাকি আদায়, শেষ কেনার তারিখ |
-| 🧾 **Invoices** | Paid / Partial / Due status সহ খোঁজা যায় এমন তালিকা, payment record করলে কাস্টমারের বাকি auto update, print / PDF save |
-| 💸 **Expenses** | ভাড়া, বিল, যাতায়াত — আজ / গত ৭ দিন / এই মাসের হিসাব |
-| 📊 **Live Dashboard** | আজকের বিক্রি বনাম গতকাল, স্টকের মোট মূল্য, low-stock তালিকা, মোট বাকি, ৭ দিনের বিক্রি বনাম খরচের চার্ট |
-| 🏪 **Owner Admin Console** | মোট turnover, collection rate, inventory margin, cash বনাম খরচ, দোকানের সেটিংস |
-| 📱 **Customer Portal** | কাস্টমার শুধু মোবাইল নম্বর দিয়েই নিজের কেনাকাটা আর বাকি দেখতে পারে — অ্যাকাউন্ট লাগে না |
-| 💳 **Online Payment** | SSLCommerz দিয়ে Pro subscription (৳৪৯৯/৩০ দিন) আর portal থেকে বাকি পরিশোধ — bKash / Nagad / কার্ড |
-| 🔒 **Multi-shop by design** | প্রতিটা query সাইন-ইন করা মালিকের দোকানে সীমাবদ্ধ — এক দোকানদার আরেকজনের ডেটা দেখতে পারে না |
-| 🇧🇩 **Bangla-first Landing** | প্রিমিয়াম violet ডিজাইন, feature showcase, কাস্টমার রিভিউ আর FAQ |
+| 🧾 **Point of Sale (POS)** | Tap products to build a bill, pick a customer, enter the paid amount — the rest automatically becomes due (বাকি) |
+| ⚡ **Atomic Checkout** | One sale records the sale, generates an invoice, deducts stock and updates the customer's due balance in a single database transaction |
+| 📦 **Inventory** | Product list with purchase price, selling price, stock levels, units and low-stock alerts |
+| 👥 **Due Ledger (বাকি খাতা)** | See exactly how much each customer owes, collect dues in one tap, last purchase date |
+| 🧾 **Invoices** | Searchable list with Paid / Partial / Due status, recording a payment auto-updates the customer's due, printable invoice page (print or save as PDF) |
+| 💸 **Expenses** | Rent, bills, transport — with today / last 7 days / this month totals |
+| 📊 **Live Dashboard** | Today's sales vs yesterday, total stock value, low-stock watchlist, total outstanding dues, and a 7-day sales-vs-expenses chart |
+| 🏪 **Owner Admin Console** | Gross turnover, collection rate, inventory margin estimate, cash vs expenses, and shop profile settings |
+| 📱 **Customer Portal** | Customers enter only their mobile number to see their purchases and outstanding dues — no account needed |
+| 💳 **Online Payment** | SSLCommerz for Pro subscription (৳499 / 30 days) and due payment from the portal — bKash / Nagad / cards |
+| 🔒 **Multi-shop by design** | Every query is scoped to the signed-in owner's shop — one shopkeeper can never see another's data |
+| 🇧🇩 **Bangla-first Landing** | Premium violet design with feature showcase, customer reviews and FAQ |
 
 ---
 
@@ -63,11 +63,11 @@
 
 ## ⚙️ How It Works
 
-- **Server-first data flow** — dashboard পেজগুলো React Server Component, Prisma দিয়ে সরাসরি PostgreSQL query করে; mutation গুলো Zod validation সহ Server Action — আলাদা API layer নেই
-- **Prices are never trusted from the client** — POS শুধু product ID আর quantity পাঠায়; মোট হিসাব database-এর দাম দিয়ে transaction-এর ভেতরে হয়
-- **Shop scoping everywhere** — একটাই `getCurrentShop()` helper session থেকে মালিকের দোকান বের করে, প্রতিটা read/write সেই shop ID দিয়ে filter হয়
-- **Route protection** — `proxy.ts` লগইন ছাড়া dashboard-এ ঢুকতে দেয় না, সরাসরি login পেজে পাঠায়
-- **Payments, safely** — SSLCommerz callback আর IPN দুটোই server-to-server validation (val_id) করে, amount মিলিয়ে তারপর confirm করে; একই payment দুইবার apply হয় না
+- **Server-first data flow** — dashboard pages are React Server Components that query PostgreSQL through Prisma; mutations run as Server Actions with Zod validation and path revalidation, so there is no separate API layer to keep in sync
+- **Prices are never trusted from the client** — the POS sends only product IDs and quantities; totals are computed from database prices inside the transaction
+- **Shop scoping everywhere** — a single `getCurrentShop()` helper resolves the session to the owner's shop and every read/write is filtered by that shop ID
+- **Route protection** — `proxy.ts` redirects unauthenticated visitors away from the dashboard to the login page
+- **Payments, safely** — both the SSLCommerz callback and IPN verify server-to-server (val_id), check the amount, then confirm; the same payment can never be applied twice
 
 ---
 
@@ -95,19 +95,19 @@ npm run db:seed
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) — নতুন দোকান register করুন অথবা নিচের demo account দিয়ে ঢুকুন।
+Open [http://localhost:3000](http://localhost:3000) — register a new shop or sign in with the demo account below.
 
 ---
 
 ## 👤 Demo Account
 
-Seed চালানোর পর লগইন করুন:
+After seeding, sign in with:
 
 | Email | Password |
 |---|---|
 | `demo@amardokan.app` | `demo1234` |
 
-Seed-এ একটা demo general store তৈরি হয় — পণ্য, কাস্টমার, invoice আর খরচ সহ, যাতে প্রতিটা স্ক্রিনে বাস্তব ডেটা থাকে। Customer Portal ট্রাই করতে seeded কাস্টমার নম্বর ব্যবহার করুন, যেমন `01811111111`।
+The seed creates a demo general store with products, customers, invoices and expenses so every screen has realistic data. Try the Customer Portal with a seeded customer phone number, e.g. `01811111111`.
 
 ---
 
@@ -143,8 +143,8 @@ prisma/
 ## 🗺️ Roadmap
 
 - [ ] Deploy to Vercel with a public demo
-- [ ] **বাকি আদায় reminder** — বাকি থাকা কাস্টমারকে SMS / WhatsApp reminder, payment link সহ (Pro)
-- [ ] **মালিকের WhatsApp report** — প্রতিদিন রাতে বিক্রি, বাকি আর low-stock সারাংশ (Pro)
+- [ ] **Due-recovery reminders** — SMS / WhatsApp reminder to customers with outstanding dues, with a payment link (Pro)
+- [ ] **Owner WhatsApp report** — nightly summary of sales, dues and low stock (Pro)
 - [ ] OTP verification for the Customer Portal
 - [ ] Staff accounts with limited permissions and audit log
 - [ ] Per-product profit report
