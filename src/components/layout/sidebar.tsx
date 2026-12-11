@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import BottomNav, { useIsStandalone } from "@/components/pwa/bottom-nav";
 
 const navSections = [
   {
@@ -95,6 +96,7 @@ export function DashboardShell({
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const standalone = useIsStandalone();
 
   const activeMeta =
     Object.entries(pageTitles).find(
@@ -217,14 +219,17 @@ export function DashboardShell({
         {/* Top Admin Header */}
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b bg-background/85 px-4 backdrop-blur-md sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setOpen(true)}
-              aria-label="Open menu"
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border bg-background hover:bg-muted lg:hidden"
-            >
-              <Menu className="h-5 w-5" />
-            </button>
+            {/* In the installed app the bottom nav replaces this menu button */}
+            {!standalone && (
+              <button
+                type="button"
+                onClick={() => setOpen(true)}
+                aria-label="Open menu"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border bg-background hover:bg-muted lg:hidden"
+              >
+                <Menu className="h-5 w-5" />
+              </button>
+            )}
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-foreground sm:text-base">
                 {activeMeta.title}
@@ -262,10 +267,13 @@ export function DashboardShell({
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6 lg:p-8">
+        <main className="mx-auto w-full max-w-7xl flex-1 p-4 pb-24 sm:p-6 sm:pb-24 lg:p-8 lg:pb-8">
           {children}
         </main>
       </div>
+
+      {/* App shell: bottom tab bar on phones / installed app */}
+      <BottomNav />
     </div>
   );
 }
