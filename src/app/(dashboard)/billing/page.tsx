@@ -16,11 +16,10 @@ import {
 import { SubscribeButton } from "@/components/billing/subscribe-button";
 
 const proFeatures = [
-  "Unlimited products, customers and invoices",
-  "POS with বাকি tracking and due collection",
-  "Customer Portal with online due payment",
-  "Admin console with turnover and collection analytics",
-  "Printable invoices and daily reports",
+  "Due-recovery reminders with payment links (coming soon)",
+  "Owner WhatsApp reports: sales, dues and low stock (coming soon)",
+  "Staff accounts with an audit log (coming soon)",
+  "Per-product profit reports (coming soon)",
 ];
 
 export default async function BillingPage() {
@@ -60,7 +59,7 @@ export default async function BillingPage() {
                     "en-GB",
                     { day: "numeric", month: "short", year: "numeric" }
                   )}.`
-                : "You are on the Free plan. Upgrade to Pro to unlock everything."}
+                : "You are on the Free plan. Core accounting — products, sales, invoices and due tracking — stays free."}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -80,6 +79,10 @@ export default async function BillingPage() {
                 ৳{PRO_PLAN.priceBdt}
               </span>{" "}
               / 30 days
+              <span className="mt-1 block text-xs">
+                Pro features are rolling out — subscribers get each one first
+                as it launches. Core accounting stays free either way.
+              </span>
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
