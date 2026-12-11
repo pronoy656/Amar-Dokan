@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { validatePayment } from "@/lib/sslcommerz";
+import { settleInvoicesOldestFirst } from "@/lib/due-settlement";
 
 export const PRO_PLAN = {
   id: "PRO",
@@ -55,9 +56,8 @@ export async function confirmPayment(
     }
 
     if (payment.type === "DUE_PAYMENT" && payment.customerId) {
-      let remaining = Number(payment.amount);
-
-      // Settle oldest unpaid invoices first.
+      // Settle oldest unpaid invoices first (pure math in
+      // src/lib/due-settlement.ts; the DB writes stay in this txn).
       const openInvoices = await tx.invoice.findMany({
         where: {
           customerId: payment.customerId,
@@ -65,19 +65,20 @@ export async function confirmPayment(
         },
         orderBy: { createdAt: "asc" },
       });
-      for (const invoice of openInvoices) {
-        if (remaining <= 0) break;
-        const invoiceDue = Number(invoice.total) - Number(invoice.paidAmount);
-        const applied = Math.min(invoiceDue, remaining);
-        const newPaid = Number(invoice.paidAmount) + applied;
+      const { settled } = settleInvoicesOldestFirst(
+        openInvoices.map((invoice) => ({
+          id: invoice.id,
+          total: Number(invoice.total),
+          paidAmount: Number(invoice.paidAmount),
+          createdAt: invoice.createdAt,
+        })),
+        Number(payment.amount)
+      );
+      for (const row of settled) {
         await tx.invoice.update({
-          where: { id: invoice.id },
-          data: {
-            paidAmount: newPaid,
-            status: newPaid >= Number(invoice.total) ? "PAID" : "PARTIAL",
-          },
+          where: { id: row.id },
+          data: { paidAmount: row.newPaid, status: row.status },
         });
-        remaining -= applied;
       }
 
       const customer = await tx.customer.findUnique({

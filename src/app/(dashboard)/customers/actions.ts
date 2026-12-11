@@ -5,6 +5,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { getCurrentShop } from "@/lib/shop";
 import { normalizePhone } from "@/lib/phone";
+import { settleInvoicesOldestFirst } from "@/lib/due-settlement";
 
 const customerSchema = z.object({
   name: z.string().trim().min(1, "Customer name is required."),
@@ -170,9 +171,8 @@ export async function collectDue(
   }
 
   await db.$transaction(async (tx) => {
-    let remaining = collected;
-
-    // Settle oldest unpaid invoices first, like a gateway due payment.
+    // Settle oldest unpaid invoices first (pure math in
+    // src/lib/due-settlement.ts; the DB writes stay in this txn).
     const openInvoices = await tx.invoice.findMany({
       where: {
         shopId: shop.id,
@@ -181,19 +181,20 @@ export async function collectDue(
       },
       orderBy: { createdAt: "asc" },
     });
-    for (const invoice of openInvoices) {
-      if (remaining <= 0) break;
-      const invoiceDue = Number(invoice.total) - Number(invoice.paidAmount);
-      const applied = Math.min(invoiceDue, remaining);
-      const newPaid = Number(invoice.paidAmount) + applied;
+    const { settled } = settleInvoicesOldestFirst(
+      openInvoices.map((invoice) => ({
+        id: invoice.id,
+        total: Number(invoice.total),
+        paidAmount: Number(invoice.paidAmount),
+        createdAt: invoice.createdAt,
+      })),
+      collected
+    );
+    for (const row of settled) {
       await tx.invoice.update({
-        where: { id: invoice.id },
-        data: {
-          paidAmount: newPaid,
-          status: newPaid >= Number(invoice.total) ? "PAID" : "PARTIAL",
-        },
+        where: { id: row.id },
+        data: { paidAmount: row.newPaid, status: row.status },
       });
-      remaining -= applied;
     }
 
     await tx.customer.update({

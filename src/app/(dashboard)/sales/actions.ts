@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { getCurrentShop } from "@/lib/shop";
+import { newInvoiceNo } from "@/lib/invoice-no";
 
 const saleSchema = z.object({
   items: z
@@ -21,16 +22,6 @@ const saleSchema = z.object({
 export type CompleteSaleResult =
   | { error: string }
   | { success: true; invoiceNo: string; total: number; due: number };
-
-/**
- * Collision-proof invoice number: timestamp + random part. The old
- * count()+1 scheme produced duplicates when two sales ran at once.
- * The @@unique([shopId, invoiceNo]) constraint stays as a backstop.
- */
-function newInvoiceNo(): string {
-  const random = Math.random().toString(36).slice(2, 6).toUpperCase();
-  return `INV-${Date.now().toString(36).toUpperCase()}-${random}`;
-}
 
 function isUniqueConstraintError(error: unknown): boolean {
   return (
