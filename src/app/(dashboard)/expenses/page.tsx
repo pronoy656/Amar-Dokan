@@ -16,10 +16,12 @@ export default async function ExpensesPage() {
   startOfWeek.setDate(startOfWeek.getDate() - 6);
   const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
 
-  const [expenses, todayAgg, weekAgg, monthAgg] = await Promise.all([
+  const [expenses, todayAgg, weekAgg, monthAgg, allTimeAgg] = await Promise.all([
     db.expense.findMany({
       where: { shopId: shop.id },
       orderBy: { createdAt: "desc" },
+      // Bound the list: without a cap this grows with every expense added.
+      take: 100,
     }),
     db.expense.aggregate({
       where: { shopId: shop.id, createdAt: { gte: startOfToday } },
@@ -33,9 +35,14 @@ export default async function ExpensesPage() {
       where: { shopId: shop.id, createdAt: { gte: startOfMonth } },
       _sum: { amount: true },
     }),
+    // Total must cover ALL expenses, not just the capped page.
+    db.expense.aggregate({
+      where: { shopId: shop.id },
+      _sum: { amount: true },
+    }),
   ]);
 
-  const total = expenses.reduce((sum, expense) => sum + Number(expense.amount), 0);
+  const total = Number(allTimeAgg._sum.amount ?? 0);
 
   const summaryCards = [
     { title: "Today", value: Number(todayAgg._sum.amount ?? 0), icon: Wallet },

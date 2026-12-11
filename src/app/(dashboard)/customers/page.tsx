@@ -6,22 +6,28 @@ import { CustomersTable } from "@/components/customers/customers-table";
 export default async function CustomersPage() {
   const shop = await getCurrentShop();
 
-  const customers = await db.customer.findMany({
-    where: { shopId: shop.id },
-    orderBy: { createdAt: "desc" },
-    include: {
-      invoices: {
-        orderBy: { createdAt: "desc" },
-        take: 1,
-        select: { createdAt: true },
+  const [customers, dueAgg] = await Promise.all([
+    db.customer.findMany({
+      where: { shopId: shop.id },
+      orderBy: { createdAt: "desc" },
+      // Bound the list: without a cap this grows with every customer added.
+      take: 100,
+      include: {
+        invoices: {
+          orderBy: { createdAt: "desc" },
+          take: 1,
+          select: { createdAt: true },
+        },
       },
-    },
-  });
+    }),
+    // Total due must cover ALL customers, not just the capped page.
+    db.customer.aggregate({
+      where: { shopId: shop.id },
+      _sum: { dueAmount: true },
+    }),
+  ]);
 
-  const totalDue = customers.reduce(
-    (sum, customer) => sum + Number(customer.dueAmount),
-    0
-  );
+  const totalDue = Number(dueAgg._sum.dueAmount ?? 0);
 
   return (
     <div className="space-y-6">

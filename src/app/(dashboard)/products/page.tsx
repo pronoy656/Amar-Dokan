@@ -9,6 +9,9 @@ export default async function ProductsPage() {
   const products = await db.product.findMany({
     where: { shopId: shop.id },
     orderBy: { createdAt: "desc" },
+    // Bound the list: without a cap this grows with every product added.
+    // Full pagination is the next step when the catalog passes 100 items.
+    take: 100,
   });
 
   return (

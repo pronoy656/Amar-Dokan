@@ -61,7 +61,7 @@ async function AdminContent() {
   const shop = currentUser?.shop;
   const shopId = shop?.id;
 
-  const [products, customers, invoices, sales, expenses, invoiceTotals] = shopId
+  const [products, customers, invoices, salesAgg, expensesAgg, invoiceTotals] = shopId
     ? await Promise.all([
         db.product.findMany({
           where: { shopId },
@@ -83,13 +83,13 @@ async function AdminContent() {
             _count: { select: { items: true } },
           },
         }),
-        db.sale.findMany({
+        db.sale.aggregate({
           where: { shopId },
-          select: { total: true },
+          _sum: { total: true },
         }),
-        db.expense.findMany({
+        db.expense.aggregate({
           where: { shopId },
-          select: { amount: true },
+          _sum: { amount: true },
         }),
         db.invoice.aggregate({
           where: { shopId },
@@ -98,12 +98,12 @@ async function AdminContent() {
       ])
     : [[], [], [], [], [], null];
 
-  const posSalesTotal = sales.reduce((sum, s) => sum + Number(s.total), 0);
+  const posSalesTotal = Number(salesAgg?._sum.total ?? 0);
   // Every POS sale also generates an invoice, so turnover comes from sales
   // alone and collections from invoice payments — never both added together.
   const invoicedTotal = Number(invoiceTotals?._sum.total ?? 0);
   const invoicedPaid = Number(invoiceTotals?._sum.paidAmount ?? 0);
-  const totalExpenses = expenses.reduce((sum, e) => sum + Number(e.amount), 0);
+  const totalExpenses = Number(expensesAgg?._sum.amount ?? 0);
   const totalDue = customers.reduce((sum, c) => sum + Number(c.dueAmount), 0);
 
   const stockCostValue = products.reduce(
