@@ -11,6 +11,9 @@ export default async function InvoicesPage() {
     where: { shopId: shop.id },
     orderBy: { createdAt: "desc" },
     include: { customer: { select: { name: true } } },
+    // Bound the list: without a cap this grows with every sale.
+    // Full pagination is the next step when the shop passes 100 invoices.
+    take: 100,
   });
 
   return (
