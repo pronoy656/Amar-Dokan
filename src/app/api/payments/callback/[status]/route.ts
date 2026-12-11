@@ -1,0 +1,33 @@
+import { NextResponse } from "next/server";
+import { appUrl } from "@/lib/sslcommerz";
+import { confirmPayment, markPaymentFailed } from "@/lib/payments";
+
+/**
+ * Browser redirect target after SSLCommerz checkout.
+ * Success is only honoured after server-to-server validation.
+ */
+export async function POST(
+  request: Request,
+  { params }: { params: Promise<{ status: string }> }
+) {
+  const { status } = await params;
+  const form = await request.formData().catch(() => null);
+  const tranId = form?.get("tran_id")?.toString() ?? "";
+  const valId = form?.get("val_id")?.toString() ?? "";
+
+  let outcome = "failed";
+  if (status === "success" && tranId && valId) {
+    const result = await confirmPayment(tranId, valId);
+    outcome = result.ok ? "success" : "failed";
+  } else if (status === "cancel" && tranId) {
+    await markPaymentFailed(tranId, "CANCELLED");
+    outcome = "cancelled";
+  } else if (tranId) {
+    await markPaymentFailed(tranId, "FAILED");
+  }
+
+  return NextResponse.redirect(
+    `${appUrl()}/payment/result?status=${outcome}`,
+    { status: 303 }
+  );
+}
