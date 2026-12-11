@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { clientIp, isRateLimited } from "@/lib/rate-limit";
 
 const registerSchema = z.object({
   name: z.string().trim().min(2, "Please enter your name."),
@@ -11,6 +12,14 @@ const registerSchema = z.object({
 });
 
 export async function POST(request: Request) {
+  // 10 registrations per IP per 15 minutes.
+  if (isRateLimited(`register:${clientIp(request)}`)) {
+    return NextResponse.json(
+      { error: "Too many attempts. Please try again in 15 minutes." },
+      { status: 429, headers: { "Retry-After": "900" } }
+    );
+  }
+
   const body = await request.json().catch(() => null);
   const parsed = registerSchema.safeParse(body);
 
@@ -33,16 +42,33 @@ export async function POST(request: Request) {
 
   const passwordHash = await bcrypt.hash(password, 12);
 
-  await db.user.create({
-    data: {
-      name,
-      email,
-      passwordHash,
-      shop: {
-        create: { name: shopName },
+  // The findUnique check above can race with a parallel register for the
+  // same email — the unique constraint is the backstop, so catch it and
+  // answer 409 instead of an unhandled 500.
+  try {
+    await db.user.create({
+      data: {
+        name,
+        email,
+        passwordHash,
+        shop: {
+          create: { name: shopName },
+        },
       },
-    },
-  });
+    });
+  } catch (error) {
+    if (
+      typeof error === "object" &&
+      error !== null &&
+      (error as { code?: string }).code === "P2002"
+    ) {
+      return NextResponse.json(
+        { error: "এই email দিয়ে account আছে। লগইন করুন।" },
+        { status: 409 }
+      );
+    }
+    throw error;
+  }
 
   return NextResponse.json({ ok: true }, { status: 201 });
 }
