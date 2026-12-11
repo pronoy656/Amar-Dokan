@@ -96,7 +96,7 @@ async function AdminContent() {
           _sum: { total: true, paidAmount: true },
         }),
       ])
-    : [[], [], [], [], [], null];
+    : [[], [], [], { _sum: { total: null } }, { _sum: { amount: null } }, null];
 
   const posSalesTotal = Number(salesAgg?._sum.total ?? 0);
   // Every POS sale also generates an invoice, so turnover comes from sales
