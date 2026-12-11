@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { getCurrentShop } from "@/lib/shop";
+import { normalizePhone } from "@/lib/phone";
 
 const customerSchema = z.object({
   name: z.string().trim().min(1, "Customer name is required."),
@@ -11,7 +12,8 @@ const customerSchema = z.object({
     .string()
     .trim()
     .optional()
-    .transform((value) => (value ? value : null)),
+    // Store one canonical form so portal lookups can use an exact match.
+    .transform((value) => (value ? normalizePhone(value) : null)),
   address: z
     .string()
     .trim()

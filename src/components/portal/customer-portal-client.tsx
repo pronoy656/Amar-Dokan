@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   Search,
@@ -189,7 +189,9 @@ function PayDueButton({
 
 export function CustomerPortalClient() {
   const searchParams = useSearchParams();
-  const initialPhone = searchParams.get("phone") ?? "01811111111";
+  // No default number: nothing is looked up until the customer types
+  // their own number (or taps a demo chip).
+  const initialPhone = searchParams.get("phone") ?? "";
 
   const [phone, setPhone] = useState(initialPhone);
   const [data, setData] = useState<PortalResponse | null>(null);
@@ -221,33 +223,6 @@ export function CustomerPortalClient() {
       setLoading(false);
     }
   }
-
-  useEffect(() => {
-    let cancelled = false;
-    const cleaned = initialPhone.trim();
-    if (cleaned.length < 6) return;
-
-    fetch(`/api/portal?phone=${encodeURIComponent(cleaned)}`)
-      .then((res) => res.json().then((json) => ({ ok: res.ok, json })))
-      .then(({ ok, json }) => {
-        if (cancelled) return;
-        if (!ok) {
-          setError((json as PortalResponse).error ?? "হিসাব লোড করা যায়নি।");
-          return;
-        }
-        setError(null);
-        setData(json as PortalResponse);
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setError("নেটওয়ার্ক সমস্যা হয়েছে। আবার চেষ্টা করুন।");
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [initialPhone]);
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();

@@ -1,21 +1,49 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { normalizePhone } from "@/lib/phone";
+
+// Best-effort in-memory rate limit: 10 portal lookups per IP per minute.
+// (Per-instance only — enough to stop casual number-guessing.)
+const LOOKUP_LIMIT = 10;
+const LOOKUP_WINDOW_MS = 60_000;
+const lookups = new Map<string, { count: number; resetAt: number }>();
+
+function isRateLimited(ip: string): boolean {
+  const now = Date.now();
+  const entry = lookups.get(ip);
+  if (!entry || now >= entry.resetAt) {
+    lookups.set(ip, { count: 1, resetAt: now + LOOKUP_WINDOW_MS });
+    return false;
+  }
+  entry.count += 1;
+  return entry.count > LOOKUP_LIMIT;
+}
 
 export async function GET(request: Request) {
+  const forwardedFor = request.headers.get("x-forwarded-for");
+  const ip = forwardedFor?.split(",")[0]?.trim() || "unknown";
+  if (isRateLimited(ip)) {
+    return NextResponse.json(
+      { error: "Too many lookups. Please try again in a minute." },
+      { status: 429, headers: { "Retry-After": "60" } }
+    );
+  }
+
   const { searchParams } = new URL(request.url);
   const rawPhone = searchParams.get("phone")?.trim() ?? "";
-  const phone = rawPhone.replace(/[\s-]/g, "");
+  const phone = normalizePhone(rawPhone);
 
-  if (phone.length < 6) {
+  if (!/^01\d{9}$/.test(phone)) {
     return NextResponse.json(
-      { error: "Please enter a valid mobile number (at least 6 digits)." },
+      { error: "Please enter a valid 11-digit mobile number (01XXXXXXXXX)." },
       { status: 400 }
     );
   }
 
+  // Exact match only: a partial number must never reveal a customer's dues.
   const records = await db.customer.findMany({
     where: {
-      phone: { contains: phone },
+      phone,
     },
     include: {
       shop: {
