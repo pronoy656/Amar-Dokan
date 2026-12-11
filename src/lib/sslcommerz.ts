@@ -11,16 +11,35 @@ const isSandbox = process.env.SSLCOMMERZ_IS_SANDBOX !== "false";
 const storeId = process.env.SSLCOMMERZ_STORE_ID ?? "testbox";
 const storePassword = process.env.SSLCOMMERZ_STORE_PASSWORD ?? "qwerty";
 
+// Fail loudly in production instead of silently taking real orders
+// through the public sandbox test store or sending gateway callbacks
+// to http://localhost:3000.
+if (process.env.NODE_ENV === "production") {
+  if (!process.env.SSLCOMMERZ_STORE_ID || !process.env.SSLCOMMERZ_STORE_PASSWORD) {
+    throw new Error(
+      "SSLCommerz live credentials are missing: set SSLCOMMERZ_STORE_ID and SSLCOMMERZ_STORE_PASSWORD in production."
+    );
+  }
+  if (!process.env.NEXT_PUBLIC_APP_URL && !process.env.AUTH_URL) {
+    throw new Error(
+      "App URL is missing: set NEXT_PUBLIC_APP_URL (or AUTH_URL) in production — payment callbacks cannot use http://localhost:3000."
+    );
+  }
+}
+
 const baseUrl = isSandbox
   ? "https://sandbox.sslcommerz.com"
   : "https://securepay.sslcommerz.com";
 
 export function appUrl() {
-  return (
-    process.env.NEXT_PUBLIC_APP_URL ??
-    process.env.AUTH_URL ??
-    "http://localhost:3000"
-  );
+  const url =
+    process.env.NEXT_PUBLIC_APP_URL ?? process.env.AUTH_URL ?? null;
+  if (!url && process.env.NODE_ENV === "production") {
+    throw new Error(
+      "App URL is missing: set NEXT_PUBLIC_APP_URL (or AUTH_URL) in production."
+    );
+  }
+  return url ?? "http://localhost:3000";
 }
 
 export type InitPaymentInput = {
