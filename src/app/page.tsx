@@ -24,11 +24,9 @@ import {
   Egg,
   Milk,
   Wheat,
-  Star,
   ShieldCheck,
   Smartphone,
   Zap,
-  Quote,
   ChevronDown,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -106,30 +104,27 @@ const features = [
   },
 ];
 
-const reviews = [
+const shopBenefits = [
   {
-    name: "মোঃ রফিকুল ইসলাম",
-    shop: "রফিক জেনারেল স্টোর, মিরপুর",
-    initial: "র",
+    icon: Wallet,
+    title: "বাকির হিসাব এক নজরে",
     color: "from-violet-500 to-purple-600",
     quote:
-      "আগে খাতায় হিসাব রাখতাম, প্রায়ই ভুল হতো। Amar Dokan ব্যবহারের পর থেকে বাকির হিসাব একদম পরিষ্কার — কোন গ্রাহকের কত বাকি এক নজরেই দেখতে পাই।",
+      "কোন গ্রাহকের কত বাকি, কবে দিয়েছে, কত বাকি আছে — সব এক জায়গায়। খাতা উল্টে খুঁজতে হয় না।",
   },
   {
-    name: "সুমন চন্দ্র দাস",
-    shop: "সুমন মুদি দোকান, নারায়ণগঞ্জ",
-    initial: "স",
+    icon: TriangleAlert,
+    title: "স্টক শেষ হওয়ার আগেই অ্যালার্ট",
     color: "from-amber-500 to-orange-600",
     quote:
-      "কোন পণ্য শেষ হয়ে আসছে সেটা আগেই অ্যালার্ট পাই। স্টক ফুরিয়ে যাওয়ার আগেই অর্ডার করতে পারি — বিক্রি আর বন্ধ হয় না।",
+      "কোন পণ্য শেষ হয়ে আসছে সেটা আগেই জানতে পারবেন। স্টক ফুরিয়ে যাওয়ার আগেই অর্ডার দিতে পারবেন।",
   },
   {
-    name: "আব্দুল করিম",
-    shop: "করিম স্টোর, চট্টগ্রাম",
-    initial: "ক",
+    icon: Smartphone,
+    title: "দোকানে না থাকলেও হিসাব হাতে",
     color: "from-emerald-500 to-teal-600",
     quote:
-      "মোবাইল থেকেই সব হিসাব দেখতে পারি। দোকানে না থাকলেও আজকের বিক্রি কত হলো জানতে পারি। আমার মতো ছোট দোকানদারের জন্য একদম পারফেক্ট।",
+      "মোবাইল থেকেই আজকের বিক্রি, বাকি আর স্টক দেখতে পারবেন — দোকানে থাকতেই হবে এমন না।",
   },
 ];
 
@@ -682,59 +677,41 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Reviews */}
+        {/* Why shopkeepers choose it */}
         <section id="reviews" className="py-24">
           <div className="mx-auto max-w-7xl px-6">
             <p className="flex items-center justify-center gap-3 text-sm font-bold uppercase tracking-wider text-violet-600">
               <span className="h-px w-10 bg-gradient-to-r from-transparent to-violet-400" />
-              গ্রাহকদের মতামত
+              দোকানদারদের জন্য
               <span className="h-px w-10 bg-gradient-to-l from-transparent to-violet-400" />
             </p>
             <h2 className="mt-3 text-center text-3xl font-bold tracking-tight text-violet-950 sm:text-[2.6rem]">
               দোকানদাররা যা{" "}
               <span className="bg-gradient-to-r from-violet-600 to-fuchsia-500 bg-clip-text text-transparent">
-                বলছেন
+                পাবেন
               </span>
             </h2>
-            <div className="mt-4 flex items-center justify-center gap-2 text-violet-950/70">
-              <span className="flex text-amber-400">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <Star key={i} className="h-5 w-5 fill-current" />
-                ))}
-              </span>
-              <span className="font-semibold text-violet-950">৪.৯/৫</span>
-              <span>— ৫০০+ দোকানদারের রিভিউ</span>
-            </div>
             <div className="mt-12 grid gap-6 md:grid-cols-3">
-              {reviews.map((review) => (
-                <figure
-                  key={review.name}
+              {shopBenefits.map((benefit) => (
+                <div
+                  key={benefit.title}
                   className="group relative flex h-full flex-col rounded-[1.75rem] border border-violet-100 bg-white p-7 shadow-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl hover:shadow-violet-100"
                 >
-                  <Quote className="absolute right-6 top-6 h-8 w-8 text-violet-100 transition-colors group-hover:text-violet-200" />
-                  <span className="flex text-amber-400">
-                    {Array.from({ length: 5 }).map((_, i) => (
-                      <Star key={i} className="h-4 w-4 fill-current" />
-                    ))}
+                  <span
+                    className={cn(
+                      "flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br text-white shadow-md",
+                      benefit.color
+                    )}
+                  >
+                    <benefit.icon className="h-6 w-6" />
                   </span>
-                  <blockquote className="mt-4 flex-1 leading-relaxed text-violet-950/70">
-                    “{review.quote}”
-                  </blockquote>
-                  <figcaption className="mt-6 flex items-center gap-3 border-t border-violet-100 pt-5">
-                    <span
-                      className={cn(
-                        "flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br text-lg font-bold text-white shadow-md",
-                        review.color
-                      )}
-                    >
-                      {review.initial}
-                    </span>
-                    <span>
-                      <span className="block font-bold text-violet-950">{review.name}</span>
-                      <span className="block text-sm text-violet-950/55">{review.shop}</span>
-                    </span>
-                  </figcaption>
-                </figure>
+                  <h3 className="mt-5 text-lg font-bold text-violet-950">
+                    {benefit.title}
+                  </h3>
+                  <p className="mt-2 flex-1 leading-relaxed text-violet-950/70">
+                    {benefit.quote}
+                  </p>
+                </div>
               ))}
             </div>
           </div>
