@@ -32,40 +32,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-function FacebookIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
-      <path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2-.1-2 0-3.4 1.2-3.4 3.5V11H8.5v3H11v7h2.5Z" />
-    </svg>
-  );
-}
-
-function YoutubeIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
-      <path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.3 5 12 5 12 5s-6.3 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8c1.5.4 7.8.4 7.8.4s6.3 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8ZM10 15.2V8.8L15.5 12 10 15.2Z" />
-    </svg>
-  );
-}
-
-function InstagramIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={className} aria-hidden="true">
-      <rect x="3" y="3" width="18" height="18" rx="5" />
-      <circle cx="12" cy="12" r="4" />
-      <circle cx="17.2" cy="6.8" r="0.6" fill="currentColor" stroke="none" />
-    </svg>
-  );
-}
-
-function XIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
-      <path d="M17.8 4h2.7l-6 6.8L21.5 20h-5.5l-4.3-5.6L6.7 20H4l6.4-7.3L3.6 4h5.6l3.9 5.1L17.8 4Zm-1 14.4h1.5L8.6 5.5H7L16.8 18.4Z" />
-    </svg>
-  );
-}
-
 const features = [
   {
     icon: BarChart3,
@@ -492,7 +458,7 @@ export default function HomePage() {
                   size="lg"
                   variant="outline"
                   nativeButton={false}
-                  render={<Link href="/login" />}
+                  render={<Link href="#dashboard" />}
                   className="h-13 rounded-full border-violet-200 bg-white/80 px-8 text-base text-violet-700 shadow-sm backdrop-blur transition-all hover:scale-[1.03] hover:bg-violet-50 hover:text-violet-800"
                 >
                     <Play className="h-4 w-4 shrink-0 fill-current" /> ডেমো দেখুন
@@ -614,7 +580,7 @@ export default function HomePage() {
         </section>
 
         {/* Dashboard showcase */}
-        <section className="relative overflow-hidden bg-gradient-to-br from-violet-50 via-white to-fuchsia-50/60 py-24">
+        <section id="dashboard" className="relative overflow-hidden bg-gradient-to-br from-violet-50 via-white to-fuchsia-50/60 py-24">
           <div className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-violet-200/40 blur-3xl" />
           <div className="pointer-events-none absolute -right-24 bottom-10 h-72 w-72 rounded-full bg-fuchsia-200/40 blur-3xl" />
           <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-6 lg:grid-cols-2">
@@ -858,23 +824,6 @@ export default function HomePage() {
             <span className="text-violet-700">|</span>
             <a href="#how" className="transition-colors hover:text-white">আমাদের সম্পর্কে</a>
           </nav>
-          <div className="flex items-center gap-3">
-            {[
-              { icon: FacebookIcon, label: "Facebook" },
-              { icon: YoutubeIcon, label: "YouTube" },
-              { icon: InstagramIcon, label: "Instagram" },
-              { icon: XIcon, label: "X (Twitter)" },
-            ].map((social) => (
-              <a
-                key={social.label}
-                href="#"
-                aria-label={social.label}
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white ring-1 ring-white/15 transition-all hover:scale-110 hover:bg-gradient-to-br hover:from-violet-500 hover:to-fuchsia-500"
-              >
-                <social.icon className="h-4.5 w-4.5" />
-              </a>
-            ))}
-          </div>
         </div>
         <div className="border-t border-white/10 py-4 text-center text-xs text-violet-300/60">
           © 2026 Amar Dokan. সর্বস্বত্ব সংরক্ষিত।
