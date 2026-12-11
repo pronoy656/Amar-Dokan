@@ -119,8 +119,9 @@ async function AdminContent() {
 
   const grossTurnover = posSalesTotal;
   const cashCollected = invoicedPaid;
+  // No invoices at all means "no data yet" — not a 100% collection rate.
   const collectionRate =
-    invoicedTotal > 0 ? Math.round((invoicedPaid / invoicedTotal) * 100) : 100;
+    invoicedTotal > 0 ? Math.round((invoicedPaid / invoicedTotal) * 100) : null;
   const netCashFlow = cashCollected - totalExpenses;
 
   const shopName = shop?.name ?? "Your Shop";
@@ -208,13 +209,13 @@ async function AdminContent() {
                 ৳{totalDue.toLocaleString()}
               </p>
               <span className="text-xs font-semibold text-emerald-700">
-                {collectionRate}% collected
+                {collectionRate === null ? "— collected" : `${collectionRate}% collected`}
               </span>
             </div>
             <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
               <div
                 className="h-full rounded-full bg-emerald-600"
-                style={{ width: `${collectionRate}%` }}
+                style={{ width: `${collectionRate ?? 0}%` }}
               />
             </div>
           </CardContent>
