@@ -2,6 +2,11 @@ import { db } from "@/lib/db";
 import { getCurrentShop } from "@/lib/shop";
 import { CustomerFormDialog } from "@/components/customers/customer-form-dialog";
 import { CustomersTable } from "@/components/customers/customers-table";
+import {
+  ReminderUpgradeNote,
+  SendAllRemindersButton,
+} from "@/components/customers/due-reminder-controls";
+import { isProActive } from "@/lib/reminders";
 
 export default async function CustomersPage() {
   const shop = await getCurrentShop();
@@ -28,6 +33,9 @@ export default async function CustomersPage() {
   ]);
 
   const totalDue = Number(dueAgg._sum.dueAmount ?? 0);
+  // Due-recovery reminders are Pro-only; FREE shops see an upgrade
+  // note instead of send buttons (the action re-checks server-side).
+  const remindersEnabled = isProActive(shop);
 
   return (
     <div className="space-y-6">
@@ -41,10 +49,16 @@ export default async function CustomersPage() {
             </span>
           </p>
         </div>
-        <CustomerFormDialog />
+        <div className="flex flex-wrap items-start gap-2">
+          {remindersEnabled && totalDue > 0 && <SendAllRemindersButton />}
+          <CustomerFormDialog />
+        </div>
       </div>
 
+      {!remindersEnabled && totalDue > 0 && <ReminderUpgradeNote />}
+
       <CustomersTable
+        remindersEnabled={remindersEnabled}
         customers={customers.map((customer) => ({
           id: customer.id,
           name: customer.name,

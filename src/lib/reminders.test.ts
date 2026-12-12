@@ -1,0 +1,134 @@
+import { describe, expect, it } from "vitest";
+import {
+  buildDueReminderMessage,
+  eligibleReminderRecipients,
+  formatTaka,
+  isProActive,
+  isValidBdMobile,
+  MAX_BULK_REMINDERS,
+} from "./reminders";
+
+describe("isProActive", () => {
+  const now = new Date("2026-12-13T00:00:00Z");
+
+  it("is true for a PRO shop inside its paid period", () => {
+    expect(
+      isProActive(
+        { plan: "PRO", subscriptionEndsAt: new Date("2027-01-12T00:00:00Z") },
+        now
+      )
+    ).toBe(true);
+  });
+
+  it("is false once the Pro period has ended", () => {
+    expect(
+      isProActive(
+        { plan: "PRO", subscriptionEndsAt: new Date("2026-12-01T00:00:00Z") },
+        now
+      )
+    ).toBe(false);
+  });
+
+  it("is false at the exact expiry moment", () => {
+    expect(isProActive({ plan: "PRO", subscriptionEndsAt: now }, now)).toBe(
+      false
+    );
+  });
+
+  it("is false for FREE shops and PRO without an end date", () => {
+    expect(
+      isProActive(
+        { plan: "FREE", subscriptionEndsAt: new Date("2027-01-12T00:00:00Z") },
+        now
+      )
+    ).toBe(false);
+    expect(isProActive({ plan: "PRO", subscriptionEndsAt: null }, now)).toBe(
+      false
+    );
+  });
+});
+
+describe("isValidBdMobile", () => {
+  it("accepts canonical and prefixed BD mobile numbers", () => {
+    expect(isValidBdMobile("01811111111")).toBe(true);
+    expect(isValidBdMobile("+8801811111111")).toBe(true);
+    expect(isValidBdMobile("8801713333333")).toBe(true);
+    expect(isValidBdMobile("0191-111 1111")).toBe(true);
+  });
+
+  it("rejects missing, short and non-mobile numbers", () => {
+    expect(isValidBdMobile(null)).toBe(false);
+    expect(isValidBdMobile(undefined)).toBe(false);
+    expect(isValidBdMobile("")).toBe(false);
+    expect(isValidBdMobile("0181111111")).toBe(false);
+    expect(isValidBdMobile("01211111111")).toBe(false);
+    expect(isValidBdMobile("0212345678")).toBe(false);
+  });
+});
+
+describe("formatTaka", () => {
+  it("groups whole taka and hides zero paisa", () => {
+    expect(formatTaka(500)).toBe("৳500");
+    expect(formatTaka("12500.00")).toBe("৳12,500");
+    expect(formatTaka(0)).toBe("৳0");
+  });
+
+  it("shows paisa when present, exact to the paisa", () => {
+    expect(formatTaka(250.5)).toBe("৳250.50");
+    expect(formatTaka("99.99")).toBe("৳99.99");
+  });
+});
+
+describe("buildDueReminderMessage", () => {
+  it("names the shop, customer, due amount and portal link", () => {
+    const message = buildDueReminderMessage({
+      shopName: "রহিম স্টোর",
+      customerName: "করিম",
+      dueAmount: 1250,
+      portalUrl: "https://amar-dokan.example.com/portal",
+    });
+    expect(message).toContain("করিম");
+    expect(message).toContain("রহিম স্টোর");
+    expect(message).toContain("৳1,250");
+    expect(message).toContain("https://amar-dokan.example.com/portal");
+  });
+
+  it("trims a trailing slash off the portal URL", () => {
+    const message = buildDueReminderMessage({
+      shopName: "Shop",
+      customerName: "Customer",
+      dueAmount: "75.25",
+      portalUrl: "https://example.com/portal/",
+    });
+    expect(message).toContain("৳75.25");
+    expect(message).toContain("https://example.com/portal —");
+    expect(message).not.toContain("/portal/ ");
+  });
+});
+
+describe("eligibleReminderRecipients", () => {
+  const candidate = (
+    id: string,
+    phone: string | null,
+    dueAmount: number
+  ) => ({ id, name: id, phone, dueAmount });
+
+  it("keeps only customers with due > 0 and a valid phone", () => {
+    const result = eligibleReminderRecipients([
+      candidate("a", "01811111111", 500),
+      candidate("b", "01811111111", 0),
+      candidate("c", null, 500),
+      candidate("d", "12345", 500),
+      candidate("e", "+8801713333333", 250.5),
+    ]);
+    expect(result.map((c) => c.id)).toEqual(["a", "e"]);
+  });
+
+  it("caps the run at MAX_BULK_REMINDERS by default", () => {
+    const many = Array.from({ length: MAX_BULK_REMINDERS + 10 }, (_, i) =>
+      candidate(`c${i}`, "01811111111", 100)
+    );
+    expect(eligibleReminderRecipients(many)).toHaveLength(MAX_BULK_REMINDERS);
+    expect(eligibleReminderRecipients(many, 3)).toHaveLength(3);
+  });
+});

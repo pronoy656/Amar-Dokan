@@ -16,7 +16,7 @@ import {
 import { SubscribeButton } from "@/components/billing/subscribe-button";
 
 const proFeatures = [
-  "Due-recovery reminders with payment links (coming soon)",
+  "Due-recovery SMS reminders with portal payment links",
   "Owner WhatsApp reports: sales, dues and low stock (coming soon)",
   "Staff accounts with an audit log (coming soon)",
   "Per-product profit reports (coming soon)",

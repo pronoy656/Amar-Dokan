@@ -24,6 +24,7 @@ import {
   deleteCustomer,
   type CustomerFormState,
 } from "@/app/(dashboard)/customers/actions";
+import { DueReminderButton } from "@/components/customers/due-reminder-controls";
 
 export type CustomerRow = CustomerFormValues & {
   lastPurchase: string | null;
@@ -116,7 +117,14 @@ function CollectDueDialog({ customer }: { customer: CustomerRow }) {
   );
 }
 
-export function CustomersTable({ customers }: { customers: CustomerRow[] }) {
+export function CustomersTable({
+  customers,
+  remindersEnabled = false,
+}: {
+  customers: CustomerRow[];
+  /** Active Pro shop: show the per-customer বাকি reminder button. */
+  remindersEnabled?: boolean;
+}) {
   const [query, setQuery] = useState("");
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -213,6 +221,13 @@ export function CustomersTable({ customers }: { customers: CustomerRow[] }) {
                   )}
                 </TableCell>
                 <TableCell className="text-right">
+                  {remindersEnabled && customer.dueAmount > 0 && (
+                    <DueReminderButton
+                      customerId={customer.id}
+                      customerName={customer.name}
+                      phone={customer.phone}
+                    />
+                  )}
                   <CollectDueDialog customer={customer} />
                   <CustomerFormDialog
                     customer={customer}

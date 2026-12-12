@@ -111,6 +111,7 @@ model Shop {
   expenses  Expense[]
   payments  Payment[]
   saleReturns SaleReturn[]
+  reminderLogs ReminderLog[]
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
 }
@@ -146,6 +147,7 @@ model Customer {
   dueAmount Decimal   @default(0) @db.Decimal(12, 2)
   invoices  Invoice[]
   payments  Payment[]
+  reminderLogs ReminderLog[]
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
 
@@ -295,4 +297,23 @@ model StaffInvite {
 
   @@index([shopId, createdAt])
   @@index([email])
+}
+
+// ---------- Pro due-recovery reminders ----------
+// One row per reminder attempt (SENT or FAILED), so the owner can
+// see who was reminded and a provider outage never looks like a
+// successful send. channel is "SMS" today; WhatsApp can reuse the
+// same log later without a schema change.
+model ReminderLog {
+  id         String   @id @default(cuid())
+  shopId     String
+  shop       Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  channel    String   @default("SMS")
+  status     String
+  sentAt     DateTime @default(now())
+
+  @@index([shopId, sentAt])
+  @@index([customerId])
 }
