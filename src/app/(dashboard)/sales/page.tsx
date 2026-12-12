@@ -30,6 +30,7 @@ export default async function SalesPage() {
         products={products.map((product) => ({
           id: product.id,
           name: product.name,
+          sku: product.sku,
           price: Number(product.sellingPrice),
           stock: product.stock,
           unit: product.unit,

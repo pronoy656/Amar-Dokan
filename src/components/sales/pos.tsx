@@ -1,16 +1,27 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { Search, Plus, Minus, Trash2, ShoppingCart, CheckCircle2 } from "lucide-react";
+import {
+  Search,
+  Plus,
+  Minus,
+  Trash2,
+  ShoppingCart,
+  CheckCircle2,
+  ScanBarcode,
+} from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { completeSale } from "@/app/(dashboard)/sales/actions";
+import { BarcodeScanner, type ScanOutcome } from "@/components/sales/barcode-scanner";
+import { findProductBySku } from "@/lib/barcode";
 
 export type PosProduct = {
   id: string;
   name: string;
+  sku: string | null;
   price: number;
   stock: number;
   unit: string;
@@ -42,9 +53,18 @@ export function Pos({
     due: number;
   } | null>(null);
   const [pending, startTransition] = useTransition();
+  const [scannerOpen, setScannerOpen] = useState(false);
+  const [scanNotice, setScanNotice] = useState<string | null>(null);
 
   const filtered = useMemo(
-    () => products.filter((p) => p.name.toLowerCase().includes(query.toLowerCase())),
+    () =>
+      products.filter((p) => {
+        const q = query.trim().toLowerCase();
+        return (
+          p.name.toLowerCase().includes(q) ||
+          (p.sku?.toLowerCase().includes(q) ?? false)
+        );
+      }),
     [products, query]
   );
 
@@ -74,6 +94,32 @@ export function Pos({
         },
       ];
     });
+  }
+
+  function handleScan(code: string): ScanOutcome {
+    const product = findProductBySku(products, code);
+    if (!product) {
+      return {
+        ok: false,
+        message: `No product matches code "${code}". Keep scanning, or close and search by SKU.`,
+      };
+    }
+    if (product.stock === 0) {
+      return {
+        ok: false,
+        message: `"${product.name}" (code "${code}") is out of stock. Keep scanning, or close the scanner.`,
+      };
+    }
+    const inCart = cart.find((item) => item.id === product.id);
+    if (inCart && inCart.quantity >= product.stock) {
+      return {
+        ok: false,
+        message: `All ${product.stock} ${product.unit} of "${product.name}" are already in the bill.`,
+      };
+    }
+    addToCart(product);
+    setScanNotice(`Added ${product.name} to the bill.`);
+    return { ok: true };
   }
 
   function updateQuantity(id: string, delta: number) {
@@ -108,21 +154,35 @@ export function Pos({
       setCart([]);
       setCustomerId("");
       setPaidInput("");
+      setScanNotice(null);
     });
   }
 
   return (
     <div className="grid gap-6 lg:grid-cols-3">
       <div className="space-y-4 lg:col-span-2">
-        <div className="relative max-w-sm">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            placeholder="Search products..."
-            className="pl-9"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative w-full max-w-sm">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              placeholder="Search products or SKU..."
+              className="pl-9"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </div>
+          <Button variant="outline" onClick={() => setScannerOpen(true)}>
+            <ScanBarcode className="mr-2 h-4 w-4" /> Scan
+          </Button>
         </div>
+        {scanNotice && (
+          <p
+            className="flex items-center gap-2 text-sm text-emerald-700 dark:text-emerald-400"
+            aria-live="polite"
+          >
+            <CheckCircle2 className="h-4 w-4 shrink-0" /> {scanNotice}
+          </p>
+        )}
         {products.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             No products yet. Add products first, then come back to sell.
@@ -142,6 +202,7 @@ export function Pos({
                   {product.stock === 0
                     ? "Out of stock"
                     : `${product.stock} ${product.unit} in stock`}
+                  {product.sku ? ` · SKU ${product.sku}` : ""}
                 </p>
               </button>
             ))}
@@ -274,6 +335,7 @@ export function Pos({
                     setCart([]);
                     setPaidInput("");
                     setError(null);
+                    setScanNotice(null);
                   }}
                 >
                   <Trash2 className="mr-2 h-4 w-4" /> Clear bill
@@ -283,6 +345,13 @@ export function Pos({
           )}
         </CardContent>
       </Card>
+
+      {scannerOpen && (
+        <BarcodeScanner
+          onDetect={handleScan}
+          onClose={() => setScannerOpen(false)}
+        />
+      )}
     </div>
   );
 }
