@@ -12,6 +12,7 @@ import {
   Ellipsis,
   FileText,
   Wallet,
+  ChartColumnIncreasing,
   ShieldCheck,
   CreditCard,
   ExternalLink,
@@ -49,6 +50,7 @@ const tabs = [
 const moreLinks = [
   { href: "/invoices", label: "Invoices", icon: FileText },
   { href: "/expenses", label: "Expenses", icon: Wallet },
+  { href: "/reports", label: "Reports", icon: ChartColumnIncreasing },
   { href: "/admin", label: "Admin Panel", icon: ShieldCheck },
   { href: "/billing", label: "Billing & Plan", icon: CreditCard },
   { href: "/portal", label: "Customer Portal", icon: ExternalLink },

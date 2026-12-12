@@ -11,6 +11,7 @@ import {
   FileText,
   Users,
   Wallet,
+  ChartColumnIncreasing,
   ShieldCheck,
   Store,
   CreditCard,
@@ -44,6 +45,7 @@ const navSections = [
     items: [
       { href: "/customers", label: "Customers (বাকি)", icon: Users },
       { href: "/expenses", label: "Expenses", icon: Wallet },
+      { href: "/reports", label: "Reports", icon: ChartColumnIncreasing },
     ],
   },
   {
@@ -80,6 +82,10 @@ const pageTitles: Record<string, { title: string; subtitle: string }> = {
   "/expenses": {
     title: "Shop Expenses",
     subtitle: "Record rent, utility bills and daily operating costs",
+  },
+  "/reports": {
+    title: "Reports & Export",
+    subtitle: "Sales, expenses, net and top products for any date range",
   },
   "/admin": {
     title: "Admin Control Center",
