@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { getCurrentShop } from "@/lib/shop";
+import { canDelete } from "@/lib/roles";
+import { getCurrentShop, getCurrentUserRole } from "@/lib/shop";
 import { normalizePhone } from "@/lib/phone";
 import { settleInvoicesOldestFirst } from "@/lib/due-settlement";
 
@@ -98,6 +99,9 @@ export async function updateCustomer(
 
 export async function deleteCustomer(customerId: string): Promise<DeleteResult> {
   const shop = await getCurrentShop();
+  if (!canDelete(await getCurrentUserRole())) {
+    throw new Error("শুধু shop owner customer delete করতে পারবেন।");
+  }
 
   try {
     const customer = await db.customer.findFirst({

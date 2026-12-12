@@ -16,7 +16,12 @@ model User {
   image         String?
   passwordHash  String?
   role          Role      @default(OWNER)
-  shop          Shop?
+  // Shop this user owns (OWNER). At most one: Shop.ownerId is unique.
+  shop          Shop?     @relation("ShopOwner")
+  // Shop this user works in as STAFF (null for owners). A staff user
+  // never owns the shop — Shop.ownerId stays with the owner.
+  staffOfShopId String?
+  staffOfShop   Shop?     @relation("ShopStaff", fields: [staffOfShopId], references: [id], onDelete: Cascade)
   accounts      Account[]
   sessions      Session[]
   createdAt     DateTime  @default(now())
@@ -94,7 +99,9 @@ model Shop {
   phone     String?
   address   String?
   ownerId   String     @unique
-  owner     User       @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  owner     User       @relation("ShopOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  staff     User[]     @relation("ShopStaff")
+  staffInvites StaffInvite[]
   plan      String     @default("FREE")
   subscriptionEndsAt DateTime?
   products  Product[]
@@ -243,4 +250,23 @@ model Payment {
 
   @@index([shopId, createdAt])
   @@index([shopId, status, createdAt])
+}
+
+// ---------- Staff invites ----------
+// Owner invites a staff member by email. Only the sha256 hash of the
+// invite token is stored — the raw token lives only in the emailed
+// accept link, so a database leak cannot be used to join a shop.
+model StaffInvite {
+  id         String    @id @default(cuid())
+  shopId     String
+  shop       Shop      @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  email      String
+  tokenHash  String    @unique
+  role       Role      @default(STAFF)
+  expiresAt  DateTime
+  acceptedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([shopId, createdAt])
+  @@index([email])
 }

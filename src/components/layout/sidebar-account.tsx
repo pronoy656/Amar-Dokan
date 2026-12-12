@@ -13,13 +13,14 @@ export async function SidebarAccount() {
           email: true,
           role: true,
           shop: { select: { name: true } },
+          staffOfShop: { select: { name: true } },
         },
       })
     : null;
 
   const displayName = user?.name ?? session?.user?.name ?? "Shop Owner";
   const displayEmail = user?.email ?? session?.user?.email ?? "owner@amardokan.app";
-  const shopName = user?.shop?.name ?? "Amar Dokan";
+  const shopName = user?.shop?.name ?? user?.staffOfShop?.name ?? "Amar Dokan";
   const role = user?.role ?? "OWNER";
   const initials = displayName
     .split(" ")

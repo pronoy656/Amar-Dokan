@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { getCurrentShop } from "@/lib/shop";
+import { canDelete } from "@/lib/roles";
+import { getCurrentShop, getCurrentUserRole } from "@/lib/shop";
 
 const productSchema = z.object({
   name: z.string().trim().min(1, "Product name is required."),
@@ -86,6 +87,9 @@ function isForeignKeyError(error: unknown): boolean {
 
 export async function deleteProduct(productId: string): Promise<DeleteResult> {
   const shop = await getCurrentShop();
+  if (!canDelete(await getCurrentUserRole())) {
+    throw new Error("শুধু shop owner product delete করতে পারবেন।");
+  }
 
   try {
     const product = await db.product.findFirst({

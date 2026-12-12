@@ -1,0 +1,43 @@
+/**
+ * Role permissions — pure logic, no DB or session access, so every
+ * rule can be unit-tested (src/lib/roles.test.ts).
+ *
+ * OWNER runs the shop: admin console, billing, staff invites and
+ * deletes are owner-only. STAFF run the day-to-day counter work
+ * (POS, products, customers, invoices, expenses, reports) but cannot
+ * open /admin or /billing and cannot delete products or customers.
+ */
+
+export type Role = "OWNER" | "STAFF";
+
+export type Area =
+  | "dashboard"
+  | "sales"
+  | "products"
+  | "customers"
+  | "invoices"
+  | "expenses"
+  | "reports"
+  | "admin"
+  | "billing";
+
+const OWNER_ONLY_AREAS: ReadonlySet<Area> = new Set(["admin", "billing"]);
+
+export function isOwner(role: Role): boolean {
+  return role === "OWNER";
+}
+
+export function canAccess(role: Role, area: Area): boolean {
+  if (isOwner(role)) return true;
+  return !OWNER_ONLY_AREAS.has(area);
+}
+
+/** Deleting products/customers is owner-only; staff can still edit. */
+export function canDelete(role: Role): boolean {
+  return isOwner(role);
+}
+
+/** Only the owner can invite staff into the shop. */
+export function canInviteStaff(role: Role): boolean {
+  return isOwner(role);
+}

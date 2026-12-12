@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { buildInvoicesCsv, resolveReportRange } from "@/lib/reports";
+import { findShopIdForUser } from "@/lib/shop";
 
 /**
  * GET /api/reports/export?from=YYYY-MM-DD&to=YYYY-MM-DD
@@ -15,11 +16,9 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   }
 
-  const shop = await db.shop.findUnique({
-    where: { ownerId: session.user.id },
-    select: { id: true },
-  });
-  if (!shop) {
+  // Owner or staff of the shop — both may export its reports.
+  const shopId = await findShopIdForUser(session.user.id);
+  if (!shopId) {
     return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   }
 
@@ -32,7 +31,7 @@ export async function GET(request: Request) {
 
   const invoices = await db.invoice.findMany({
     where: {
-      shopId: shop.id,
+      shopId,
       createdAt: { gte: range.from, lt: range.toExclusive },
     },
     orderBy: { createdAt: "asc" },

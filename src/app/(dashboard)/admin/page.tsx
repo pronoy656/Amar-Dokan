@@ -33,8 +33,12 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ShopSettingsForm } from "@/components/admin/shop-settings-form";
+import { StaffInviteForm } from "@/components/admin/staff-invite-form";
+import { requireArea } from "@/lib/shop";
 
 async function AdminContent() {
+  // Admin console is owner-only — staff are redirected to /dashboard.
+  await requireArea("admin");
   const session = await auth();
   const userId = session?.user?.id;
 
@@ -97,6 +101,21 @@ async function AdminContent() {
         }),
       ])
     : [[], [], [], { _sum: { total: null } }, { _sum: { amount: null } }, null];
+
+  const staffMembers = shopId
+    ? await db.user.findMany({
+        where: { staffOfShopId: shopId },
+        orderBy: { createdAt: "asc" },
+        select: { id: true, name: true, email: true, role: true },
+      })
+    : [];
+  const pendingInvites = shopId
+    ? await db.staffInvite.findMany({
+        where: { shopId, acceptedAt: null },
+        orderBy: { createdAt: "desc" },
+        select: { id: true, email: true, role: true, expiresAt: true },
+      })
+    : [];
 
   const posSalesTotal = Number(salesAgg?._sum.total ?? 0);
   // Every POS sale also generates an invoice, so turnover comes from sales
@@ -373,6 +392,87 @@ async function AdminContent() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Staff accounts + invites (owner-only page) */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Users className="h-5 w-5 text-emerald-600" />
+            Staff Accounts
+          </CardTitle>
+          <CardDescription>
+            Invite staff by email. They get POS, products, customers,
+            invoices, expenses and reports — Admin Panel, Billing and
+            deletes stay owner-only.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          <StaffInviteForm />
+          <div className="grid gap-6 lg:grid-cols-2">
+            <div className="space-y-2">
+              <p className="text-sm font-medium">
+                Current staff ({staffMembers.length})
+              </p>
+              {staffMembers.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  No staff yet — invite your first staff member above.
+                </p>
+              ) : (
+                staffMembers.map((member) => (
+                  <div
+                    key={member.id}
+                    className="flex items-center justify-between rounded-xl border p-3"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium">
+                        {member.name ?? "Staff"}
+                      </p>
+                      <p className="truncate text-xs text-muted-foreground">
+                        {member.email}
+                      </p>
+                    </div>
+                    <Badge variant="secondary">{member.role}</Badge>
+                  </div>
+                ))
+              )}
+            </div>
+            <div className="space-y-2">
+              <p className="text-sm font-medium">
+                Pending invites ({pendingInvites.length})
+              </p>
+              {pendingInvites.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  No pending invites.
+                </p>
+              ) : (
+                pendingInvites.map((invite) => {
+                  const expired = invite.expiresAt <= new Date();
+                  return (
+                    <div
+                      key={invite.id}
+                      className="flex items-center justify-between rounded-xl border p-3"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium">
+                          {invite.email}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {expired
+                            ? "Expired — invite again to send a fresh link"
+                            : `Valid until ${invite.expiresAt.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`}
+                        </p>
+                      </div>
+                      <Badge variant={expired ? "destructive" : "outline"}>
+                        {expired ? "EXPIRED" : invite.role}
+                      </Badge>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Recent Invoices + Low Stock Action Queue */}
       <div className="grid gap-6 lg:grid-cols-3">

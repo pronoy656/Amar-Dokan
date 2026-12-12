@@ -8,7 +8,9 @@ const protectedPrefixes = [
   "/invoices",
   "/customers",
   "/expenses",
+  "/reports",
   "/admin",
+  "/billing",
 ];
 
 export default auth((req) => {
@@ -34,6 +36,8 @@ export const config = {
     "/invoices/:path*",
     "/customers/:path*",
     "/expenses/:path*",
+    "/reports/:path*",
     "/admin/:path*",
+    "/billing/:path*",
   ],
 };

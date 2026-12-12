@@ -1,0 +1,95 @@
+"use server";
+
+import { randomBytes } from "node:crypto";
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { db } from "@/lib/db";
+import { sendMail } from "@/lib/mail";
+import { canInviteStaff } from "@/lib/roles";
+import { getCurrentShop, getCurrentUserRole } from "@/lib/shop";
+import { appUrl } from "@/lib/sslcommerz";
+import { hashInviteToken, inviteExpiry } from "@/lib/staff-invite";
+
+const inviteSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .pipe(z.email("Enter a valid email address.")),
+  // Invites are for staff only — a shop has exactly one owner, so an
+  // "OWNER invite" can never be honoured.
+  role: z.literal("STAFF"),
+});
+
+export type InviteFormState = { error?: string; success?: boolean };
+
+/**
+ * Owner invites a staff member by email. Creates a 7-day invite
+ * (only the token hash is stored) and emails the accept link. In
+ * development without SMTP the link is printed to the server console
+ * by sendMail; in production a failed send removes the invite and
+ * tells the owner — nobody is told an email went out when it did not.
+ */
+export async function inviteStaff(
+  _prevState: InviteFormState,
+  formData: FormData
+): Promise<InviteFormState> {
+  const shop = await getCurrentShop();
+  const role = await getCurrentUserRole();
+  if (!canInviteStaff(role)) {
+    return { error: "শুধু shop owner staff invite করতে পারবেন।" };
+  }
+
+  const parsed = inviteSchema.safeParse({
+    email: formData.get("email"),
+    role: formData.get("role") || "STAFF",
+  });
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? "Invalid input." };
+  }
+  const { email } = parsed.data;
+
+  const existingUser = await db.user.findUnique({
+    where: { email },
+    select: { id: true },
+  });
+  if (existingUser) {
+    return {
+      error:
+        "এই email দিয়ে ইতিমধ্যে account আছে। Staff-এর জন্য অন্য email ব্যবহার করুন।",
+    };
+  }
+
+  // Re-inviting the same email replaces the old pending invite, so
+  // only the newest link works.
+  await db.staffInvite.deleteMany({
+    where: { shopId: shop.id, email, acceptedAt: null },
+  });
+
+  const token = randomBytes(32).toString("hex");
+  const invite = await db.staffInvite.create({
+    data: {
+      shopId: shop.id,
+      email,
+      tokenHash: hashInviteToken(token),
+      role: "STAFF",
+      expiresAt: inviteExpiry(),
+    },
+    select: { id: true },
+  });
+
+  const acceptLink = `${appUrl()}/accept-invite?token=${token}`;
+  const mail = await sendMail({
+    to: email,
+    subject: `Amar Dokan — ${shop.name}-এ staff হিসেবে যোগ দিন`,
+    text: `আপনাকে ${shop.name} দোকানে staff হিসেবে Amar Dokan-এ যোগ দিতে invite করা হয়েছে।\n\nনিচের লিঙ্কে গিয়ে নাম আর password দিয়ে account তৈরি করুন (৭ দিন বৈধ): ${acceptLink}\n\nআপনি এই invite আশা না করে থাকলে লিঙ্কটি উপেক্ষা করুন।`,
+    html: `<p>আপনাকে <strong>${shop.name}</strong> দোকানে staff হিসেবে Amar Dokan-এ যোগ দিতে invite করা হয়েছে।</p><p>নিচের লিঙ্কে গিয়ে নাম আর password দিয়ে account তৈরি করুন (৭ দিন বৈধ):</p><p><a href="${acceptLink}">${acceptLink}</a></p><p>আপনি এই invite আশা না করে থাকলে লিঙ্কটি উপেক্ষা করুন।</p>`,
+  });
+  if (!mail.ok) {
+    await db.staffInvite.delete({ where: { id: invite.id } });
+    return { error: mail.error };
+  }
+
+  revalidatePath("/admin");
+  return { success: true };
+}

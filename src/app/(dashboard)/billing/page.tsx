@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 import { Check, Crown, Sparkles } from "lucide-react";
 import { db } from "@/lib/db";
-import { getCurrentShop } from "@/lib/shop";
+import { requireArea } from "@/lib/shop";
 import { PRO_PLAN } from "@/lib/payments";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -24,7 +24,8 @@ const proFeatures = [
 
 export default async function BillingPage() {
   await connection();
-  const shop = await getCurrentShop();
+  // Billing is owner-only — staff are redirected to /dashboard.
+  const { shop } = await requireArea("billing");
 
   const payments = await db.payment.findMany({
     where: { shopId: shop.id },

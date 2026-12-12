@@ -139,11 +139,20 @@ export function CustomersTable({ customers }: { customers: CustomerRow[] }) {
     setDeletingId(customer.id);
     setDeleteError(null);
     startTransition(async () => {
-      const result = await deleteCustomer(customer.id);
-      if (result.error) {
-        setDeleteError(result.error);
+      try {
+        const result = await deleteCustomer(customer.id);
+        if (result.error) {
+          setDeleteError(result.error);
+        }
+      } catch (error) {
+        setDeleteError(
+          error instanceof Error
+            ? error.message
+            : "Customer delete করা যায়নি।"
+        );
+      } finally {
+        setDeletingId(null);
       }
-      setDeletingId(null);
     });
   }
 

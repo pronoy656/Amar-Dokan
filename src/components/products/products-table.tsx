@@ -42,11 +42,20 @@ export function ProductsTable({ products }: { products: ProductFormValues[] }) {
     setDeletingId(product.id);
     setDeleteError(null);
     startTransition(async () => {
-      const result = await deleteProduct(product.id);
-      if (result.error) {
-        setDeleteError(result.error);
+      try {
+        const result = await deleteProduct(product.id);
+        if (result.error) {
+          setDeleteError(result.error);
+        }
+      } catch (error) {
+        setDeleteError(
+          error instanceof Error
+            ? error.message
+            : "Product delete করা যায়নি।"
+        );
+      } finally {
+        setDeletingId(null);
       }
-      setDeletingId(null);
     });
   }
 
