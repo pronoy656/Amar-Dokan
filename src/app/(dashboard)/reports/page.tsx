@@ -4,6 +4,7 @@ import {
   ChartColumnIncreasing,
   Download,
   HandCoins,
+  MoonStar,
   PiggyBank,
   Receipt,
   TrendingUp,
@@ -18,6 +19,10 @@ import {
   resolveReportRange,
   type ProductSales,
 } from "@/lib/reports";
+import {
+  buildNightlyReport,
+  formatNightlyReport,
+} from "@/lib/nightly-report";
 import { cn } from "@/lib/utils";
 import {
   Card,
@@ -60,29 +65,32 @@ export default async function ReportsPage({
   const range = resolveReportRange(await searchParams);
   const createdAt = { gte: range.from, lt: range.toExclusive };
 
-  const [salesAgg, expensesAgg, invoicesAgg, itemGroups] = await Promise.all([
-    db.sale.aggregate({
-      where: { shopId: shop.id, createdAt },
-      _sum: { total: true },
-    }),
-    db.expense.aggregate({
-      where: { shopId: shop.id, createdAt },
-      _sum: { amount: true },
-    }),
-    db.invoice.aggregate({
-      where: { shopId: shop.id, createdAt },
-      _sum: { paidAmount: true },
-      _count: { _all: true },
-    }),
-    // Revenue needs price x quantity, which a plain groupBy cannot sum.
-    // Grouping by (product, price) keeps it exact: each group's revenue
-    // is its price times its summed quantity.
-    db.invoiceItem.groupBy({
-      by: ["productId", "price"],
-      where: { invoice: { shopId: shop.id, createdAt } },
-      _sum: { quantity: true },
-    }),
-  ]);
+  const [salesAgg, expensesAgg, invoicesAgg, itemGroups, nightlyReport] =
+    await Promise.all([
+      db.sale.aggregate({
+        where: { shopId: shop.id, createdAt },
+        _sum: { total: true },
+      }),
+      db.expense.aggregate({
+        where: { shopId: shop.id, createdAt },
+        _sum: { amount: true },
+      }),
+      db.invoice.aggregate({
+        where: { shopId: shop.id, createdAt },
+        _sum: { paidAmount: true },
+        _count: { _all: true },
+      }),
+      // Revenue needs price x quantity, which a plain groupBy cannot sum.
+      // Grouping by (product, price) keeps it exact: each group's revenue
+      // is its price times its summed quantity.
+      db.invoiceItem.groupBy({
+        by: ["productId", "price"],
+        where: { invoice: { shopId: shop.id, createdAt } },
+        _sum: { quantity: true },
+      }),
+      // Tonight's owner report preview — same builder the cron sends.
+      buildNightlyReport(shop.id),
+    ]);
 
   const totalSales = Number(salesAgg._sum.total ?? 0);
   const totalExpenses = Number(expensesAgg._sum.amount ?? 0);
@@ -306,6 +314,25 @@ export default async function ReportsPage({
           );
         })}
       </div>
+
+      {/* Nightly report preview: the exact message Pro owners get */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <MoonStar className="h-5 w-5 text-emerald-600" />
+            আজকের report · Tonight&apos;s owner report
+          </CardTitle>
+          <CardDescription>
+            Pro shop-এর owner প্রতি রাতে email-এ (WhatsApp configured থাকলে
+            WhatsApp-এও) ঠিক এই message-টাই পাবেন।
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <pre className="whitespace-pre-wrap rounded-xl bg-muted/50 p-4 font-sans text-sm leading-relaxed">
+            {formatNightlyReport(nightlyReport)}
+          </pre>
+        </CardContent>
+      </Card>
 
       {/* Top products */}
       <div className="grid gap-6 lg:grid-cols-2">
