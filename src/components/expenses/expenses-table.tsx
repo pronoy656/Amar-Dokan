@@ -25,6 +25,7 @@ export type ExpenseRow = ExpenseFormValues & {
 export function ExpensesTable({ expenses }: { expenses: ExpenseRow[] }) {
   const [query, setQuery] = useState("");
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [, startTransition] = useTransition();
 
   const filtered = useMemo(
@@ -42,14 +43,29 @@ export function ExpensesTable({ expenses }: { expenses: ExpenseRow[] }) {
       return;
     }
     setDeletingId(expense.id);
+    setDeleteError(null);
     startTransition(async () => {
-      await deleteExpense(expense.id);
-      setDeletingId(null);
+      try {
+        await deleteExpense(expense.id);
+      } catch (error) {
+        setDeleteError(
+          error instanceof Error
+            ? error.message
+            : "Expense delete করা যায়নি।"
+        );
+      } finally {
+        setDeletingId(null);
+      }
     });
   }
 
   return (
     <>
+      {deleteError && (
+        <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          {deleteError}
+        </p>
+      )}
       <div className="relative max-w-sm">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input

@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { getCurrentShop } from "@/lib/shop";
+import { canDelete } from "@/lib/roles";
+import { getCurrentShop, getCurrentUserRole } from "@/lib/shop";
 
 const expenseSchema = z.object({
   title: z.string().trim().min(1, "Title is required."),
@@ -81,6 +82,11 @@ export async function updateExpense(
 
 export async function deleteExpense(expenseId: string) {
   const shop = await getCurrentShop();
+  // Deletes are owner-only (src/lib/roles.ts): staff can record and
+  // edit expenses, but erasing the record is the owner's call.
+  if (!canDelete(await getCurrentUserRole())) {
+    throw new Error("শুধু shop owner expense delete করতে পারবেন।");
+  }
 
   await db.expense.deleteMany({
     where: { id: expenseId, shopId: shop.id },

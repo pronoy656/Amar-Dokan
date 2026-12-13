@@ -15,7 +15,8 @@ const saleSchema = z.object({
         quantity: z.number().int().positive(),
       })
     )
-    .min(1, "Add at least one product to the bill."),
+    .min(1, "Add at least one product to the bill.")
+    .max(200, "Too many items in one bill."),
   customerId: z.string().min(1).nullable(),
   paidAmount: z.number().min(0),
 });
