@@ -11,6 +11,7 @@ const productSchema = z.object({
   sku: z
     .string()
     .trim()
+    .max(64, "SKU is too long.")
     .optional()
     .transform((value) => (value ? value : null)),
   unit: z.string().trim().min(1).default("pcs"),
@@ -34,6 +35,32 @@ function parseProductForm(formData: FormData) {
   });
 }
 
+/**
+ * A SKU is a barcode identity inside one shop: two products sharing
+ * one would make a scan add whichever the POS happens to find
+ * first. The schema also carries @@unique([shopId, sku]) as the
+ * race-proof backstop; this check gives the friendly error.
+ */
+async function skuTakenByAnother(
+  shopId: string,
+  sku: string | null,
+  exceptProductId?: string
+): Promise<boolean> {
+  if (!sku) return false;
+  const existing = await db.product.findFirst({
+    where: {
+      shopId,
+      sku,
+      ...(exceptProductId ? { id: { not: exceptProductId } } : {}),
+    },
+    select: { id: true },
+  });
+  return existing !== null;
+}
+
+const SKU_TAKEN_ERROR =
+  "এই SKU/barcode দিয়ে আরেকটি product আছে। প্রতিটি product-এর SKU আলাদা হতে হবে।";
+
 export async function createProduct(
   _prevState: ProductFormState,
   formData: FormData
@@ -42,6 +69,10 @@ export async function createProduct(
   const parsed = parseProductForm(formData);
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Invalid input." };
+  }
+
+  if (await skuTakenByAnother(shop.id, parsed.data.sku)) {
+    return { error: SKU_TAKEN_ERROR };
   }
 
   await db.product.create({
@@ -61,6 +92,10 @@ export async function updateProduct(
   const parsed = parseProductForm(formData);
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Invalid input." };
+  }
+
+  if (await skuTakenByAnother(shop.id, parsed.data.sku, productId)) {
+    return { error: SKU_TAKEN_ERROR };
   }
 
   const result = await db.product.updateMany({

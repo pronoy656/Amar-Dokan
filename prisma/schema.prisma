@@ -112,6 +112,7 @@ model Shop {
   payments  Payment[]
   saleReturns SaleReturn[]
   reminderLogs ReminderLog[]
+  nightlyReportLogs NightlyReportLog[]
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
 }
@@ -135,6 +136,10 @@ model Product {
 
   @@index([shopId])
   @@index([shopId, stock])
+  // One product per barcode inside a shop (NULL SKUs stay unlimited:
+  // Postgres treats NULLs as distinct). Without this, duplicate
+  // SKUs make a barcode scan add an arbitrary product.
+  @@unique([shopId, sku])
 }
 
 model Customer {
@@ -148,6 +153,7 @@ model Customer {
   invoices  Invoice[]
   payments  Payment[]
   reminderLogs ReminderLog[]
+  nightlyReportLogs NightlyReportLog[]
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
 
@@ -316,4 +322,20 @@ model ReminderLog {
 
   @@index([shopId, sentAt])
   @@index([customerId])
+}
+
+// ---------- Nightly owner report (Pro) ----------
+// One row per shop per Dhaka day, claimed BEFORE sending, so a
+// scheduler retry or double-fire can never email/WhatsApp the
+// owner the same report twice. The claim is removed again only
+// when every channel failed, so a later retry can still deliver.
+model NightlyReportLog {
+  id         String   @id @default(cuid())
+  shopId     String
+  shop       Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  // Dhaka calendar day the report covers, YYYY-MM-DD.
+  reportDate String
+  createdAt  DateTime @default(now())
+
+  @@unique([shopId, reportDate])
 }

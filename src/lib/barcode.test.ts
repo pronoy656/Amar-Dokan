@@ -62,3 +62,22 @@ describe("isRepeatScan", () => {
     expect(isRepeatScan(null, "ABC", 1000)).toBe(false);
   });
 });
+
+describe("isRepeatScan boundaries", () => {
+  it("allows the same code again at exactly the window edge", () => {
+    const last = { code: "8901234", at: 10_000 };
+    expect(isRepeatScan(last, "8901234", 10_000 + 1499)).toBe(true);
+    expect(isRepeatScan(last, "8901234", 10_000 + 1500)).toBe(false);
+  });
+
+  it("treats a whitespace-padded rescan as the same code", () => {
+    const last = { code: "8901234", at: 10_000 };
+    expect(isRepeatScan(last, " 8901234 ", 10_500)).toBe(true);
+  });
+
+  it("honours a custom window", () => {
+    const last = { code: "8901234", at: 0 };
+    expect(isRepeatScan(last, "8901234", 400, 500)).toBe(true);
+    expect(isRepeatScan(last, "8901234", 600, 500)).toBe(false);
+  });
+});
