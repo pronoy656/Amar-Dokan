@@ -23,6 +23,11 @@ import {
   Search,
   TrendingUp,
   Clock,
+  Star,
+  Home,
+  LayoutGrid,
+  Download,
+  Wifi,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -110,9 +115,22 @@ function SectionHeading({
 
 const weekBars = [38, 52, 44, 66, 58, 82, 70];
 
-function DashboardMock({ compact = false }: { compact?: boolean }) {
+function DashboardMock({
+  compact = false,
+  elevated = false,
+}: {
+  compact?: boolean;
+  elevated?: boolean;
+}) {
   return (
-    <div className="overflow-hidden rounded-[24px] border border-neutral-200/80 bg-white text-left shadow-[0_24px_60px_-24px_rgba(60,50,20,0.25)]">
+    <div
+      className={cn(
+        "overflow-hidden rounded-[24px] border bg-white text-left",
+        elevated
+          ? "border-neutral-200/60 shadow-[0_40px_90px_-36px_rgba(74,60,140,0.35)]"
+          : "border-neutral-200/80 shadow-[0_24px_60px_-24px_rgba(60,50,20,0.25)]",
+      )}
+    >
       {/* window bar */}
       <div className="flex items-center gap-2 border-b border-neutral-100 px-4 py-2.5">
         <span className="size-2.5 rounded-full bg-[#F2A49B]" />
@@ -222,7 +240,7 @@ function DashboardMock({ compact = false }: { compact?: boolean }) {
                       key={i}
                       className={cn(
                         "flex-1 rounded-t-lg",
-                        i === 5 ? "bg-[#8FD14F]" : "bg-[#CDEFA3]",
+                        i === 5 ? "bg-[#A8E063]" : "bg-[#D8F3B4]",
                       )}
                       style={{ height: `${h}%` }}
                     />
@@ -284,7 +302,7 @@ function Nav() {
         <span className="flex size-9 items-center justify-center rounded-xl bg-neutral-900 text-white">
           <Store className="size-5" />
         </span>
-        <span className="text-lg font-extrabold tracking-tight text-neutral-900">
+        <span className="text-lg font-extrabold tracking-tight whitespace-nowrap text-neutral-900">
           আমার দোকান
         </span>
       </Link>
@@ -313,7 +331,7 @@ function Nav() {
         </Link>
         <Link
           href="/register"
-          className="rounded-full bg-neutral-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-neutral-700"
+          className="rounded-full bg-neutral-900 px-5 py-2.5 text-sm font-semibold whitespace-nowrap text-white shadow-sm transition hover:bg-neutral-700"
         >
           ফ্রি শুরু করুন
         </Link>
@@ -326,20 +344,30 @@ function Nav() {
 
 function Hero() {
   return (
-    <section className="mx-auto w-full max-w-6xl px-5 pt-10 pb-16 text-center sm:px-8 sm:pt-16">
-      <p className="inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-white px-4 py-1.5 text-xs font-semibold text-neutral-600 shadow-sm">
-        <span className="size-2 rounded-full bg-[#8FD14F]" />
-        বাংলাদেশের ছোট দোকানের জন্য তৈরি
+    <section className="mx-auto w-full max-w-6xl px-5 pt-12 pb-16 text-center sm:px-8 sm:pt-20">
+      <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[13px]">
+        <span className="flex items-center gap-0.5" aria-hidden>
+          {Array.from({ length: 5 }).map((_, i) => (
+            <Star key={i} className="size-4 fill-[#F6D34A] text-[#F6D34A]" />
+          ))}
+        </span>
+        <span className="font-extrabold text-neutral-900">সহজ হিসাব</span>
+        <span className="font-medium text-neutral-500">
+          বাংলাদেশের ছোট দোকানের জন্য তৈরি
+        </span>
       </p>
 
-      <h1 className="mx-auto mt-6 max-w-3xl text-4xl leading-[1.15] font-extrabold tracking-tight text-neutral-900 sm:text-6xl sm:leading-[1.1]">
+      <h1 className="relative mx-auto mt-7 max-w-4xl text-[42px] leading-[1.15] font-extrabold tracking-[-0.02em] text-neutral-900 sm:text-7xl sm:leading-[1.08]">
+        <span className="absolute top-3 left-20 hidden -rotate-6 xl:left-24 rounded-full bg-[#C4B5FD] px-3 py-1 text-[11px] font-bold tracking-normal text-neutral-800 shadow-sm lg:block">
+          বাকি খাতা সহ
+        </span>
         দোকানের হিসাব এখন
         <br />
         একদম{" "}
         <span className="relative inline-block px-1">
           সহজ
           <span className="absolute inset-x-0 bottom-1 -z-0 h-3 -rotate-1 rounded bg-[#CDEFA3] sm:h-4" />
-          <span className="absolute -top-3 -right-16 hidden rotate-6 rounded-full bg-[#B8E986] px-2.5 py-0.5 text-[11px] font-bold text-neutral-800 sm:block">
+          <span className="absolute -top-3 -right-16 hidden rotate-6 rounded-full bg-[#A8E063] px-3 py-1 shadow-sm text-[11px] font-bold text-neutral-800 sm:block">
             খাতা ছাড়াই!
           </span>
         </span>
@@ -353,7 +381,7 @@ function Hero() {
       <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
         <a
           href="#dashboard"
-          className="rounded-full bg-[#F5D76E] px-7 py-3 text-sm font-bold text-neutral-900 shadow-[0_10px_24px_-10px_rgba(214,178,40,0.8)] transition hover:bg-[#f0cd4e]"
+          className="rounded-full bg-[#F6D34A] px-8 py-3.5 text-sm font-bold text-neutral-900 shadow-[0_14px_30px_-12px_rgba(214,178,40,0.9)] transition duration-300 hover:-translate-y-0.5 hover:bg-[#f2c93c] hover:shadow-[0_18px_36px_-12px_rgba(214,178,40,0.95)]"
         >
           ডেমো দেখুন
         </a>
@@ -366,14 +394,20 @@ function Hero() {
         </Link>
       </div>
 
-      <div className="relative mx-auto mt-14 max-w-4xl">
+      <div className="relative mx-auto mt-16 max-w-4xl">
+        <div
+          aria-hidden
+          className="absolute -inset-x-10 top-6 -bottom-10 rounded-[48px] bg-[radial-gradient(55%_60%_at_30%_40%,rgba(196,181,253,0.35),transparent_70%),radial-gradient(50%_55%_at_75%_60%,rgba(168,224,99,0.28),transparent_70%)] blur-2xl"
+        />
         <Annotation className="-top-6 -left-36 text-left">
           Quick action buttons!
         </Annotation>
         <Annotation className="-top-6 -right-36 text-left" flip>
           Clean &amp; simple layout
         </Annotation>
-        <DashboardMock />
+        <div className="relative">
+          <DashboardMock elevated />
+        </div>
       </div>
     </section>
   );
@@ -866,6 +900,228 @@ function DashboardPanel() {
   );
 }
 
+/* ------------------------- app introduction ------------------------ */
+
+function PhoneMock() {
+  const tabs = [
+    { icon: Home, label: "হোম", active: true },
+    { icon: Package, label: "পণ্য", active: false },
+    { icon: Wallet, label: "বাকি", active: false },
+    { icon: LayoutGrid, label: "আরও", active: false },
+  ];
+  return (
+    <div className="relative mx-auto w-[280px] rounded-[44px] border border-neutral-900/10 bg-neutral-900 p-2.5 shadow-[0_40px_80px_-32px_rgba(60,50,20,0.45)]">
+      <div className="relative overflow-hidden rounded-[36px] bg-[#FAF6EE]">
+        {/* status bar */}
+        <div className="flex items-center justify-between px-6 pt-4 text-[10px] font-bold text-neutral-700">
+          <span>৯:৪১</span>
+          <span className="h-5 w-20 rounded-full bg-neutral-900" />
+          <span className="flex items-center gap-1">
+            <Wifi className="size-3" /> ১০০%
+          </span>
+        </div>
+
+        <div className="px-5 pt-4 pb-3">
+          <p className="flex items-center gap-1.5 text-sm font-extrabold text-neutral-900">
+            <span className="flex size-6 items-center justify-center rounded-lg bg-neutral-900 text-white">
+              <Store className="size-3.5" />
+            </span>
+            আমার দোকান
+          </p>
+          <p className="mt-1 text-[11px] font-medium text-neutral-500">
+            স্বাগতম, রহিম স্টোর 👋
+          </p>
+
+          <div className="mt-4 rounded-3xl bg-[#F6D34A] p-4">
+            <p className="text-[11px] font-bold text-neutral-700">আজকের বিক্রি</p>
+            <p className="mt-1 text-2xl font-extrabold tracking-tight text-neutral-900">
+              ৳১২,৪৫০
+            </p>
+            <p className="mt-1 flex items-center gap-1 text-[11px] font-bold text-neutral-700">
+              <TrendingUp className="size-3.5" /> গতকালের চেয়ে বেশি
+            </p>
+          </div>
+
+          <div className="mt-3 grid grid-cols-2 gap-3">
+            <div className="rounded-3xl bg-[#E4DBFA] p-3.5">
+              <p className="text-[10px] font-bold text-neutral-600">মোট বাকি</p>
+              <p className="mt-0.5 text-base font-extrabold text-neutral-900">৳৮,৩২০</p>
+            </div>
+            <div className="rounded-3xl bg-[#E3F3C8] p-3.5">
+              <p className="text-[10px] font-bold text-neutral-600">লো স্টক</p>
+              <p className="mt-0.5 text-base font-extrabold text-neutral-900">৫টি পণ্য</p>
+            </div>
+          </div>
+
+          <p className="mt-4 text-[11px] font-extrabold text-neutral-900">সাম্প্রতিক বাকি</p>
+          <ul className="mt-2 space-y-2">
+            {[
+              ["ক", "করিম মিয়া", "৳১,২০০", "bg-[#F9C6DE]"],
+              ["স", "সালমা বেগম", "৳৮৫০", "bg-[#BFE3F7]"],
+            ].map(([initial, name, amount, bg]) => (
+              <li
+                key={name}
+                className="flex items-center gap-2.5 rounded-2xl bg-white px-3 py-2.5 shadow-sm"
+              >
+                <span
+                  className={cn(
+                    "flex size-7 shrink-0 items-center justify-center rounded-full text-[11px] font-extrabold text-neutral-800",
+                    bg,
+                  )}
+                >
+                  {initial}
+                </span>
+                <span className="flex-1 text-xs font-bold text-neutral-800">{name}</span>
+                <span className="text-xs font-extrabold text-neutral-900">{amount}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-right text-[9px] font-medium text-neutral-400">ডেমো ডেটা</p>
+        </div>
+
+        {/* bottom tab bar — mirrors the real app shell */}
+        <div className="relative flex items-end justify-between border-t border-neutral-200/80 bg-white px-5 pt-2 pb-4">
+          {tabs.slice(0, 2).map((tab) => (
+            <span
+              key={tab.label}
+              className={cn(
+                "flex w-11 flex-col items-center gap-0.5 text-[10px] font-bold",
+                tab.active ? "text-neutral-900" : "text-neutral-400",
+              )}
+            >
+              <tab.icon className="size-5" />
+              {tab.label}
+            </span>
+          ))}
+          <span className="flex w-11 flex-col items-center gap-0.5 text-[10px] font-bold text-neutral-900">
+            <span className="-mt-7 flex size-12 items-center justify-center rounded-full bg-[#F6D34A] shadow-[0_10px_24px_-8px_rgba(180,140,0,0.6)] ring-4 ring-white">
+              <Plus className="size-6" />
+            </span>
+            বিক্রি
+          </span>
+          {tabs.slice(2).map((tab) => (
+            <span
+              key={tab.label}
+              className="flex w-11 flex-col items-center gap-0.5 text-[10px] font-bold text-neutral-400"
+            >
+              <tab.icon className="size-5" />
+              {tab.label}
+            </span>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function AppIntro() {
+  const points = [
+    {
+      icon: Download,
+      bg: "bg-[#F7DC6F] text-[#7A5C00]",
+      title: "হোম স্ক্রিনে install করুন",
+      text: "Browser থেকেই install করে app-এর মতো চালান — Play Store থেকে নামানোর ঝামেলা নেই।",
+    },
+    {
+      icon: Smartphone,
+      bg: "bg-[#D9CFF5] text-[#4B3A8F]",
+      title: "এক হাতে চালানো যায়",
+      text: "নিচের navigation দিয়ে হোম, পণ্য, বিক্রি আর বাকি — সব এক আঙুলের নাগালে।",
+    },
+    {
+      icon: ScanBarcode,
+      bg: "bg-[#CDEFA3] text-[#44661F]",
+      title: "Barcode scan করে বিল",
+      text: "ফোনের camera দিয়ে barcode scan করলেই পণ্য বিলে যোগ হয়ে যাবে।",
+    },
+    {
+      icon: MessageSquareText,
+      bg: "bg-[#F9C6DE] text-[#A4133C]",
+      title: "বাকি reminder SMS",
+      text: "Pro-তে বাকি গ্রাহককে SMS reminder আর payment link পাঠানো যায় ফোন থেকেই।",
+    },
+  ];
+  const steps = [
+    "Browser-এ আমার দোকান খুলুন",
+    "“Install app” বোতামে চাপ দিন",
+    "হোম স্ক্রিন থেকে চালান",
+  ];
+  return (
+    <section id="app" className="mx-auto w-full max-w-6xl px-5 pb-24 sm:px-8">
+      <SectionHeading
+        title="ফোনেই আপনার পুরো দোকান"
+        sub="আলাদা app নামাতে হবে না — browser থেকে install করলেই ফোনে app-এর মতো চলবে, দোকানের সব হিসাব পকেটে।"
+      />
+
+      <div className="relative mt-12 grid items-center gap-12 lg:grid-cols-2">
+        <div className="relative">
+          <div
+            aria-hidden
+            className="absolute top-1/2 left-1/2 size-[380px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#E4DBFA] blur-3xl"
+          />
+          <div className="relative">
+            <PhoneMock />
+          </div>
+          <Annotation className="top-16 -left-2 text-left">
+            app-এর মতোই চলবে!
+          </Annotation>
+          <Annotation flip className="right-0 bottom-24 text-right">
+            এক হাতে সব হিসাব
+          </Annotation>
+        </div>
+
+        <div>
+          <ul className="space-y-5">
+            {points.map((point) => (
+              <li key={point.title} className="flex items-start gap-4">
+                <span
+                  className={cn(
+                    "flex size-11 shrink-0 items-center justify-center rounded-2xl",
+                    point.bg,
+                  )}
+                >
+                  <point.icon className="size-5" />
+                </span>
+                <span>
+                  <span className="block text-base font-extrabold text-neutral-900">
+                    {point.title}
+                  </span>
+                  <span className="mt-0.5 block text-sm leading-relaxed font-medium text-neutral-500">
+                    {point.text}
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-8 rounded-[28px] border border-neutral-200/70 bg-white p-5 shadow-[0_16px_40px_-24px_rgba(60,50,20,0.25)]">
+            <p className="text-sm font-extrabold text-neutral-900">কীভাবে install করবেন</p>
+            <ol className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center">
+              {steps.map((step, i) => (
+                <li key={step} className="flex flex-1 items-center gap-2.5">
+                  <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-neutral-900 text-xs font-extrabold text-white">
+                    {["১", "২", "৩"][i]}
+                  </span>
+                  <span className="text-xs leading-snug font-bold text-neutral-700">
+                    {step}
+                  </span>
+                  {i < steps.length - 1 && (
+                    <ArrowRight className="ml-auto hidden size-4 shrink-0 text-neutral-300 sm:block" />
+                  )}
+                </li>
+              ))}
+            </ol>
+            <p className="mt-4 flex items-start gap-1.5 text-xs leading-relaxed font-medium text-neutral-400">
+              <Wifi className="mt-0.5 size-3.5 shrink-0" />
+              সৎ কথা: হিসাব cloud-এ থাকে বলে চালাতে internet লাগবে — অফলাইনে বিক্রি এখনো হয় না।
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /* -------------------------- integrations -------------------------- */
 
 function Integrations() {
@@ -1228,7 +1484,7 @@ function Footer() {
 
 export default function LandingPage() {
   return (
-    <main className="min-h-screen bg-[#FAF7F0] font-sans">
+    <main className="min-h-screen bg-[#FAF6EE] font-sans">
       <Nav />
       <Hero />
       <PaymentStrip />
@@ -1236,6 +1492,7 @@ export default function LandingPage() {
       <PowerfulFeatures />
       <Benefits />
       <DashboardPanel />
+      <AppIntro />
       <Integrations />
       <Pricing />
       <Faq />
