@@ -119,3 +119,49 @@ describe("applyReturn", () => {
     expect(outcome.dueReductionPaisa).toBe(30000);
   });
 });
+
+describe("applyReturn edge cases", () => {
+  it("clamps a return larger than the invoice total to zero", () => {
+    // Defensive: quantity checks should prevent this, but the math
+    // must never produce a negative total or due reduction.
+    const outcome = applyReturn({
+      totalPaisa: 50000,
+      paidPaisa: 20000,
+      returnPaisa: 80000,
+    });
+    expect(outcome.newTotalPaisa).toBe(0);
+    expect(outcome.newPaidPaisa).toBe(0);
+    expect(outcome.status).toBe("PAID");
+    expect(outcome.dueReductionPaisa).toBe(30000);
+  });
+
+  it("a zero return changes nothing", () => {
+    const outcome = applyReturn({
+      totalPaisa: 50000,
+      paidPaisa: 20000,
+      returnPaisa: 0,
+    });
+    expect(outcome).toEqual({
+      newTotalPaisa: 50000,
+      newPaidPaisa: 20000,
+      status: "PARTIAL",
+      dueReductionPaisa: 0,
+    });
+  });
+
+  it("one paisa of due left after a return stays PARTIAL", () => {
+    const outcome = applyReturn({
+      totalPaisa: 10000,
+      paidPaisa: 9999,
+      returnPaisa: 0,
+    });
+    expect(outcome.status).toBe("PARTIAL");
+    const settled = applyReturn({
+      totalPaisa: 10000,
+      paidPaisa: 9999,
+      returnPaisa: 1,
+    });
+    expect(settled.status).toBe("PAID");
+    expect(settled.dueReductionPaisa).toBe(1);
+  });
+});

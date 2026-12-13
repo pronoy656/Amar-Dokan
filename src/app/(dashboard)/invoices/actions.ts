@@ -4,7 +4,9 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { getCurrentShop } from "@/lib/shop";
+import { applyInvoicePayment } from "@/lib/invoice-payment";
 import { fromPaisa, toPaisa } from "@/lib/money";
+import { withTxRetry } from "@/lib/tx-retry";
 import {
   applyReturn,
   remainingReturnable,
@@ -16,7 +18,8 @@ export type InvoicePaymentState = { error?: string; success?: boolean };
 /**
  * Records a payment against an invoice: increases paidAmount,
  * updates the status, and reduces the customer's due (বাকি) balance
- * by the same amount.
+ * by the same amount. Amounts are rounded to the paisa and clamped
+ * to what is still owed, so an invoice can never be overpaid.
  */
 export async function recordInvoicePayment(
   invoiceId: string,
@@ -33,51 +36,69 @@ export async function recordInvoicePayment(
     return { error: amount.error.issues[0]?.message ?? "Invalid amount." };
   }
 
-  // The invoice is read INSIDE the transaction: two payments arriving
-  // at the same time each see the fresh paidAmount, so the total can
-  // never be overpaid.
-  const result = await db.$transaction(async (tx) => {
-    const invoice = await tx.invoice.findFirst({
-      where: { id: invoiceId, shopId: shop.id },
-    });
-    if (!invoice) {
-      return { error: "Invoice not found." } as const;
-    }
+  // Serializable + retry: reading the invoice inside a default
+  // ReadCommitted transaction does not lock the row, so two
+  // payments at the same moment could both read the same
+  // paidAmount and one would overwrite the other (cash taken,
+  // never recorded). Serializable aborts one of them; the retry
+  // then sees the fresh paidAmount and clamps correctly.
+  const amountPaisa = toPaisa(amount.data);
+  const result = await withTxRetry(() =>
+    db.$transaction(
+      async (tx) => {
+        const invoice = await tx.invoice.findFirst({
+          where: { id: invoiceId, shopId: shop.id },
+        });
+        if (!invoice) {
+          return { error: "Invoice not found." } as const;
+        }
 
-    const total = Number(invoice.total);
-    const alreadyPaid = Number(invoice.paidAmount);
-    const remaining = total - alreadyPaid;
-    if (remaining <= 0) {
-      return { error: "This invoice is already fully paid." } as const;
-    }
+        const outcome = applyInvoicePayment({
+          totalPaisa: toPaisa(invoice.total),
+          paidPaisa: toPaisa(invoice.paidAmount),
+          amountPaisa,
+        });
+        if (!outcome) {
+          return {
+            error:
+              amountPaisa <= 0
+                ? "Enter an amount greater than zero."
+                : "This invoice is already fully paid.",
+          } as const;
+        }
 
-    const payment = Math.min(amount.data, remaining);
-    const newPaid = alreadyPaid + payment;
-
-    await tx.invoice.update({
-      where: { id: invoice.id },
-      data: {
-        paidAmount: newPaid,
-        status: newPaid >= total ? "PAID" : "PARTIAL",
-      },
-    });
-
-    if (invoice.customerId) {
-      const customer = await tx.customer.findUnique({
-        where: { id: invoice.customerId },
-      });
-      if (customer) {
-        await tx.customer.update({
-          where: { id: customer.id },
+        await tx.invoice.update({
+          where: { id: invoice.id },
           data: {
-            dueAmount: Math.max(0, Number(customer.dueAmount) - payment),
+            paidAmount: fromPaisa(outcome.newPaidPaisa),
+            status: outcome.status,
           },
         });
-      }
-    }
 
-    return { success: true } as const;
-  });
+        if (invoice.customerId) {
+          const customer = await tx.customer.findFirst({
+            where: { id: invoice.customerId, shopId: shop.id },
+          });
+          if (customer) {
+            await tx.customer.update({
+              where: { id: customer.id },
+              data: {
+                dueAmount: fromPaisa(
+                  Math.max(
+                    0,
+                    toPaisa(customer.dueAmount) - outcome.dueReductionPaisa
+                  )
+                ),
+              },
+            });
+          }
+        }
+
+        return { success: true } as const;
+      },
+      { isolationLevel: "Serializable" }
+    )
+  );
 
   if ("error" in result) {
     return result;
@@ -112,9 +133,12 @@ const returnSchema = z.object({
  * recomputed, and the customer's due (বাকি) drops by the unpaid
  * portion of the return. A SaleReturn row records the event.
  *
- * The invoice, its items and prior returns are read INSIDE the
- * transaction, so two returns at the same time cannot together
- * exceed the sold quantity.
+ * The invoice, its items and prior returns are read inside a
+ * Serializable transaction (with retry): a plain ReadCommitted
+ * read does not lock anything, so two returns at the same moment
+ * could both see "nothing returned yet" and together return more
+ * than was sold, inflating stock. Serializable aborts one; the
+ * retry sees the other's return and refuses the excess.
  */
 export async function returnInvoiceItem(
   invoiceId: string,
@@ -133,94 +157,102 @@ export async function returnInvoiceItem(
   }
   const { quantity, reason } = parsed.data;
 
-  const result = await db.$transaction(async (tx) => {
-    const invoice = await tx.invoice.findFirst({
-      where: { id: invoiceId, shopId: shop.id },
-      include: { items: { where: { productId } } },
-    });
-    if (!invoice) {
-      return { error: "Invoice not found." } as const;
-    }
-    if (invoice.items.length === 0) {
-      return { error: "This product is not on the invoice." } as const;
-    }
+  const result = await withTxRetry(() =>
+    db.$transaction(
+      async (tx) => {
+        const invoice = await tx.invoice.findFirst({
+          where: { id: invoiceId, shopId: shop.id },
+          include: { items: { where: { productId } } },
+        });
+        if (!invoice) {
+          return { error: "Invoice not found." } as const;
+        }
+        if (invoice.items.length === 0) {
+          return { error: "This product is not on the invoice." } as const;
+        }
 
-    // POS writes one line per product; summing keeps this correct
-    // even if a product ever lands on two lines.
-    const soldQuantity = invoice.items.reduce(
-      (sum, item) => sum + item.quantity,
-      0
-    );
-    const alreadyReturned = await tx.saleReturn.aggregate({
-      where: { invoiceId: invoice.id, productId },
-      _sum: { quantity: true },
-    });
-    const remaining = remainingReturnable(
-      soldQuantity,
-      alreadyReturned._sum.quantity ?? 0
-    );
-    if (quantity > remaining) {
-      return {
-        error:
-          remaining === 0
-            ? "All of this item has already been returned."
-            : `Only ${remaining} can still be returned.`,
-      } as const;
-    }
+        // POS writes one line per product; summing keeps this correct
+        // even if a product ever lands on two lines.
+        const soldQuantity = invoice.items.reduce(
+          (sum, item) => sum + item.quantity,
+          0
+        );
+        const alreadyReturned = await tx.saleReturn.aggregate({
+          where: { invoiceId: invoice.id, productId },
+          _sum: { quantity: true },
+        });
+        const remaining = remainingReturnable(
+          soldQuantity,
+          alreadyReturned._sum.quantity ?? 0
+        );
+        if (quantity > remaining) {
+          return {
+            error:
+              remaining === 0
+                ? "All of this item has already been returned."
+                : `Only ${remaining} can still be returned.`,
+          } as const;
+        }
 
-    const returnPaisa = returnAmountPaisa(invoice.items[0].price, quantity);
-    const outcome = applyReturn({
-      totalPaisa: toPaisa(invoice.total),
-      paidPaisa: toPaisa(invoice.paidAmount),
-      returnPaisa,
-    });
+        const returnPaisa = returnAmountPaisa(
+          invoice.items[0].price,
+          quantity
+        );
+        const outcome = applyReturn({
+          totalPaisa: toPaisa(invoice.total),
+          paidPaisa: toPaisa(invoice.paidAmount),
+          returnPaisa,
+        });
 
-    await tx.saleReturn.create({
-      data: {
-        shopId: shop.id,
-        invoiceId: invoice.id,
-        productId,
-        quantity,
-        amount: fromPaisa(returnPaisa),
-        reason: reason ?? null,
-      },
-    });
-
-    await tx.product.update({
-      where: { id: productId },
-      data: { stock: { increment: quantity } },
-    });
-
-    await tx.invoice.update({
-      where: { id: invoice.id },
-      data: {
-        total: fromPaisa(outcome.newTotalPaisa),
-        paidAmount: fromPaisa(outcome.newPaidPaisa),
-        status: outcome.status,
-      },
-    });
-
-    if (invoice.customerId && outcome.dueReductionPaisa > 0) {
-      const customer = await tx.customer.findUnique({
-        where: { id: invoice.customerId },
-      });
-      if (customer) {
-        await tx.customer.update({
-          where: { id: customer.id },
+        await tx.saleReturn.create({
           data: {
-            dueAmount: fromPaisa(
-              Math.max(
-                0,
-                toPaisa(customer.dueAmount) - outcome.dueReductionPaisa
-              )
-            ),
+            shopId: shop.id,
+            invoiceId: invoice.id,
+            productId,
+            quantity,
+            amount: fromPaisa(returnPaisa),
+            reason: reason ?? null,
           },
         });
-      }
-    }
 
-    return { success: true } as const;
-  });
+        await tx.product.update({
+          where: { id: productId },
+          data: { stock: { increment: quantity } },
+        });
+
+        await tx.invoice.update({
+          where: { id: invoice.id },
+          data: {
+            total: fromPaisa(outcome.newTotalPaisa),
+            paidAmount: fromPaisa(outcome.newPaidPaisa),
+            status: outcome.status,
+          },
+        });
+
+        if (invoice.customerId && outcome.dueReductionPaisa > 0) {
+          const customer = await tx.customer.findFirst({
+            where: { id: invoice.customerId, shopId: shop.id },
+          });
+          if (customer) {
+            await tx.customer.update({
+              where: { id: customer.id },
+              data: {
+                dueAmount: fromPaisa(
+                  Math.max(
+                    0,
+                    toPaisa(customer.dueAmount) - outcome.dueReductionPaisa
+                  )
+                ),
+              },
+            });
+          }
+        }
+
+        return { success: true } as const;
+      },
+      { isolationLevel: "Serializable" }
+    )
+  );
 
   if ("error" in result) {
     return result;

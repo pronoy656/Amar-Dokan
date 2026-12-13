@@ -6,7 +6,12 @@ import { db } from "@/lib/db";
 import { canDelete } from "@/lib/roles";
 import { getCurrentShop, getCurrentUserRole } from "@/lib/shop";
 import { normalizePhone } from "@/lib/phone";
-import { settleInvoicesOldestFirst } from "@/lib/due-settlement";
+import {
+  collectablePaisa,
+  settleInvoicesOldestFirst,
+} from "@/lib/due-settlement";
+import { fromPaisa, toPaisa } from "@/lib/money";
+import { withTxRetry } from "@/lib/tx-retry";
 
 const customerSchema = z.object({
   name: z.string().trim().min(1, "Customer name is required."),
@@ -142,9 +147,13 @@ export async function deleteCustomer(customerId: string): Promise<DeleteResult> 
 
 /**
  * Records a due (বাকি) collection: settles the customer's oldest
- * unpaid invoices first, then reduces the outstanding balance by the
- * same collected amount — all in one transaction, so the invoice list
- * and the customer due can never disagree.
+ * unpaid invoices first, then reduces the outstanding balance by
+ * the collected amount — all in one Serializable transaction (with
+ * retry), so the invoice list and the customer due can never
+ * disagree and two collections at the same moment cannot both take
+ * the full due while recording it once. The customer row is read
+ * inside the transaction for the same reason: clamping against a
+ * due balance read beforehand would use a stale number.
  */
 export async function collectDue(
   customerId: string,
@@ -161,53 +170,76 @@ export async function collectDue(
     return { error: amount.error.issues[0]?.message ?? "Invalid amount." };
   }
 
-  const customer = await db.customer.findFirst({
-    where: { id: customerId, shopId: shop.id },
-  });
-  if (!customer) {
-    return { error: "Customer not found." };
-  }
+  const result = await withTxRetry(() =>
+    db.$transaction(
+      async (tx) => {
+        const customer = await tx.customer.findFirst({
+          where: { id: customerId, shopId: shop.id },
+        });
+        if (!customer) {
+          return { error: "Customer not found." } as const;
+        }
 
-  // Clamp to what is actually owed — never collect more than the due.
-  const collected = Math.min(amount.data, Number(customer.dueAmount));
-  if (collected <= 0) {
-    return { error: "This customer has no outstanding due." };
-  }
+        // Clamp to what is actually owed — never collect more than
+        // the due, and round to the paisa.
+        const collectedPaisa = collectablePaisa(
+          amount.data,
+          Number(customer.dueAmount)
+        );
+        if (collectedPaisa <= 0) {
+          return {
+            error: "This customer has no outstanding due.",
+          } as const;
+        }
+        const collected = fromPaisa(collectedPaisa);
 
-  await db.$transaction(async (tx) => {
-    // Settle oldest unpaid invoices first (pure math in
-    // src/lib/due-settlement.ts; the DB writes stay in this txn).
-    const openInvoices = await tx.invoice.findMany({
-      where: {
-        shopId: shop.id,
-        customerId: customer.id,
-        status: { in: ["DUE", "PARTIAL"] },
+        // Settle oldest unpaid invoices first (pure math in
+        // src/lib/due-settlement.ts; the DB writes stay in this txn).
+        // Note the settled total can be less than `collected` when
+        // part of the due is an opening balance with no invoice
+        // behind it — the balance still drops by the full amount.
+        const openInvoices = await tx.invoice.findMany({
+          where: {
+            shopId: shop.id,
+            customerId: customer.id,
+            status: { in: ["DUE", "PARTIAL"] },
+          },
+          orderBy: { createdAt: "asc" },
+        });
+        const { settled } = settleInvoicesOldestFirst(
+          openInvoices.map((invoice) => ({
+            id: invoice.id,
+            total: Number(invoice.total),
+            paidAmount: Number(invoice.paidAmount),
+            createdAt: invoice.createdAt,
+          })),
+          collected
+        );
+        for (const row of settled) {
+          await tx.invoice.update({
+            where: { id: row.id },
+            data: { paidAmount: row.newPaid, status: row.status },
+          });
+        }
+
+        await tx.customer.update({
+          where: { id: customer.id },
+          data: {
+            dueAmount: fromPaisa(
+              Math.max(0, toPaisa(customer.dueAmount) - collectedPaisa)
+            ),
+          },
+        });
+
+        return { success: true } as const;
       },
-      orderBy: { createdAt: "asc" },
-    });
-    const { settled } = settleInvoicesOldestFirst(
-      openInvoices.map((invoice) => ({
-        id: invoice.id,
-        total: Number(invoice.total),
-        paidAmount: Number(invoice.paidAmount),
-        createdAt: invoice.createdAt,
-      })),
-      collected
-    );
-    for (const row of settled) {
-      await tx.invoice.update({
-        where: { id: row.id },
-        data: { paidAmount: row.newPaid, status: row.status },
-      });
-    }
+      { isolationLevel: "Serializable" }
+    )
+  );
 
-    await tx.customer.update({
-      where: { id: customer.id },
-      data: {
-        dueAmount: Math.max(0, Number(customer.dueAmount) - collected),
-      },
-    });
-  });
+  if ("error" in result) {
+    return result;
+  }
 
   revalidatePath("/customers");
   revalidatePath("/invoices");
