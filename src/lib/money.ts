@@ -6,9 +6,28 @@
  * Converting to integer paisa first makes every total exact.
  */
 
-/** Convert a taka amount (number, string or Decimal-like) to integer paisa. */
+/**
+ * Convert a taka amount (number, string or Decimal-like) to integer
+ * paisa. Plain decimal text is parsed digit by digit, so "1.005"
+ * rounds half-up to 101 paisa instead of drifting through binary
+ * floats (1.005 * 100 is 100.49999... in float, which rounds to
+ * 100). Anything that is not plain decimal text (exponent form,
+ * etc.) falls back to float rounding.
+ */
 export function toPaisa(amount: number | string | { toString(): string }): number {
-  return Math.round(Number(amount.toString()) * 100);
+  const text = amount.toString().trim();
+  const match = /^([+-]?)(\d+)(?:\.(\d+))?$/.exec(text);
+  if (!match) {
+    return Math.round(Number(text) * 100);
+  }
+  const [, sign, whole, fraction = ""] = match;
+  const paisaDigits = (fraction + "00").slice(0, 2);
+  let paisa = Number(whole) * 100 + Number(paisaDigits);
+  // Third decimal digit decides the half-up rounding of the paisa.
+  if (fraction.length > 2 && fraction[2] >= "5") {
+    paisa += 1;
+  }
+  return sign === "-" ? -paisa : paisa;
 }
 
 /** Back to taka (a 2-decimal number, safe to store in Decimal(12, 2)). */
@@ -41,7 +60,12 @@ export function saleTotals(
     (sum, line) => sum + lineTotalPaisa(line.price, line.quantity),
     0
   );
-  const paidPaisa = Math.min(Math.round(paidAmount * 100), totalPaisa);
+  // Clamp both ways: overpayment is capped at the total, and a
+  // negative "payment" can never inflate the due past the total.
+  const paidPaisa = Math.max(
+    0,
+    Math.min(Math.round(paidAmount * 100), totalPaisa)
+  );
   return {
     total: fromPaisa(totalPaisa),
     paid: fromPaisa(paidPaisa),

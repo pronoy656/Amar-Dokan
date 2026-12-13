@@ -45,12 +45,17 @@ export function formatTaka(
   amount: number | string | { toString(): string }
 ): string {
   const paisa = toPaisa(amount);
-  const taka = Math.trunc(paisa / 100);
-  const rest = Math.abs(paisa % 100);
+  // Sign first, then format the magnitude: truncating a negative
+  // sub-taka amount (-50 paisa) gives -0 taka and would silently
+  // drop the minus, printing ৳0.50 for a -৳0.50 balance.
+  const sign = paisa < 0 ? "-" : "";
+  const magnitude = Math.abs(paisa);
+  const taka = Math.trunc(magnitude / 100);
+  const rest = magnitude % 100;
   const grouped = taka.toLocaleString("en-IN");
   return rest === 0
-    ? `৳${grouped}`
-    : `৳${grouped}.${String(rest).padStart(2, "0")}`;
+    ? `${sign}৳${grouped}`
+    : `${sign}৳${grouped}.${String(rest).padStart(2, "0")}`;
 }
 
 export type DueReminderInput = {

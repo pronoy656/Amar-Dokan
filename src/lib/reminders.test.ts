@@ -46,6 +46,22 @@ describe("isProActive", () => {
       false
     );
   });
+
+  it("is false for any plan string that is not exactly PRO", () => {
+    const endsAt = new Date("2027-01-12T00:00:00Z");
+    for (const plan of ["pro", "Pro", "PRO ", "", "ENTERPRISE"]) {
+      expect(isProActive({ plan, subscriptionEndsAt: endsAt }, now)).toBe(
+        false
+      );
+    }
+  });
+
+  it("is true one millisecond before expiry", () => {
+    const endsAt = new Date(now.getTime() + 1);
+    expect(isProActive({ plan: "PRO", subscriptionEndsAt: endsAt }, now)).toBe(
+      true
+    );
+  });
 });
 
 describe("isValidBdMobile", () => {
@@ -76,6 +92,17 @@ describe("formatTaka", () => {
   it("shows paisa when present, exact to the paisa", () => {
     expect(formatTaka(250.5)).toBe("৳250.50");
     expect(formatTaka("99.99")).toBe("৳99.99");
+    expect(formatTaka("0.05")).toBe("৳0.05");
+    expect(formatTaka("100000")).toBe("৳1,00,000");
+  });
+
+  it("keeps the minus sign on negative amounts, even under one taka", () => {
+    expect(formatTaka(-500)).toBe("-৳500");
+    expect(formatTaka("-1.50")).toBe("-৳1.50");
+    // Regression: truncating -50 paisa to whole taka gives -0 and
+    // used to drop the sign entirely.
+    expect(formatTaka("-0.50")).toBe("-৳0.50");
+    expect(formatTaka("-0.01")).toBe("-৳0.01");
   });
 });
 
@@ -130,5 +157,27 @@ describe("eligibleReminderRecipients", () => {
     );
     expect(eligibleReminderRecipients(many)).toHaveLength(MAX_BULK_REMINDERS);
     expect(eligibleReminderRecipients(many, 3)).toHaveLength(3);
+  });
+
+  it("preserves caller order so the biggest dues are reminded first", () => {
+    const result = eligibleReminderRecipients(
+      [
+        candidate("big", "01811111111", 5000),
+        candidate("no-phone", null, 4000),
+        candidate("mid", "01811111111", 3000),
+        candidate("small", "01811111111", 100),
+      ],
+      2
+    );
+    expect(result.map((c) => c.id)).toEqual(["big", "mid"]);
+  });
+
+  it("excludes zero, negative and sub-paisa dues", () => {
+    const result = eligibleReminderRecipients([
+      candidate("zero", "01811111111", 0),
+      candidate("negative", "01811111111", -100),
+      candidate("tiny", "01811111111", 0.01),
+    ]);
+    expect(result.map((c) => c.id)).toEqual(["tiny"]);
   });
 });
