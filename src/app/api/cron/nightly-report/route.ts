@@ -2,6 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { sendMail } from "@/lib/mail";
+import { formatDhakaDateParam } from "@/lib/dhaka-time";
 import {
   buildNightlyReport,
   formatNightlyReport,
@@ -26,8 +27,11 @@ import { isWhatsAppConfigured, sendWhatsApp } from "@/lib/whatsapp";
  * report is emailed to the owner, and also sent on WhatsApp when a
  * provider is configured and the shop has a phone number. One shop's
  * failure is logged and counted, never stops the others. Returns
- * { shops, sent, failed }: a shop counts as sent only when every
- * attempted channel delivered.
+ * { shops, sent, failed, skipped }: a shop counts as sent only
+ * when every attempted channel delivered, and skipped when
+ * tonight's report was already claimed by an earlier run (a
+ * scheduler retry must never send the owner the same report
+ * twice — see NightlyReportLog in the schema).
  *
  * The endpoint is never open: without CRON_SECRET set it answers
  * 503, and a missing or wrong secret answers 401.
@@ -88,8 +92,40 @@ export async function POST(request: Request) {
 
   let sent = 0;
   let failed = 0;
+  let skipped = 0;
+  const reportDate = formatDhakaDateParam(now);
 
   for (const shop of shops) {
+    // Claim tonight's report for this shop before sending anything.
+    let claimId: string;
+    try {
+      const claim = await db.nightlyReportLog.create({
+        data: { shopId: shop.id, reportDate },
+        select: { id: true },
+      });
+      claimId = claim.id;
+    } catch (error) {
+      if (
+        typeof error === "object" &&
+        error !== null &&
+        (error as { code?: string }).code === "P2002"
+      ) {
+        skipped += 1;
+        console.log(
+          `[nightly-report] shop ${shop.id} (${shop.name}): already sent for ${reportDate}, skipping.`
+        );
+        continue;
+      }
+      failed += 1;
+      console.error(
+        `[nightly-report] shop ${shop.id} (${shop.name}): claim failed — ${
+          error instanceof Error ? error.message : "unknown error"
+        }`
+      );
+      continue;
+    }
+
+    let deliveredSomething = false;
     try {
       const message = formatNightlyReport(
         await buildNightlyReport(shop.id, now)
@@ -122,6 +158,8 @@ export async function POST(request: Request) {
         );
       }
 
+      deliveredSomething =
+        mail.ok || (whatsappConfigured && !!shop.phone && whatsappOk);
       if (mail.ok && whatsappOk) {
         sent += 1;
         console.log(
@@ -140,7 +178,16 @@ export async function POST(request: Request) {
         }`
       );
     }
+
+    if (!deliveredSomething) {
+      // Nothing reached the owner: release the claim so a scheduler
+      // retry later tonight can still deliver. (If one channel did
+      // deliver, the claim stays — no duplicate on the other.)
+      await db.nightlyReportLog
+        .delete({ where: { id: claimId } })
+        .catch(() => undefined);
+    }
   }
 
-  return NextResponse.json({ shops: shops.length, sent, failed });
+  return NextResponse.json({ shops: shops.length, sent, failed, skipped });
 }
