@@ -28,6 +28,8 @@ import {
   LayoutGrid,
   Download,
   Wifi,
+  Mail,
+  MessageCircleQuestion,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -1255,26 +1257,41 @@ function Pricing() {
 
 const faqs = [
   {
+    tag: "শুরু করা",
+    tint: "bg-[#FEF3C7]",
+    openTint: "open:bg-[#FFF8E1] open:border-[#F6D34A]/50",
     question: "আমার দোকান ব্যবহার করতে কি কম্পিউটার লাগবে?",
     answer:
       "না, কম্পিউটার লাগবে না। মোবাইল, ট্যাবলেট বা কম্পিউটার — যেকোনো ডিভাইসের ব্রাউজার থেকেই চলবে। চাইলে ফোনের হোম স্ক্রিনে অ্যাপের মতো করে বসিয়েও নিতে পারবেন, আলাদা ইনস্টলের ঝামেলা নেই।",
   },
   {
+    tag: "দাম",
+    tint: "bg-[#ECFCCB]",
+    openTint: "open:bg-[#F7FEE7] open:border-[#A8E063]/50",
     question: "ব্যবহার করতে কি টাকা লাগবে?",
     answer:
       "মূল হিসাব — পণ্য, বিক্রি, বাকি, ইনভয়েস — সবসময় বিনামূল্যে। Pro plan মাসে ৳৪৯৯, তাতে বাকি আদায়ের SMS রিমাইন্ডার আর রাতের রিপোর্টের মতো বাড়তি সুবিধা পাবেন।",
   },
   {
+    tag: "বাকি খাতা",
+    tint: "bg-[#EDE9FE]",
+    openTint: "open:bg-[#F5F3FF] open:border-[#C4B5FD]/60",
     question: "বাকির হিসাব কীভাবে রাখব?",
     answer:
       "গ্রাহকের নাম ও মোবাইল নম্বর যোগ করে রাখুন। বিক্রির সময় 'বাকি' বেছে নিলেই সেই গ্রাহকের নামে বাকি জমা হবে। টাকা পেলে এক ক্লিকেই হিসাব আপডেট, আর Pro থাকলে গ্রাহককে SMS রিমাইন্ডারও পাঠাতে পারবেন।",
   },
   {
+    tag: "নিরাপত্তা",
+    tint: "bg-[#FEF3C7]",
+    openTint: "open:bg-[#FFF8E1] open:border-[#F6D34A]/50",
     question: "আমার দোকানের তথ্য কি নিরাপদ থাকবে?",
     answer:
       "হ্যাঁ। প্রতিটা দোকানের হিসাব আলাদা থাকে — আপনার তথ্য শুধু আপনিই দেখতে পারবেন, অন্য কোনো দোকানদার দেখতে পাবে না। পাসওয়ার্ড এনক্রিপ্ট করে সংরক্ষণ করা হয়।",
   },
   {
+    tag: "কর্মচারী",
+    tint: "bg-[#ECFCCB]",
+    openTint: "open:bg-[#F7FEE7] open:border-[#A8E063]/50",
     question: "কর্মচারীকে কি আলাদা লগইন দেওয়া যাবে?",
     answer:
       "যাবে। মালিক কর্মচারীকে ইমেইলে আমন্ত্রণ পাঠাতে পারবেন। কর্মচারী বিক্রি ও হিসাবের কাজ করতে পারবে, কিন্তু বিলিং বা অ্যাডমিন অংশে ঢুকতে পারবে না — সেটা শুধু মালিকের জন্য।",
@@ -1286,30 +1303,81 @@ function Faq() {
     <section id="faq" className="mx-auto w-full max-w-6xl px-5 pb-24 sm:px-8">
       <div className="grid gap-10 lg:grid-cols-5">
         <div className="lg:col-span-2">
-          <h2 className="text-3xl font-extrabold tracking-tight text-neutral-900 sm:text-4xl">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EDE9FE] px-3.5 py-1.5 text-xs font-bold text-neutral-800">
+            <MessageCircleQuestion className="size-3.5" />
+            জিজ্ঞাসা ও উত্তর
+          </span>
+          <h2 className="mt-5 text-3xl font-extrabold tracking-tight text-neutral-900 sm:text-4xl">
             সাধারণ
             <br />
             জিজ্ঞাসা
           </h2>
           <p className="mt-3 max-w-sm text-[15px] leading-relaxed text-neutral-500">
-            দোকানদাররা যেসব প্রশ্ন সবচেয়ে বেশি করেন। আরো কিছু জানার থাকলে
-            অ্যাকাউন্ট খুলে সরাসরি ব্যবহার করে দেখুন — ফ্রি।
+            দোকানদাররা যেসব প্রশ্ন সবচেয়ে বেশি করেন, সেগুলোর উত্তর এখানে।
           </p>
+
+          <div className="relative mt-8 max-w-sm rounded-[24px] border border-neutral-200/70 bg-white p-6 shadow-[0_16px_40px_-24px_rgba(60,50,20,0.35)]">
+            <p
+              className={cn(
+                handwriting,
+                "absolute -top-3 right-5 -rotate-3 text-sm text-neutral-600",
+              )}
+            >
+              আমরা আছি পাশে!
+            </p>
+            <span className="flex size-11 items-center justify-center rounded-2xl bg-[#F6D34A]">
+              <Mail className="size-5 text-neutral-900" />
+            </span>
+            <h3 className="mt-4 text-base font-extrabold text-neutral-900">
+              আরও প্রশ্ন আছে?
+            </h3>
+            <p className="mt-1.5 text-sm leading-relaxed text-neutral-500">
+              মেইল করুন, উত্তর দেবো। অথবা ফ্রি অ্যাকাউন্ট খুলে সরাসরি ব্যবহার
+              করে দেখুন।
+            </p>
+            <a
+              href="mailto:hello@amardokan.app"
+              className="mt-4 inline-flex items-center gap-2 rounded-full bg-neutral-900 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-neutral-700"
+            >
+              মেইল করুন
+              <ArrowRight className="size-4" />
+            </a>
+          </div>
         </div>
 
-        <div className="space-y-3 lg:col-span-3">
+        <div className="space-y-3.5 lg:col-span-3">
           {faqs.map((faq) => (
             <details
               key={faq.question}
-              className="group rounded-[20px] border border-neutral-200/70 bg-white px-6 py-5 shadow-[0_10px_30px_-20px_rgba(60,50,20,0.3)]"
+              className={cn(
+                "group rounded-[22px] border border-neutral-200/70 bg-white px-6 py-5 shadow-[0_12px_32px_-22px_rgba(60,50,20,0.35)] transition-colors duration-300",
+                faq.openTint,
+              )}
             >
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[15px] font-bold text-neutral-900 [&::-webkit-details-marker]:hidden">
-                {faq.question}
-                <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#FAF7F0] text-neutral-600 transition-transform duration-300 group-open:rotate-45">
+              <summary className="flex cursor-pointer list-none items-center gap-4 [&::-webkit-details-marker]:hidden">
+                <span className="flex-1">
+                  <span
+                    className={cn(
+                      "mb-1 inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold text-neutral-700",
+                      faq.tint,
+                    )}
+                  >
+                    {faq.tag}
+                  </span>
+                  <span className="block text-[15px] font-bold text-neutral-900">
+                    {faq.question}
+                  </span>
+                </span>
+                <span
+                  className={cn(
+                    "flex size-9 shrink-0 items-center justify-center rounded-full text-neutral-800 transition-transform duration-300 group-open:rotate-45",
+                    faq.tint,
+                  )}
+                >
                   <Plus className="size-4" />
                 </span>
               </summary>
-              <p className="mt-3 text-sm leading-relaxed text-neutral-500">
+              <p className="mt-3 pr-[52px] text-sm leading-relaxed text-neutral-500">
                 {faq.answer}
               </p>
             </details>
