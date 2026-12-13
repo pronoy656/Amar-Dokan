@@ -1,8 +1,10 @@
 import { db } from "@/lib/db";
-import { getCurrentShop } from "@/lib/shop";
+import { getCurrentShop, getCurrentUserRole } from "@/lib/shop";
+import { canSendReminders } from "@/lib/roles";
 import { CustomerFormDialog } from "@/components/customers/customer-form-dialog";
 import { CustomersTable } from "@/components/customers/customers-table";
 import {
+  ReminderOwnerOnlyNote,
   ReminderUpgradeNote,
   SendAllRemindersButton,
 } from "@/components/customers/due-reminder-controls";
@@ -33,9 +35,13 @@ export default async function CustomersPage() {
   ]);
 
   const totalDue = Number(dueAgg._sum.dueAmount ?? 0);
-  // Due-recovery reminders are Pro-only; FREE shops see an upgrade
-  // note instead of send buttons (the action re-checks server-side).
-  const remindersEnabled = isProActive(shop);
+  // Due-recovery reminders are Pro-only AND owner-only (SMS spends
+  // the owner's money): FREE shops see an upgrade note, staff in a
+  // Pro shop see an owner-only note, neither sees send buttons.
+  // The actions re-check both gates server-side.
+  const proActive = isProActive(shop);
+  const ownerCanSend = canSendReminders(await getCurrentUserRole());
+  const remindersEnabled = proActive && ownerCanSend;
 
   return (
     <div className="space-y-6">
@@ -55,7 +61,10 @@ export default async function CustomersPage() {
         </div>
       </div>
 
-      {!remindersEnabled && totalDue > 0 && <ReminderUpgradeNote />}
+      {!proActive && totalDue > 0 && <ReminderUpgradeNote />}
+      {proActive && !ownerCanSend && totalDue > 0 && (
+        <ReminderOwnerOnlyNote />
+      )}
 
       <CustomersTable
         remindersEnabled={remindersEnabled}

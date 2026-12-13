@@ -1,7 +1,8 @@
 "use server";
 
 import { db } from "@/lib/db";
-import { getCurrentShop } from "@/lib/shop";
+import { getCurrentShop, getCurrentUserRole } from "@/lib/shop";
+import { canSendReminders } from "@/lib/roles";
 import { sendSms } from "@/lib/sms";
 import { appUrl } from "@/lib/sslcommerz";
 import { normalizePhone } from "@/lib/phone";
@@ -36,6 +37,9 @@ export type ReminderResult = {
   skipped?: number;
   message?: string;
 };
+
+const OWNER_ONLY_ERROR =
+  "শুধু shop owner বাকি reminder SMS পাঠাতে পারবেন, কারণ SMS-এর খরচ owner-এর।";
 
 const PRO_REQUIRED_ERROR =
   "বাকি reminder পাঠানো Pro feature। Billing page থেকে Pro-তে upgrade করুন।";
@@ -112,6 +116,9 @@ export async function sendDueReminder(
   if (!isProActive(shop)) {
     return { error: PRO_REQUIRED_ERROR };
   }
+  if (!canSendReminders(await getCurrentUserRole())) {
+    return { error: OWNER_ONLY_ERROR };
+  }
 
   const customer = await db.customer.findFirst({
     where: { id: customerId, shopId: shop.id },
@@ -161,6 +168,9 @@ export async function sendAllDueReminders(): Promise<ReminderResult> {
   const shop = await getCurrentShop();
   if (!isProActive(shop)) {
     return { error: PRO_REQUIRED_ERROR };
+  }
+  if (!canSendReminders(await getCurrentUserRole())) {
+    return { error: OWNER_ONLY_ERROR };
   }
 
   // Fetch past the cap so invalid-phone customers near the top do

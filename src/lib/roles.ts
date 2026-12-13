@@ -37,6 +37,14 @@ export function canDelete(role: Role): boolean {
   return isOwner(role);
 }
 
+/**
+ * Only the owner can send due-reminder SMS: each message spends the
+ * owner's money, so staff must not be able to run up the SMS bill.
+ */
+export function canSendReminders(role: Role): boolean {
+  return isOwner(role);
+}
+
 /** Only the owner can invite staff into the shop. */
 export function canInviteStaff(role: Role): boolean {
   return isOwner(role);

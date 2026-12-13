@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { canAccess, canDelete, canInviteStaff, isOwner } from "./roles";
+import {
+  canAccess,
+  canDelete,
+  canInviteStaff,
+  canSendReminders,
+  isOwner,
+} from "./roles";
 
 describe("canAccess", () => {
   it("lets the owner open every area", () => {
@@ -47,6 +53,11 @@ describe("canDelete / canInviteStaff / isOwner", () => {
   it("only the owner can invite staff", () => {
     expect(canInviteStaff("OWNER")).toBe(true);
     expect(canInviteStaff("STAFF")).toBe(false);
+  });
+
+  it("only the owner can send due-reminder SMS", () => {
+    expect(canSendReminders("OWNER")).toBe(true);
+    expect(canSendReminders("STAFF")).toBe(false);
   });
 
   it("isOwner matches the OWNER role only", () => {
