@@ -12,9 +12,10 @@ import {
 } from "lucide-react";
 import { db } from "@/lib/db";
 import { getCurrentShop } from "@/lib/shop";
-import { fromPaisa } from "@/lib/money";
+import { fromPaisa, toPaisa } from "@/lib/money";
 import {
   aggregateProductSales,
+  applyProductReturns,
   rankProducts,
   resolveReportRange,
   type ProductSales,
@@ -52,6 +53,9 @@ function formatDay(date: Date) {
     day: "numeric",
     month: "short",
     year: "numeric",
+    // Range bounds are Dhaka midnights; format them as Dhaka dates
+    // even when the server itself runs in UTC.
+    timeZone: "Asia/Dhaka",
   });
 }
 
@@ -65,34 +69,55 @@ export default async function ReportsPage({
   const range = resolveReportRange(await searchParams);
   const createdAt = { gte: range.from, lt: range.toExclusive };
 
-  const [salesAgg, expensesAgg, invoicesAgg, itemGroups, nightlyReport] =
-    await Promise.all([
-      db.sale.aggregate({
-        where: { shopId: shop.id, createdAt },
-        _sum: { total: true },
-      }),
-      db.expense.aggregate({
-        where: { shopId: shop.id, createdAt },
-        _sum: { amount: true },
-      }),
-      db.invoice.aggregate({
-        where: { shopId: shop.id, createdAt },
-        _sum: { paidAmount: true },
-        _count: { _all: true },
-      }),
-      // Revenue needs price x quantity, which a plain groupBy cannot sum.
-      // Grouping by (product, price) keeps it exact: each group's revenue
-      // is its price times its summed quantity.
-      db.invoiceItem.groupBy({
-        by: ["productId", "price"],
-        where: { invoice: { shopId: shop.id, createdAt } },
-        _sum: { quantity: true },
-      }),
-      // Tonight's owner report preview — same builder the cron sends.
-      buildNightlyReport(shop.id),
-    ]);
+  const [
+    salesAgg,
+    returnsAgg,
+    expensesAgg,
+    invoicesAgg,
+    itemGroups,
+    returnGroups,
+    nightlyReport,
+  ] = await Promise.all([
+    db.sale.aggregate({
+      where: { shopId: shop.id, createdAt },
+      _sum: { total: true },
+    }),
+    // Returns recorded in the period come off the period's sales:
+    // a refunded item is not a sale, even when it was sold earlier.
+    db.saleReturn.aggregate({
+      where: { shopId: shop.id, createdAt },
+      _sum: { amount: true },
+    }),
+    db.expense.aggregate({
+      where: { shopId: shop.id, createdAt },
+      _sum: { amount: true },
+    }),
+    db.invoice.aggregate({
+      where: { shopId: shop.id, createdAt },
+      _sum: { paidAmount: true },
+      _count: { _all: true },
+    }),
+    // Revenue needs price x quantity, which a plain groupBy cannot sum.
+    // Grouping by (product, price) keeps it exact: each group's revenue
+    // is its price times its summed quantity.
+    db.invoiceItem.groupBy({
+      by: ["productId", "price"],
+      where: { invoice: { shopId: shop.id, createdAt } },
+      _sum: { quantity: true },
+    }),
+    db.saleReturn.groupBy({
+      by: ["productId"],
+      where: { shopId: shop.id, createdAt },
+      _sum: { quantity: true, amount: true },
+    }),
+    // Tonight's owner report preview — same builder the cron sends.
+    buildNightlyReport(shop.id),
+  ]);
 
-  const totalSales = Number(salesAgg._sum.total ?? 0);
+  const totalReturns = Number(returnsAgg._sum.amount ?? 0);
+  const totalSales = fromPaisa(
+    toPaisa(salesAgg._sum.total ?? 0) - toPaisa(returnsAgg._sum.amount ?? 0)
+  );
   const totalExpenses = Number(expensesAgg._sum.amount ?? 0);
   const net = totalSales - totalExpenses;
   const invoiceCount = invoicesAgg._count._all;
@@ -100,11 +125,18 @@ export default async function ReportsPage({
   // this is the paid amount on invoices created in the period.
   const dueCollected = Number(invoicesAgg._sum.paidAmount ?? 0);
 
-  const productSales = aggregateProductSales(
-    itemGroups.map((group) => ({
+  const productSales = applyProductReturns(
+    aggregateProductSales(
+      itemGroups.map((group) => ({
+        productId: group.productId,
+        price: group.price,
+        quantity: group._sum.quantity ?? 0,
+      }))
+    ),
+    returnGroups.map((group) => ({
       productId: group.productId,
-      price: group.price,
       quantity: group._sum.quantity ?? 0,
+      amount: group._sum.amount ?? 0,
     }))
   );
   const byQuantity = rankProducts(productSales, "quantity");
@@ -126,7 +158,10 @@ export default async function ReportsPage({
     {
       title: "Total Sales · মোট বিক্রি",
       value: formatTaka(totalSales),
-      description: `${invoiceCount} invoice${invoiceCount === 1 ? "" : "s"} in this period`,
+      description:
+        totalReturns > 0
+          ? `${invoiceCount} invoice${invoiceCount === 1 ? "" : "s"} · net of ${formatTaka(totalReturns)} returns`
+          : `${invoiceCount} invoice${invoiceCount === 1 ? "" : "s"} in this period`,
       icon: TrendingUp,
       iconBg: "bg-emerald-100 text-emerald-700",
     },

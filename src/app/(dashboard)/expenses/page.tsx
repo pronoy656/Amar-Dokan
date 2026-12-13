@@ -1,6 +1,11 @@
 import { connection } from "next/server";
 import { Wallet, CalendarDays, CalendarRange } from "lucide-react";
 import { db } from "@/lib/db";
+import {
+  addDhakaDays,
+  startOfDhakaDay,
+  startOfDhakaMonth,
+} from "@/lib/dhaka-time";
 import { getCurrentShop } from "@/lib/shop";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ExpenseFormDialog } from "@/components/expenses/expense-form-dialog";
@@ -11,10 +16,10 @@ export default async function ExpensesPage() {
   const shop = await getCurrentShop();
 
   const now = new Date();
-  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const startOfWeek = new Date(startOfToday);
-  startOfWeek.setDate(startOfWeek.getDate() - 6);
-  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  // Dhaka calendar boundaries, not server-local ones.
+  const startOfToday = startOfDhakaDay(now);
+  const startOfWeek = addDhakaDays(startOfToday, -6);
+  const startOfMonth = startOfDhakaMonth(now);
 
   const [expenses, todayAgg, weekAgg, monthAgg, allTimeAgg] = await Promise.all([
     db.expense.findMany({

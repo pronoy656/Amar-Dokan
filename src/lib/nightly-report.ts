@@ -1,4 +1,10 @@
+import { dhakaDayRange } from "./dhaka-time";
+import { fromPaisa, toPaisa } from "./money";
 import { formatTaka } from "./reminders";
+
+// Re-exported for existing callers/tests; the implementation lives
+// in dhaka-time.ts, shared with the Reports page ranges.
+export { dhakaDayRange };
 
 /**
  * Owner nightly report (Pro): one Bangla summary of the shop's day,
@@ -99,28 +105,6 @@ export function formatNightlyReport(report: NightlyReport): string {
 }
 
 /**
- * Start (inclusive) and end (exclusive) of "today" in Asia/Dhaka as
- * real instants. Bangladesh stays on UTC+6 year-round (no DST), so
- * the Dhaka calendar day is a fixed offset from UTC — this keeps the
- * report on the shop's day even when the server runs in UTC.
- */
-export function dhakaDayRange(now: Date = new Date()): {
-  from: Date;
-  toExclusive: Date;
-} {
-  const DHAKA_OFFSET_MS = 6 * 60 * 60 * 1000;
-  const dhakaNow = new Date(now.getTime() + DHAKA_OFFSET_MS);
-  const from = new Date(
-    Date.UTC(
-      dhakaNow.getUTCFullYear(),
-      dhakaNow.getUTCMonth(),
-      dhakaNow.getUTCDate()
-    ) - DHAKA_OFFSET_MS
-  );
-  return { from, toExclusive: new Date(from.getTime() + 24 * 60 * 60 * 1000) };
-}
-
-/**
  * Gathers today's numbers for one shop. Every query is shop-scoped.
  * Throws when the shop does not exist — callers (the cron route)
  * catch per shop so one bad shop never stops the rest.
@@ -136,29 +120,36 @@ export async function buildNightlyReport(
   const { from, toExclusive } = dhakaDayRange(now);
   const createdAt = { gte: from, lt: toExclusive };
 
-  const [shop, salesAgg, invoicesAgg, dueAgg, products] = await Promise.all([
-    db.shop.findUnique({ where: { id: shopId }, select: { name: true } }),
-    db.sale.aggregate({
-      where: { shopId, createdAt },
-      _sum: { total: true },
-    }),
-    db.invoice.aggregate({
-      where: { shopId, createdAt },
-      _sum: { paidAmount: true },
-      _count: { _all: true },
-    }),
-    db.customer.aggregate({
-      where: { shopId },
-      _sum: { dueAmount: true },
-    }),
-    // Low stock compares two columns (stock <= lowStockAlert), which
-    // a plain where cannot express — fetch the light columns and
-    // filter in selectLowStockItems, like the dashboard does.
-    db.product.findMany({
-      where: { shopId },
-      select: { name: true, stock: true, unit: true, lowStockAlert: true },
-    }),
-  ]);
+  const [shop, salesAgg, returnsAgg, invoicesAgg, dueAgg, products] =
+    await Promise.all([
+      db.shop.findUnique({ where: { id: shopId }, select: { name: true } }),
+      db.sale.aggregate({
+        where: { shopId, createdAt },
+        _sum: { total: true },
+      }),
+      // Returns recorded today come off today's sales: a refunded
+      // item is not a sale, even when the original sale was earlier.
+      db.saleReturn.aggregate({
+        where: { shopId, createdAt },
+        _sum: { amount: true },
+      }),
+      db.invoice.aggregate({
+        where: { shopId, createdAt },
+        _sum: { paidAmount: true },
+        _count: { _all: true },
+      }),
+      db.customer.aggregate({
+        where: { shopId },
+        _sum: { dueAmount: true },
+      }),
+      // Low stock compares two columns (stock <= lowStockAlert), which
+      // a plain where cannot express — fetch the light columns and
+      // filter in selectLowStockItems, like the dashboard does.
+      db.product.findMany({
+        where: { shopId },
+        select: { name: true, stock: true, unit: true, lowStockAlert: true },
+      }),
+    ]);
 
   if (!shop) {
     throw new Error(`Shop not found: ${shopId}`);
@@ -167,7 +158,9 @@ export async function buildNightlyReport(
   return {
     shopName: shop.name,
     date: now,
-    salesTotal: Number(salesAgg._sum.total ?? 0),
+    salesTotal: fromPaisa(
+      toPaisa(salesAgg._sum.total ?? 0) - toPaisa(returnsAgg._sum.amount ?? 0)
+    ),
     invoiceCount: invoicesAgg._count._all,
     dueCollectedToday: Number(invoicesAgg._sum.paidAmount ?? 0),
     totalOutstandingDue: Number(dueAgg._sum.dueAmount ?? 0),

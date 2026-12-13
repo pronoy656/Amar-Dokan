@@ -1,18 +1,30 @@
-import { lineTotalPaisa } from "./money";
+import {
+  addDhakaDays,
+  dhakaDayStartFromParts,
+  formatDhakaDateParam,
+  startOfDhakaDay,
+  startOfDhakaMonth,
+} from "./dhaka-time";
+import { lineTotalPaisa, toPaisa } from "./money";
 
 /**
  * Pure shaping for the Reports page and the invoice CSV export:
  * date-range resolution, top-product ranking and CSV building.
  * No database access here, so all of it is unit-testable.
+ *
+ * All day boundaries are Asia/Dhaka days (src/lib/dhaka-time.ts),
+ * never server-local days: the production server runs in UTC,
+ * where local midnight is 06:00 in Bangladesh and the first six
+ * hours of the shop's day would be reported on the wrong date.
  */
 
 export type ReportPreset = "today" | "7d" | "month" | "custom";
 
 export type ReportRange = {
   preset: ReportPreset;
-  /** Inclusive start of the range (local midnight). */
+  /** Inclusive start of the range (Dhaka midnight). */
   from: Date;
-  /** Exclusive end of the range (local midnight after the last day). */
+  /** Exclusive end of the range (Dhaka midnight after the last day). */
   toExclusive: Date;
   /** YYYY-MM-DD for the first day, for URLs and form inputs. */
   fromParam: string;
@@ -20,32 +32,22 @@ export type ReportRange = {
   toParam: string;
 };
 
-function startOfDay(date: Date): Date {
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
-}
-
-function addDays(date: Date, days: number): Date {
-  const next = new Date(date);
-  next.setDate(next.getDate() + days);
-  return next;
-}
-
-/** Local YYYY-MM-DD (not UTC, so the day never shifts for BD time). */
+/** YYYY-MM-DD of an instant in Dhaka time (URLs, forms, CSV dates). */
 export function formatDateParam(date: Date): string {
-  const pad = (value: number) => String(value).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  return formatDhakaDateParam(date);
 }
 
-/** Strict YYYY-MM-DD parse; rejects overflow dates like 2026-02-30. */
+/**
+ * Strict YYYY-MM-DD parse into the Dhaka-midnight instant starting
+ * that calendar day; rejects overflow dates like 2026-02-30.
+ */
 function parseDateParam(value: string | undefined): Date | null {
   if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
   const [year, month, day] = value.split("-").map(Number);
-  const date = new Date(year, month - 1, day);
-  if (
-    date.getFullYear() !== year ||
-    date.getMonth() !== month - 1 ||
-    date.getDate() !== day
-  ) {
+  const date = dhakaDayStartFromParts(year, month, day);
+  // Round-trip through the Dhaka calendar: an overflow date such as
+  // Feb 30 rolls into March and no longer formats back to the input.
+  if (formatDhakaDateParam(date) !== value) {
     return null;
   }
   return date;
@@ -61,7 +63,7 @@ function toRange(
     from,
     toExclusive,
     fromParam: formatDateParam(from),
-    toParam: formatDateParam(addDays(toExclusive, -1)),
+    toParam: formatDateParam(addDhakaDays(toExclusive, -1)),
   };
 }
 
@@ -82,23 +84,19 @@ export function resolveReportRange(
     const [first, last] =
       customFrom <= customTo ? [customFrom, customTo] : [customTo, customFrom];
     // The picked end day is included, so the exclusive bound is +1 day.
-    return toRange("custom", first, addDays(last, 1));
+    return toRange("custom", first, addDhakaDays(last, 1));
   }
 
-  const todayStart = startOfDay(now);
-  const tomorrowStart = addDays(todayStart, 1);
+  const todayStart = startOfDhakaDay(now);
+  const tomorrowStart = addDhakaDays(todayStart, 1);
   switch (params.preset) {
     case "today":
       return toRange("today", todayStart, tomorrowStart);
     case "7d":
-      return toRange("7d", addDays(todayStart, -6), tomorrowStart);
+      return toRange("7d", addDhakaDays(todayStart, -6), tomorrowStart);
     case "month":
     default:
-      return toRange(
-        "month",
-        new Date(now.getFullYear(), now.getMonth(), 1),
-        tomorrowStart
-      );
+      return toRange("month", startOfDhakaMonth(now), tomorrowStart);
   }
 }
 
@@ -151,13 +149,52 @@ export function rankProducts(
     .slice(0, limit);
 }
 
+export type ProductReturnGroup = {
+  productId: string;
+  quantity: number;
+  /** Returned amount (taka) for this product in the period. */
+  amount: number | string | { toString(): string };
+};
+
+/**
+ * Nets sale returns out of per-product sales for the same period,
+ * so the top-products list never credits a product with units that
+ * came back. A return whose original sale fell in an earlier period
+ * can push a product below zero for this period; such rows are
+ * clamped away (the refund still shows in the period's net sales
+ * total, which is computed separately from the return amounts).
+ */
+export function applyProductReturns(
+  products: ProductSales[],
+  returns: ProductReturnGroup[]
+): ProductSales[] {
+  if (returns.length === 0) return products;
+  const byProduct = new Map(
+    products.map((product) => [product.productId, { ...product }])
+  );
+  for (const returned of returns) {
+    const row = byProduct.get(returned.productId);
+    if (!row) continue;
+    row.quantity -= returned.quantity;
+    row.revenuePaisa -= toPaisa(returned.amount);
+  }
+  return [...byProduct.values()].filter(
+    (row) => row.quantity > 0 && row.revenuePaisa > 0
+  );
+}
+
 /**
  * One CSV field: quoted when it contains a comma, quote or newline,
  * and guarded against spreadsheet formula injection (a customer named
  * "=2+5" must open as text, not as a formula).
  */
 export function escapeCsvField(value: string): string {
-  const guarded = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+  // Leading spaces/tabs are stripped by some spreadsheet apps before
+  // they decide a cell is a formula, so " =2+5" must be guarded too;
+  // "|" can also start a formula in older spreadsheet dialects.
+  const guarded = /^[ \t]*[=+\-@|]/.test(value) || /^[\t\r]/.test(value)
+    ? `'${value}`
+    : value;
   return /[",\n\r]/.test(guarded)
     ? `"${guarded.replace(/"/g, '""')}"`
     : guarded;

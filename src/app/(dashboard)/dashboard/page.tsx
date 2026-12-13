@@ -14,6 +14,11 @@ import {
   Clock,
 } from "lucide-react";
 import { db } from "@/lib/db";
+import {
+  addDhakaDays,
+  startOfDhakaDay,
+} from "@/lib/dhaka-time";
+import { fromPaisa, toPaisa } from "@/lib/money";
 import { getCurrentShop } from "@/lib/shop";
 import {
   Card,
@@ -57,25 +62,24 @@ const quickActions = [
   },
 ];
 
-function startOfDay(date: Date) {
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
-}
-
 export default async function DashboardPage() {
   await connection();
   const shop = await getCurrentShop();
 
   const now = new Date();
-  const todayStart = startOfDay(now);
-  const yesterdayStart = new Date(todayStart);
-  yesterdayStart.setDate(yesterdayStart.getDate() - 1);
-  const weekStart = new Date(todayStart);
-  weekStart.setDate(weekStart.getDate() - 6);
+  // Dhaka calendar days, not server-local ones (production is UTC,
+  // where local midnight is 06:00 in Bangladesh).
+  const todayStart = startOfDhakaDay(now);
+  const yesterdayStart = addDhakaDays(todayStart, -1);
+  const weekStart = addDhakaDays(todayStart, -6);
 
   const [
     todaySalesAgg,
+    todayReturnsAgg,
     yesterdaySalesAgg,
+    yesterdayReturnsAgg,
     weekSales,
+    weekReturns,
     weekExpenses,
     products,
     dueAgg,
@@ -86,6 +90,12 @@ export default async function DashboardPage() {
       where: { shopId: shop.id, createdAt: { gte: todayStart } },
       _sum: { total: true },
     }),
+    // Returns come off the day they are recorded: a refunded item
+    // is not a sale, even when it was sold on an earlier day.
+    db.saleReturn.aggregate({
+      where: { shopId: shop.id, createdAt: { gte: todayStart } },
+      _sum: { amount: true },
+    }),
     db.sale.aggregate({
       where: {
         shopId: shop.id,
@@ -93,9 +103,20 @@ export default async function DashboardPage() {
       },
       _sum: { total: true },
     }),
+    db.saleReturn.aggregate({
+      where: {
+        shopId: shop.id,
+        createdAt: { gte: yesterdayStart, lt: todayStart },
+      },
+      _sum: { amount: true },
+    }),
     db.sale.findMany({
       where: { shopId: shop.id, createdAt: { gte: weekStart } },
       select: { total: true, createdAt: true },
+    }),
+    db.saleReturn.findMany({
+      where: { shopId: shop.id, createdAt: { gte: weekStart } },
+      select: { amount: true, createdAt: true },
     }),
     db.expense.findMany({
       where: { shopId: shop.id, createdAt: { gte: weekStart } },
@@ -134,8 +155,14 @@ export default async function DashboardPage() {
     }),
   ]);
 
-  const todaySales = Number(todaySalesAgg._sum.total ?? 0);
-  const yesterdaySales = Number(yesterdaySalesAgg._sum.total ?? 0);
+  const todaySales = fromPaisa(
+    toPaisa(todaySalesAgg._sum.total ?? 0) -
+      toPaisa(todayReturnsAgg._sum.amount ?? 0)
+  );
+  const yesterdaySales = fromPaisa(
+    toPaisa(yesterdaySalesAgg._sum.total ?? 0) -
+      toPaisa(yesterdayReturnsAgg._sum.amount ?? 0)
+  );
   const salesTrend =
     yesterdaySales > 0
       ? `${todaySales >= yesterdaySales ? "+" : ""}${(
@@ -155,10 +182,9 @@ export default async function DashboardPage() {
     .slice(0, 4);
   const totalDue = Number(dueAgg._sum.dueAmount ?? 0);
 
-  const weeklySalesTotal = weekSales.reduce(
-    (sum, sale) => sum + Number(sale.total),
-    0
-  );
+  const weeklySalesTotal =
+    weekSales.reduce((sum, sale) => sum + Number(sale.total), 0) -
+    weekReturns.reduce((sum, returned) => sum + Number(returned.amount), 0);
   const weeklyExpensesTotal = weekExpenses.reduce(
     (sum, expense) => sum + Number(expense.amount),
     0
@@ -166,16 +192,21 @@ export default async function DashboardPage() {
   const netMargin = weeklySalesTotal - weeklyExpensesTotal;
 
   const chartData = Array.from({ length: 7 }, (_, index) => {
-    const dayStart = new Date(weekStart);
-    dayStart.setDate(dayStart.getDate() + index);
-    const dayEnd = new Date(dayStart);
-    dayEnd.setDate(dayEnd.getDate() + 1);
+    const dayStart = addDhakaDays(weekStart, index);
+    const dayEnd = addDhakaDays(dayStart, 1);
     const inDay = (date: Date) => date >= dayStart && date < dayEnd;
     return {
-      day: dayStart.toLocaleDateString("en-GB", { weekday: "short" }),
-      sales: weekSales
-        .filter((sale) => inDay(sale.createdAt))
-        .reduce((sum, sale) => sum + Number(sale.total), 0),
+      day: dayStart.toLocaleDateString("en-GB", {
+        weekday: "short",
+        timeZone: "Asia/Dhaka",
+      }),
+      sales:
+        weekSales
+          .filter((sale) => inDay(sale.createdAt))
+          .reduce((sum, sale) => sum + Number(sale.total), 0) -
+        weekReturns
+          .filter((returned) => inDay(returned.createdAt))
+          .reduce((sum, returned) => sum + Number(returned.amount), 0),
       expenses: weekExpenses
         .filter((expense) => inDay(expense.createdAt))
         .reduce((sum, expense) => sum + Number(expense.amount), 0),

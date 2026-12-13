@@ -108,3 +108,37 @@ describe("dhakaDayRange", () => {
     expect(toExclusive.toISOString()).toBe("2026-12-14T18:00:00.000Z");
   });
 });
+
+describe("nightly report edge cases", () => {
+  it("formats a refund-heavy day with negative net sales", () => {
+    const message = formatNightlyReport({
+      shopName: "রহিম স্টোর",
+      date: new Date("2026-12-13T04:00:00.000Z"),
+      salesTotal: "-250.50",
+      invoiceCount: 1,
+      dueCollectedToday: 0,
+      totalOutstandingDue: "0.50",
+      lowStockItems: [],
+    });
+    expect(message).toContain("-৳250.50");
+    expect(message).toContain("৳0.50");
+  });
+
+  it("puts negative stock (oversold) first in the low-stock list", () => {
+    const items = selectLowStockItems([
+      { name: "Rice", stock: 2, unit: "kg", lowStockAlert: 5 },
+      { name: "Oil", stock: -3, unit: "pcs", lowStockAlert: 5 },
+      { name: "Salt", stock: 50, unit: "pcs", lowStockAlert: 5 },
+    ]);
+    expect(items.map((item) => item.name)).toEqual(["Oil", "Rice"]);
+  });
+
+  it("returns nothing for a zero limit", () => {
+    expect(
+      selectLowStockItems(
+        [{ name: "Rice", stock: 0, unit: "kg", lowStockAlert: 5 }],
+        0
+      )
+    ).toEqual([]);
+  });
+});

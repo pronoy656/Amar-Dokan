@@ -1,14 +1,17 @@
 import { describe, expect, it } from "vitest";
 import {
   aggregateProductSales,
+  applyProductReturns,
   buildInvoicesCsv,
   escapeCsvField,
   rankProducts,
   resolveReportRange,
 } from "./reports";
 
-// Local noon on 13 Dec 2026 — mid-month, so every preset is distinct.
-const now = new Date(2026, 11, 13, 12, 0, 0);
+// Noon on 13 Dec 2026 in Dhaka (06:00 UTC) — mid-month, so every
+// preset is distinct. Written as a UTC instant on purpose: ranges
+// must follow the Dhaka calendar, not the server's timezone.
+const now = new Date("2026-12-13T06:00:00.000Z");
 
 describe("resolveReportRange", () => {
   it("defaults to month-to-date", () => {
@@ -16,7 +19,9 @@ describe("resolveReportRange", () => {
     expect(range.preset).toBe("month");
     expect(range.fromParam).toBe("2026-12-01");
     expect(range.toParam).toBe("2026-12-13");
-    expect(range.toExclusive).toEqual(new Date(2026, 11, 14));
+    // Dhaka midnight starting 14 Dec is 13 Dec 18:00 UTC.
+    expect(range.from.toISOString()).toBe("2026-11-30T18:00:00.000Z");
+    expect(range.toExclusive.toISOString()).toBe("2026-12-13T18:00:00.000Z");
   });
 
   it("resolves today and last 7 days", () => {
@@ -35,9 +40,9 @@ describe("resolveReportRange", () => {
       now
     );
     expect(range.preset).toBe("custom");
-    expect(range.from).toEqual(new Date(2026, 10, 1));
-    // Exclusive bound is the day after the picked end date.
-    expect(range.toExclusive).toEqual(new Date(2026, 11, 1));
+    expect(range.from.toISOString()).toBe("2026-10-31T18:00:00.000Z");
+    // Exclusive bound is Dhaka midnight after the picked end date.
+    expect(range.toExclusive.toISOString()).toBe("2026-11-30T18:00:00.000Z");
     expect(range.toParam).toBe("2026-11-30");
   });
 
@@ -60,6 +65,52 @@ describe("resolveReportRange", () => {
     ]) {
       expect(resolveReportRange(params, now).preset).toBe("month");
     }
+  });
+});
+
+describe("resolveReportRange Dhaka boundaries", () => {
+  it("counts the hours after Dhaka midnight as the new day", () => {
+    // 2026-12-13 01:30 Dhaka = 2026-12-12 19:30 UTC. A UTC server
+    // using local days would call this "today = 12 Dec".
+    const early = new Date("2026-12-12T19:30:00.000Z");
+    const range = resolveReportRange({ preset: "today" }, early);
+    expect(range.fromParam).toBe("2026-12-13");
+    expect(range.toParam).toBe("2026-12-13");
+  });
+
+  it("rolls month-to-date over at Dhaka midnight on the 1st", () => {
+    // 2027-01-01 00:30 Dhaka = 2026-12-31 18:30 UTC.
+    const newYear = new Date("2026-12-31T18:30:00.000Z");
+    const range = resolveReportRange({}, newYear);
+    expect(range.fromParam).toBe("2027-01-01");
+    expect(range.toParam).toBe("2027-01-01");
+  });
+
+  it("resolves a single-day custom range", () => {
+    const range = resolveReportRange(
+      { from: "2026-12-13", to: "2026-12-13" },
+      now
+    );
+    expect(range.from.toISOString()).toBe("2026-12-12T18:00:00.000Z");
+    expect(range.toExclusive.toISOString()).toBe("2026-12-13T18:00:00.000Z");
+  });
+
+  it("accepts a leap day and rejects it in a non-leap year", () => {
+    expect(
+      resolveReportRange({ from: "2028-02-29", to: "2028-02-29" }, now)
+        .preset
+    ).toBe("custom");
+    expect(
+      resolveReportRange({ from: "2026-02-29", to: "2026-03-01" }, now)
+        .preset
+    ).toBe("month");
+  });
+
+  it("7d spans exactly seven Dhaka days including today", () => {
+    const range = resolveReportRange({ preset: "7d" }, now);
+    expect(
+      (range.toExclusive.getTime() - range.from.getTime()) / 86_400_000
+    ).toBe(7);
   });
 });
 
@@ -109,13 +160,26 @@ describe("escapeCsvField / buildInvoicesCsv", () => {
   it("guards against spreadsheet formula injection", () => {
     expect(escapeCsvField("=2+5")).toBe("'=2+5");
     expect(escapeCsvField("@SUM(A1)")).toBe("'@SUM(A1)");
+    expect(escapeCsvField("+2+5")).toBe("'+2+5");
+    expect(escapeCsvField("-2+5")).toBe("'-2+5");
+  });
+
+  it("guards formulas hidden behind leading whitespace", () => {
+    // Some spreadsheet apps trim leading spaces before deciding a
+    // cell is a formula, so the guard must look past them.
+    expect(escapeCsvField(" =2+5")).toBe("' =2+5");
+    expect(escapeCsvField("  @SUM(A1)")).toBe("'  @SUM(A1)");
+    expect(escapeCsvField("\t=2+5")).toBe("'\t=2+5");
+    expect(escapeCsvField("|2+5")).toBe("'|2+5");
+    // Ordinary names with spaces stay untouched.
+    expect(escapeCsvField(" Rahim Uddin")).toBe(" Rahim Uddin");
   });
 
   it("builds a header plus one row per invoice", () => {
     const csv = buildInvoicesCsv([
       {
         invoiceNo: "INV-1001",
-        createdAt: new Date(2026, 11, 13, 10, 30),
+        createdAt: new Date("2026-12-13T04:30:00.000Z"), // 10:30 Dhaka
         customerName: "Rahim, Karim",
         total: "1250.5",
         paidAmount: 1000,
@@ -123,7 +187,7 @@ describe("escapeCsvField / buildInvoicesCsv", () => {
       },
       {
         invoiceNo: "INV-1002",
-        createdAt: new Date(2026, 11, 13, 11, 0),
+        createdAt: new Date("2026-12-12T19:00:00.000Z"), // 01:00 Dhaka on the 13th
         customerName: null,
         total: 200,
         paidAmount: 200,
@@ -141,5 +205,41 @@ describe("escapeCsvField / buildInvoicesCsv", () => {
     expect(buildInvoicesCsv([])).toBe(
       "invoiceNo,date,customer,total,paid,status\r\n"
     );
+  });
+});
+
+describe("applyProductReturns", () => {
+  const products = [
+    { productId: "rice", quantity: 15, revenuePaisa: 89500 },
+    { productId: "oil", quantity: 4, revenuePaisa: 76000 },
+  ];
+
+  it("nets returned units and revenue out of the period", () => {
+    const net = applyProductReturns(products, [
+      { productId: "rice", quantity: 5, amount: "290.00" },
+    ]);
+    expect(net).toEqual([
+      { productId: "rice", quantity: 10, revenuePaisa: 60500 },
+      { productId: "oil", quantity: 4, revenuePaisa: 76000 },
+    ]);
+  });
+
+  it("drops a product returned in full", () => {
+    const net = applyProductReturns(products, [
+      { productId: "oil", quantity: 4, amount: "760.00" },
+    ]);
+    expect(net.map((row) => row.productId)).toEqual(["rice"]);
+  });
+
+  it("clamps away returns whose sale fell in an earlier period", () => {
+    const net = applyProductReturns(products, [
+      { productId: "rice", quantity: 20, amount: "1200.00" },
+      { productId: "ghost", quantity: 1, amount: "10.00" },
+    ]);
+    expect(net.map((row) => row.productId)).toEqual(["oil"]);
+  });
+
+  it("returns the input untouched when there were no returns", () => {
+    expect(applyProductReturns(products, [])).toBe(products);
   });
 });

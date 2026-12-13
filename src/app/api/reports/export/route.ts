@@ -9,7 +9,14 @@ import { findShopIdForUser } from "@/lib/shop";
  * (or ?preset=today|7d|month) — the signed-in shop's invoices in the
  * range as a CSV download. Shop-scoped: a user can only ever export
  * their own shop's invoices.
+ *
+ * The export is capped: an unbounded range (say 2020–2030) would
+ * load every invoice the shop has ever made into memory at once.
+ * Past the cap the caller is told to narrow the range instead of
+ * silently receiving a truncated file.
  */
+
+const MAX_EXPORT_ROWS = 10_000;
 export async function GET(request: Request) {
   const session = await auth();
   if (!session?.user?.id) {
@@ -35,6 +42,8 @@ export async function GET(request: Request) {
       createdAt: { gte: range.from, lt: range.toExclusive },
     },
     orderBy: { createdAt: "asc" },
+    // One past the cap, so overflow is detected rather than hidden.
+    take: MAX_EXPORT_ROWS + 1,
     select: {
       invoiceNo: true,
       createdAt: true,
@@ -44,6 +53,15 @@ export async function GET(request: Request) {
       customer: { select: { name: true } },
     },
   });
+
+  if (invoices.length > MAX_EXPORT_ROWS) {
+    return NextResponse.json(
+      {
+        error: `This range has more than ${MAX_EXPORT_ROWS} invoices. Please export a shorter period.`,
+      },
+      { status: 413 }
+    );
+  }
 
   const csv = buildInvoicesCsv(
     invoices.map((invoice) => ({
