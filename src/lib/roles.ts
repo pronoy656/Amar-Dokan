@@ -45,6 +45,23 @@ export function canSendReminders(role: Role): boolean {
   return isOwner(role);
 }
 
+/**
+ * Opening-due cap for staff-created customers, in taka. An opening
+ * বাকি is money the shop claims a customer already owes, with no
+ * invoice behind it — staff may record small ones, but anything
+ * larger needs the owner, so a staff account cannot invent a big
+ * receivable. The owner is unlimited.
+ */
+export const STAFF_OPENING_DUE_CAP_TAKA = 5_000;
+
+export function canCreateCustomerWithOpeningDue(
+  role: Role,
+  openingDueTaka: number
+): boolean {
+  if (isOwner(role)) return true;
+  return openingDueTaka <= STAFF_OPENING_DUE_CAP_TAKA;
+}
+
 /** Only the owner can invite staff into the shop. */
 export function canInviteStaff(role: Role): boolean {
   return isOwner(role);

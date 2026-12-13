@@ -3,8 +3,10 @@ import {
   canAccess,
   canDelete,
   canInviteStaff,
+  canCreateCustomerWithOpeningDue,
   canSendReminders,
   isOwner,
+  STAFF_OPENING_DUE_CAP_TAKA,
 } from "./roles";
 
 describe("canAccess", () => {
@@ -58,6 +60,20 @@ describe("canDelete / canInviteStaff / isOwner", () => {
   it("only the owner can send due-reminder SMS", () => {
     expect(canSendReminders("OWNER")).toBe(true);
     expect(canSendReminders("STAFF")).toBe(false);
+  });
+
+  it("caps staff opening due, owner unlimited", () => {
+    expect(canCreateCustomerWithOpeningDue("STAFF", 0)).toBe(true);
+    expect(
+      canCreateCustomerWithOpeningDue("STAFF", STAFF_OPENING_DUE_CAP_TAKA)
+    ).toBe(true);
+    expect(
+      canCreateCustomerWithOpeningDue(
+        "STAFF",
+        STAFF_OPENING_DUE_CAP_TAKA + 0.01
+      )
+    ).toBe(false);
+    expect(canCreateCustomerWithOpeningDue("OWNER", 1_000_000)).toBe(true);
   });
 
   it("isOwner matches the OWNER role only", () => {

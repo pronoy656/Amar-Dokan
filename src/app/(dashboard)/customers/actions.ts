@@ -3,7 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { canDelete } from "@/lib/roles";
+import {
+  canCreateCustomerWithOpeningDue,
+  canDelete,
+  STAFF_OPENING_DUE_CAP_TAKA,
+} from "@/lib/roles";
 import { getCurrentShop, getCurrentUserRole } from "@/lib/shop";
 import { normalizePhone } from "@/lib/phone";
 import {
@@ -69,6 +73,16 @@ export async function createCustomer(
   const parsed = parseCustomerForm(formData);
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Invalid input." };
+  }
+  if (
+    !canCreateCustomerWithOpeningDue(
+      await getCurrentUserRole(),
+      parsed.data.dueAmount
+    )
+  ) {
+    return {
+      error: `Staff সর্বোচ্চ ৳${STAFF_OPENING_DUE_CAP_TAKA.toLocaleString("en-IN")} opening বাকি দিয়ে customer তৈরি করতে পারবেন। এর বেশি হলে shop owner-কে বলুন।`,
+    };
   }
 
   await db.customer.create({
