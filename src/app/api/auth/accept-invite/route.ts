@@ -6,9 +6,9 @@ import { clientIp, isRateLimited } from "@/lib/rate-limit";
 import { hashInviteToken, inviteStatus } from "@/lib/staff-invite";
 
 const acceptSchema = z.object({
-  token: z.string().trim().min(1, "Invite link is missing its token."),
-  name: z.string().trim().min(2, "Please enter your name."),
-  password: z.string().min(6, "Password must be at least 6 characters."),
+  token: z.string().trim().min(1, "Invite link is missing its token.").max(200),
+  name: z.string().trim().min(2, "Please enter your name.").max(100),
+  password: z.string().min(6, "Password must be at least 6 characters.").max(128),
 });
 
 /**
@@ -100,7 +100,9 @@ export async function POST(request: Request) {
           name,
           email: invite.email,
           passwordHash,
-          role: invite.role,
+          // Always STAFF, whatever the invite row says: invites
+          // must never be a path to an OWNER account.
+          role: "STAFF",
           staffOfShopId: invite.shopId,
           emailVerified: new Date(),
         },

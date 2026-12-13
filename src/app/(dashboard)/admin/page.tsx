@@ -34,6 +34,10 @@ import {
 } from "@/components/ui/table";
 import { ShopSettingsForm } from "@/components/admin/shop-settings-form";
 import { StaffInviteForm } from "@/components/admin/staff-invite-form";
+import {
+  RemoveStaffButton,
+  RevokeInviteButton,
+} from "@/components/admin/staff-row-actions";
 import { requireArea } from "@/lib/shop";
 
 async function AdminContent() {
@@ -65,7 +69,7 @@ async function AdminContent() {
   const shop = currentUser?.shop;
   const shopId = shop?.id;
 
-  const [products, customers, invoices, salesAgg, expensesAgg, invoiceTotals] = shopId
+  const [products, customers, invoices, salesAgg, returnsAgg, expensesAgg, invoiceTotals] = shopId
     ? await Promise.all([
         db.product.findMany({
           where: { shopId },
@@ -91,6 +95,10 @@ async function AdminContent() {
           where: { shopId },
           _sum: { total: true },
         }),
+        db.saleReturn.aggregate({
+          where: { shopId },
+          _sum: { amount: true },
+        }),
         db.expense.aggregate({
           where: { shopId },
           _sum: { amount: true },
@@ -100,7 +108,15 @@ async function AdminContent() {
           _sum: { total: true, paidAmount: true },
         }),
       ])
-    : [[], [], [], { _sum: { total: null } }, { _sum: { amount: null } }, null];
+    : [
+        [],
+        [],
+        [],
+        { _sum: { total: null } },
+        { _sum: { amount: null } },
+        { _sum: { amount: null } },
+        null,
+      ];
 
   const staffMembers = shopId
     ? await db.user.findMany({
@@ -117,7 +133,9 @@ async function AdminContent() {
       })
     : [];
 
-  const posSalesTotal = Number(salesAgg?._sum.total ?? 0);
+  // Net of returns: refunded items are not turnover.
+  const posSalesTotal =
+    Number(salesAgg?._sum.total ?? 0) - Number(returnsAgg?._sum.amount ?? 0);
   // Every POS sale also generates an invoice, so turnover comes from sales
   // alone and collections from invoice payments — never both added together.
   const invoicedTotal = Number(invoiceTotals?._sum.total ?? 0);
@@ -431,7 +449,13 @@ async function AdminContent() {
                         {member.email}
                       </p>
                     </div>
-                    <Badge variant="secondary">{member.role}</Badge>
+                    <span className="flex shrink-0 items-center gap-2">
+                      <Badge variant="secondary">{member.role}</Badge>
+                      <RemoveStaffButton
+                        userId={member.id}
+                        label={member.name ?? member.email}
+                      />
+                    </span>
                   </div>
                 ))
               )}
@@ -462,9 +486,15 @@ async function AdminContent() {
                             : `Valid until ${invite.expiresAt.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`}
                         </p>
                       </div>
-                      <Badge variant={expired ? "destructive" : "outline"}>
-                        {expired ? "EXPIRED" : invite.role}
-                      </Badge>
+                      <span className="flex shrink-0 items-center gap-2">
+                        <Badge variant={expired ? "destructive" : "outline"}>
+                          {expired ? "EXPIRED" : invite.role}
+                        </Badge>
+                        <RevokeInviteButton
+                          inviteId={invite.id}
+                          email={invite.email}
+                        />
+                      </span>
                     </div>
                   );
                 })
