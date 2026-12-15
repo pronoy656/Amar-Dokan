@@ -30,6 +30,11 @@ import {
   Wifi,
   Mail,
   MessageCircleQuestion,
+  Banknote,
+  Rocket,
+  Nfc,
+  Moon,
+  Lock,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -450,14 +455,85 @@ function Hero() {
 
 /* -------------------------- payment strip -------------------------- */
 
+function CardChip({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 40 30" className={className} aria-hidden>
+      <rect x="1" y="1" width="38" height="28" rx="6" fill="#F6D34A" />
+      <path
+        d="M1 10h13M1 20h13M26 10h13M26 20h13M14 1v9a6 6 0 0 0 12 0V1M14 29v-9a6 6 0 0 1 12 0v9"
+        stroke="#B7791F"
+        strokeWidth="1.6"
+        fill="none"
+      />
+    </svg>
+  );
+}
+
+function PaymentCard({
+  gradient,
+  shadow,
+  brand,
+  brandClass,
+  mark,
+  line,
+  number,
+  className,
+}: {
+  gradient: string;
+  shadow: string;
+  brand: React.ReactNode;
+  brandClass?: string;
+  mark: React.ReactNode;
+  line: string;
+  number: string;
+  className?: string;
+}) {
+  return (
+    <article
+      className={cn(
+        "group relative overflow-hidden rounded-[22px] bg-gradient-to-br p-5 text-left text-white transition duration-300 hover:-translate-y-1.5 hover:-rotate-1",
+        gradient,
+        shadow,
+        className,
+      )}
+    >
+      {/* decorative circles + shine, like a real card */}
+      <span
+        aria-hidden
+        className="absolute -top-10 -right-8 size-32 rounded-full bg-white/15 transition duration-500 group-hover:scale-125"
+      />
+      <span
+        aria-hidden
+        className="absolute -right-2 -bottom-14 size-28 rounded-full bg-black/10"
+      />
+      <span
+        aria-hidden
+        className="absolute inset-y-0 -left-1/2 w-1/3 -skew-x-12 bg-white/15 blur-md transition-all duration-700 group-hover:left-[110%]"
+      />
+      <div className="relative">
+        <div className="flex items-start justify-between gap-2">
+          <span
+            className={cn(
+              "flex items-center gap-2 text-[22px] leading-none font-extrabold tracking-tight",
+              brandClass,
+            )}
+          >
+            {mark}
+            {brand}
+          </span>
+          <Nfc className="size-5 rotate-90 opacity-90" aria-hidden />
+        </div>
+        <CardChip className="mt-6 h-7 w-9" />
+        <p className="mt-4 font-mono text-[13px] tracking-[0.14em] whitespace-nowrap text-white/85">
+          {number}
+        </p>
+        <p className="mt-1.5 text-[15px] font-bold text-white">{line}</p>
+      </div>
+    </article>
+  );
+}
+
 function PaymentStrip() {
-  const methods = [
-    { name: "bKash", color: "bg-[#FCE7F1] text-[#D6336C]" },
-    { name: "Nagad", color: "bg-[#FDEBD7] text-[#D96C00]" },
-    { name: "Rocket", color: "bg-[#EFEAFB] text-[#6D5BB5]" },
-    { name: "কার্ড", color: "bg-[#E3F0FB] text-[#2470B8]" },
-    { name: "নগদ টাকা", color: "bg-[#EEF7DC] text-[#5B8A2E]" },
-  ];
   return (
     <section className="mx-auto w-full max-w-6xl px-5 pt-4 pb-24 text-center sm:px-8">
       <h2 className="mx-auto max-w-2xl text-2xl leading-snug font-extrabold text-neutral-900 sm:text-[32px]">
@@ -468,18 +544,76 @@ function PaymentStrip() {
         বিকাশ, নগদ, রকেট, কার্ড কিংবা নগদ টাকা — যেভাবেই পেমেন্ট আসুক,
         সব হিসাব এক জায়গাতেই জমা হবে।
       </p>
-      <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
-        {methods.map((m) => (
-          <span
-            key={m.name}
-            className={cn(
-              "rounded-full px-7 py-3 text-base font-extrabold shadow-sm sm:px-8 sm:py-3.5 sm:text-lg",
-              m.color,
-            )}
-          >
-            {m.name}
-          </span>
-        ))}
+
+      <div className="mx-auto mt-10 grid max-w-md gap-4 min-[520px]:max-w-none min-[520px]:grid-cols-2 lg:grid-cols-5">
+        <PaymentCard
+          gradient="from-[#F43F8E] via-[#E2136E] to-[#A4133C]"
+          shadow="shadow-[0_20px_36px_-16px_rgba(226,19,110,0.65)]"
+          brand="bKash"
+          brandClass="italic"
+          mark={
+            <svg viewBox="0 0 28 28" className="size-7" aria-hidden>
+              <path d="M3 24 14 4l3 9 8-4-7 9-6-2-3 8z" fill="#fff" />
+              <path d="M14 4l3 9-5 3z" fill="#FFD1E3" />
+            </svg>
+          }
+          line="মোবাইল ব্যাংকিং"
+          number="০১৭•• ••• •••"
+        />
+        <PaymentCard
+          gradient="from-[#F97316] via-[#EE4023] to-[#B91C1C]"
+          shadow="shadow-[0_20px_36px_-16px_rgba(238,64,35,0.6)]"
+          brand="Nagad"
+          mark={
+            <svg viewBox="0 0 28 28" className="size-7" aria-hidden>
+              <path
+                d="M14 2c2 6 8 8.5 8 15a8 8 0 1 1-16 0c0-4 2.5-6 4-9 1 2 2 3 3.5 3.5C13 8 13.2 5 14 2z"
+                fill="#fff"
+              />
+              <circle cx="14" cy="18" r="3.2" fill="#EE4023" />
+            </svg>
+          }
+          line="মোবাইল ব্যাংকিং"
+          number="০১৮•• ••• •••"
+        />
+        <PaymentCard
+          gradient="from-[#A855F7] via-[#8C3494] to-[#5B21B6]"
+          shadow="shadow-[0_20px_36px_-16px_rgba(140,52,148,0.6)]"
+          brand="Rocket"
+          mark={
+            <span className="flex size-8 items-center justify-center rounded-full bg-white/20">
+              <Rocket className="size-5" aria-hidden />
+            </span>
+          }
+          line="মোবাইল ব্যাংকিং"
+          number="০১৯•• ••• •••"
+        />
+        <PaymentCard
+          gradient="from-[#334155] via-[#1E293B] to-[#0F172A]"
+          shadow="shadow-[0_20px_36px_-16px_rgba(15,23,42,0.65)]"
+          brand="কার্ড"
+          mark={
+            <span className="relative flex w-10 items-center" aria-hidden>
+              <span className="size-6 rounded-full bg-[#F6D34A]/90" />
+              <span className="-ml-2.5 size-6 rounded-full bg-[#F43F8E]/80 mix-blend-screen" />
+            </span>
+          }
+          line="ডেবিট / ক্রেডিট কার্ড"
+          number="•••• •••• ৪২"
+        />
+        <PaymentCard
+          gradient="from-[#22C55E] via-[#16A34A] to-[#166534]"
+          shadow="shadow-[0_20px_36px_-16px_rgba(22,163,74,0.6)]"
+          brand="নগদ টাকা"
+          mark={
+            <span className="flex size-8 items-center justify-center rounded-full bg-white/20">
+              <Banknote className="size-5" aria-hidden />
+            </span>
+          }
+          line="হাতে হাতে পেমেন্ট"
+          number="৳ ৫০০ • ১০০০"
+          className="min-[520px]:col-span-2 lg:col-span-1"
+        />
       </div>
     </section>
   );
