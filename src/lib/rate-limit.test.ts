@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { clientIp, isRateLimited } from "./rate-limit";
+import {
+  clearFailedAttempts,
+  clientIp,
+  isRateLimitExceeded,
+  isRateLimited,
+  recordFailedAttempt,
+} from "./rate-limit";
 
 afterEach(() => {
   vi.useRealTimers();
@@ -30,6 +36,40 @@ describe("isRateLimited", () => {
     expect(isRateLimited(key, 1, 60_000)).toBe(true);
     vi.setSystemTime(new Date("2026-12-13T00:01:00Z"));
     expect(isRateLimited(key, 1, 60_000)).toBe(false);
+  });
+});
+
+describe("failure-only login limiting", () => {
+  it("peeking never counts as an attempt", () => {
+    const key = `login-peek-${Date.now()}`;
+    for (let i = 0; i < 25; i += 1) {
+      expect(isRateLimitExceeded(key, 10)).toBe(false);
+    }
+  });
+
+  it("blocks after the limit of recorded failures", () => {
+    const key = `login-fail-${Date.now()}`;
+    for (let i = 0; i < 10; i += 1) recordFailedAttempt(key);
+    expect(isRateLimitExceeded(key, 10)).toBe(true);
+    expect(isRateLimitExceeded(key, 60)).toBe(false);
+  });
+
+  it("clearing on success resets the count", () => {
+    const key = `login-clear-${Date.now()}`;
+    for (let i = 0; i < 10; i += 1) recordFailedAttempt(key);
+    expect(isRateLimitExceeded(key, 10)).toBe(true);
+    clearFailedAttempts(key);
+    expect(isRateLimitExceeded(key, 10)).toBe(false);
+  });
+
+  it("expires after the window", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-16T00:00:00Z"));
+    const key = "login-window";
+    for (let i = 0; i < 10; i += 1) recordFailedAttempt(key, 60_000);
+    expect(isRateLimitExceeded(key, 10)).toBe(true);
+    vi.setSystemTime(new Date("2026-12-16T00:01:00Z"));
+    expect(isRateLimitExceeded(key, 10)).toBe(false);
   });
 });
 

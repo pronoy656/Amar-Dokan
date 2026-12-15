@@ -25,6 +25,37 @@ export function isRateLimited(
   return entry.count > limit;
 }
 
+/**
+ * Failure-only limiting for login: successful sign-ins must not count
+ * against the limit, otherwise normal use (e.g. repeatedly testing the
+ * demo quick-access logins) locks everyone out with an error that looks
+ * like wrong credentials. Peek with `isRateLimitExceeded`, call
+ * `recordFailedAttempt` only on a failed attempt, and
+ * `clearFailedAttempts` on success.
+ */
+export function isRateLimitExceeded(key: string, limit = 10): boolean {
+  const entry = attempts.get(key);
+  if (!entry || Date.now() >= entry.resetAt) return false;
+  return entry.count >= limit;
+}
+
+export function recordFailedAttempt(
+  key: string,
+  windowMs = 15 * 60_000
+): void {
+  const now = Date.now();
+  const entry = attempts.get(key);
+  if (!entry || now >= entry.resetAt) {
+    attempts.set(key, { count: 1, resetAt: now + windowMs });
+    return;
+  }
+  entry.count += 1;
+}
+
+export function clearFailedAttempts(key: string): void {
+  attempts.delete(key);
+}
+
 export function clientIp(request: Request): string {
   const forwardedFor = request.headers.get("x-forwarded-for");
   return forwardedFor?.split(",")[0]?.trim() || "unknown";
