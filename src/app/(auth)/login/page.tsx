@@ -172,19 +172,27 @@ function LoginForm() {
             </span>
             <span className="h-px flex-1 bg-border" />
           </div>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             {QUICK_ACCESS_ACCOUNTS.map((account) => (
               <Button
                 key={account.key}
                 type="button"
                 variant="outline"
-                className="w-full px-2 text-xs sm:text-sm"
+                className="h-auto w-full flex-col items-start gap-1 px-3 py-3 text-left whitespace-normal"
                 onClick={() => handleQuickAccess(account)}
                 disabled={loading}
               >
-                {quickLoading === account.key
-                  ? "ঢুকছে..."
-                  : account.label}
+                <span className="text-sm font-medium">
+                  {quickLoading === account.key
+                    ? "ঢুকছে..."
+                    : account.label}
+                </span>
+                <span className="font-mono text-[11px] leading-tight break-all text-muted-foreground">
+                  {account.email}
+                </span>
+                <span className="font-mono text-[11px] leading-tight text-muted-foreground">
+                  {account.password}
+                </span>
               </Button>
             ))}
           </div>
