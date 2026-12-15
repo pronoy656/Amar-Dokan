@@ -74,14 +74,21 @@ function LoginForm() {
           setError(
             "অনেকবার চেষ্টা হয়েছে — কিছুক্ষণ (প্রায় ১৫ মিনিট) পরে আবার চেষ্টা করুন।"
           );
-        } else if (result?.code === "server_error") {
+        } else if (
+          result?.code === "server_error" ||
+          result?.error === "Configuration"
+        ) {
+          // Configuration = server-side auth misconfiguration (e.g.
+          // missing AUTH_SECRET on the deployment), not wrong
+          // credentials — Auth.js returns it without a code, which
+          // previously masqueraded as a missing demo account.
           setError(
             "Server-এ সমস্যা হচ্ছে — কিছুক্ষণ পরে আবার চেষ্টা করুন।"
           );
         } else {
           setError("Invalid email or password.");
         }
-        return result?.code ?? "invalid";
+        return result?.code ?? result?.error ?? "invalid";
       }
 
       router.push(target);
@@ -113,7 +120,8 @@ function LoginForm() {
     );
     // Only plain credential failure suggests a missing seed; rate-limit
     // and server errors already set their own accurate message.
-    if (outcome !== "ok" && outcome !== "rate_limited" && outcome !== "server_error") {
+    if (outcome !== "ok" && outcome !== "rate_limited" && outcome !== "server_error" &&
+      outcome !== "Configuration") {
       setError(
         "Quick login ব্যর্থ হয়েছে — demo account তৈরি হয়নি মনে হচ্ছে। Terminal-এ `npm run db:seed` চালিয়ে আবার চেষ্টা করুন।"
       );

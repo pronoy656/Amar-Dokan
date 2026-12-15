@@ -78,12 +78,19 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           throw new ServerErrorSignin();
         }
         if (!user?.passwordHash) {
+          // Server-side only: distinguishes "account missing in the
+          // DB this deployment points at" from a password mismatch
+          // in Vercel logs; the user still sees a generic message.
+          console.error(
+            `[auth] login rejected: ${user ? "no passwordHash" : "user not found"}`
+          );
           recordFailedAttempt(limitKey);
           return null;
         }
 
         const isValid = await bcrypt.compare(password, user.passwordHash);
         if (!isValid) {
+          console.error("[auth] login rejected: password mismatch");
           recordFailedAttempt(limitKey);
           return null;
         }

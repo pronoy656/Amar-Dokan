@@ -14,7 +14,10 @@ async function main() {
   // 1. Primary Demo Shop (Demo General Store)
   const user = await db.user.upsert({
     where: { email: "demo@amardokan.app" },
-    update: {},
+    // Re-running seed must repair the demo login: update:{} left a
+    // stale/null passwordHash in place, so seed could not fix a
+    // broken demo account.
+    update: { name: "Demo Owner", passwordHash, role: "OWNER" },
     create: {
       name: "Demo Owner",
       email: "demo@amardokan.app",
@@ -40,7 +43,7 @@ async function main() {
   const staffPasswordHash = await bcrypt.hash("staff1234", 10);
   await db.user.upsert({
     where: { email: "staff@amardokan.app" },
-    update: { role: "STAFF", staffOfShopId: shop.id },
+    update: { name: "Demo Staff", passwordHash: staffPasswordHash, role: "STAFF", staffOfShopId: shop.id },
     create: {
       name: "Demo Staff",
       email: "staff@amardokan.app",
@@ -58,7 +61,7 @@ async function main() {
   const adminPasswordHash = await bcrypt.hash("admin1234", 10);
   const adminUser = await db.user.upsert({
     where: { email: "admin@amardokan.app" },
-    update: { role: "OWNER" },
+    update: { name: "Platform Admin", passwordHash: adminPasswordHash, role: "OWNER" },
     create: {
       name: "Platform Admin",
       email: "admin@amardokan.app",
@@ -224,7 +227,7 @@ async function main() {
   // 2. Second Shop (Bismillah Tea & Snacks) so customers can see multi-shop history in /portal
   const snackOwner = await db.user.upsert({
     where: { email: "bismillah@amardokan.app" },
-    update: {},
+    update: { name: "Hasan Ali", passwordHash, role: "OWNER" },
     create: {
       name: "Hasan Ali",
       email: "bismillah@amardokan.app",
