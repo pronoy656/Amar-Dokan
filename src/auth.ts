@@ -119,16 +119,20 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     // sits behind Vercel Authentication and bounces sign-out to
     // vercel.com/login.
     async redirect({ url, baseUrl }) {
-      if (url.startsWith("/")) return url;
+      // Must return an ABSOLUTE url: the next-auth client does
+      // `new URL(data.url)` on the sign-in response, and a relative
+      // path throws there — login then failed instantly in the
+      // browser even though credentials were accepted server-side.
+      if (url.startsWith("/")) return `${baseUrl}${url}`;
       try {
         const target = new URL(url);
         if (target.origin === new URL(baseUrl).origin) {
-          return `${target.pathname}${target.search}`;
+          return target.href;
         }
       } catch {
         // fall through to landing
       }
-      return "/";
+      return baseUrl;
     },
   },
 });
