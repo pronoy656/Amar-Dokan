@@ -238,23 +238,23 @@ function LoginForm() {
                   type="button"
                   onClick={() => handleQuickAccess(account)}
                   disabled={loading}
-                  className="flex w-full items-center gap-3.5 rounded-2xl border border-neutral-200 bg-[#FAF7F0] px-4 py-3.5 text-left transition hover:-translate-y-0.5 hover:border-[#0E7A5F]/40 hover:bg-white hover:shadow-[0_16px_32px_-20px_rgba(60,50,20,0.45)] disabled:opacity-60"
+                  className="flex w-full items-center gap-3 rounded-2xl border border-neutral-200 bg-[#FAF7F0] px-4 py-3.5 text-left transition hover:-translate-y-0.5 hover:border-[#0E7A5F]/40 hover:bg-white hover:shadow-[0_16px_32px_-20px_rgba(60,50,20,0.45)] disabled:opacity-60"
                 >
-                  <span className={`flex size-11 shrink-0 items-center justify-center rounded-2xl ${account.tint}`}>
+                  <span className={`flex size-10 shrink-0 items-center justify-center rounded-2xl sm:size-11 ${account.tint}`}>
                     <Icon className="size-5.5" />
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-base font-extrabold text-neutral-900">
                       {quickLoading === account.key ? "ঢুকছে..." : account.label}
                     </span>
-                    <span className="block font-mono text-xs break-all text-neutral-500">
+                    <span className="block font-mono text-[11px] whitespace-nowrap text-neutral-500 sm:text-xs">
                       {account.email}
                     </span>
                     <span className="block font-mono text-xs text-neutral-500">
                       {account.password}
                     </span>
                   </span>
-                  <span className="shrink-0 rounded-full bg-neutral-900 px-3 py-1.5 text-xs font-extrabold text-white">
+                  <span className="shrink-0 rounded-full bg-neutral-900 px-2.5 py-1.5 text-xs sm:px-3 font-extrabold text-white">
                     ঢুকুন
                   </span>
                 </button>
