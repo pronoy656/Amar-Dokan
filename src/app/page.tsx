@@ -1484,11 +1484,6 @@ function AppIntro() {
         <div data-reveal className="mt-10 text-center">
           <InstallButton variant="section" />
         </div>
-
-        <p data-reveal className="mx-auto mt-8 flex max-w-3xl items-start justify-center gap-2 rounded-full bg-white px-5 py-3 text-center text-base leading-relaxed font-semibold text-neutral-600 shadow-[0_14px_36px_-24px_rgba(60,50,20,0.35)]">
-          <Wifi className="mt-1 size-4 shrink-0 text-neutral-400" />
-          সৎ কথা: হিসাব cloud-এ থাকে বলে চালাতে internet লাগবে — অফলাইনে বিক্রি এখনো হয় না।
-        </p>
       </div>
     </section>
   );
