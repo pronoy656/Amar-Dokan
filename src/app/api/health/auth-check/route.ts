@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 
 /**
@@ -6,8 +6,6 @@ import { db } from "@/lib/db";
  * (2026-12-16). Returns only booleans/counts/hostname — no secrets,
  * no credentials, no user data. Remove once login is fixed.
  */
-export const dynamic = "force-dynamic";
-
 function databaseHost(): string | null {
   try {
     return new URL(process.env.DATABASE_URL ?? "").hostname || null;
@@ -17,6 +15,7 @@ function databaseHost(): string | null {
 }
 
 export async function GET() {
+  await connection();
   const base = {
     authSecretSet: Boolean(process.env.AUTH_SECRET),
     authUrlSet: Boolean(process.env.AUTH_URL),
