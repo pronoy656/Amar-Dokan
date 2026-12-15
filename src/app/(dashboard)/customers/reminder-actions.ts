@@ -11,8 +11,10 @@ import {
   buildDueReminderMessage,
   eligibleReminderRecipients,
   isProActive,
+  isReminderOnCooldown,
   isValidBdMobile,
   MAX_BULK_REMINDERS,
+  partitionByCooldown,
 } from "@/lib/reminders";
 
 /**
@@ -35,6 +37,7 @@ export type ReminderResult = {
   sent?: number;
   failed?: number;
   skipped?: number;
+  skippedCooldown?: number;
   message?: string;
 };
 
@@ -101,11 +104,36 @@ async function sendOneReminder(
   return sent;
 }
 
-function resultMessage(sent: number, failed: number, skipped: number) {
+function resultMessage(
+  sent: number,
+  failed: number,
+  skipped: number,
+  skippedCooldown: number
+) {
   const parts = [`${sent}টি reminder পাঠানো হয়েছে`];
   if (failed > 0) parts.push(`${failed}টি পাঠানো যায়নি`);
   if (skipped > 0) parts.push(`${skipped}জন বাদ (সঠিক phone number নেই)`);
+  if (skippedCooldown > 0)
+    parts.push(`${skippedCooldown}জন বাদ (২৪ ঘণ্টার মধ্যে reminder পেয়েছেন)`);
   return `${parts.join(", ")}।`;
+}
+
+/** Last SENT reminder time per customer, for the 24h cooldown. */
+async function lastSentAtByCustomer(
+  shopId: string,
+  customerIds: string[]
+): Promise<Map<string, Date>> {
+  if (customerIds.length === 0) return new Map();
+  const logs = await db.reminderLog.findMany({
+    where: { shopId, customerId: { in: customerIds }, status: "SENT" },
+    orderBy: { sentAt: "desc" },
+    select: { customerId: true, sentAt: true },
+  });
+  const map = new Map<string, Date>();
+  for (const log of logs) {
+    if (!map.has(log.customerId)) map.set(log.customerId, log.sentAt);
+  }
+  return map;
 }
 
 /** Reminder for one customer with outstanding বাকি. */
@@ -140,6 +168,17 @@ export async function sendDueReminder(
   if (!link) {
     return {
       error: "App URL configure করা নেই, তাই payment link পাঠানো যাচ্ছে না।",
+    };
+  }
+
+  const lastSent = await lastSentAtByCustomer(shop.id, [customer.id]);
+  if (isReminderOnCooldown(lastSent.get(customer.id))) {
+    return {
+      sent: 0,
+      failed: 0,
+      skippedCooldown: 1,
+      error:
+        "এই customer ২৪ ঘণ্টার মধ্যে reminder পেয়েছেন। কাল আবার পাঠানো যাবে।",
     };
   }
 
@@ -181,20 +220,32 @@ export async function sendAllDueReminders(): Promise<ReminderResult> {
     take: MAX_BULK_REMINDERS * 4,
     select: { id: true, name: true, phone: true, dueAmount: true },
   });
-  const recipients = eligibleReminderRecipients(candidates);
+  const eligible = eligibleReminderRecipients(candidates);
   const skipped = candidates.filter(
     (customer) => !isValidBdMobile(customer.phone)
   ).length;
+  // 24h per-customer cooldown: nobody gets nagged twice in a day.
+  const { sendable: recipients, onCooldown } = partitionByCooldown(
+    eligible,
+    await lastSentAtByCustomer(
+      shop.id,
+      eligible.map((customer) => customer.id)
+    )
+  );
+  const skippedCooldown = onCooldown.length;
 
   if (recipients.length === 0) {
     return {
       sent: 0,
       failed: 0,
       skipped,
+      skippedCooldown,
       message:
-        skipped > 0
-          ? "বাকি আছে এমন কারো সঠিক phone number নেই, reminder পাঠানো যায়নি।"
-          : "বাকি আছে এমন কোনো customer নেই।",
+        skippedCooldown > 0
+          ? "সবাই ২৪ ঘণ্টার মধ্যে reminder পেয়েছেন, এখন আর পাঠানো যাবে না।"
+          : skipped > 0
+            ? "বাকি আছে এমন কারো সঠিক phone number নেই, reminder পাঠানো যায়নি।"
+            : "বাকি আছে এমন কোনো customer নেই।",
     };
   }
 
@@ -229,6 +280,7 @@ export async function sendAllDueReminders(): Promise<ReminderResult> {
     sent,
     failed,
     skipped,
-    message: resultMessage(sent, failed, skipped),
+    skippedCooldown,
+    message: resultMessage(sent, failed, skipped, skippedCooldown),
   };
 }

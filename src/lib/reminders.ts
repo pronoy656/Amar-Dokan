@@ -14,6 +14,43 @@ import { normalizePhone } from "./phone";
 export const MAX_BULK_REMINDERS = 50;
 
 /**
+ * Per-customer cooldown: the same customer cannot receive another
+ * due reminder within 24 hours of the last SENT one. Repeated SMS
+ * annoys the customer and burns the owner's SMS balance; a FAILED
+ * attempt does not start the cooldown (nothing reached them).
+ */
+export const REMINDER_COOLDOWN_MS = 24 * 60 * 60_000;
+
+export function isReminderOnCooldown(
+  lastSentAt: Date | null | undefined,
+  now: Date = new Date()
+): boolean {
+  if (!lastSentAt) return false;
+  return now.getTime() - lastSentAt.getTime() < REMINDER_COOLDOWN_MS;
+}
+
+/**
+ * Splits recipients into sendable vs on-cooldown, given each
+ * customer's last SENT reminder time (missing = never sent).
+ */
+export function partitionByCooldown<T extends { id: string }>(
+  recipients: T[],
+  lastSentAtByCustomerId: ReadonlyMap<string, Date>,
+  now: Date = new Date()
+): { sendable: T[]; onCooldown: T[] } {
+  const sendable: T[] = [];
+  const onCooldown: T[] = [];
+  for (const recipient of recipients) {
+    if (isReminderOnCooldown(lastSentAtByCustomerId.get(recipient.id), now)) {
+      onCooldown.push(recipient);
+    } else {
+      sendable.push(recipient);
+    }
+  }
+  return { sendable, onCooldown };
+}
+
+/**
  * True only while a shop's Pro subscription is actually running:
  * plan is PRO (PRO_PLAN.id in src/lib/payments.ts) AND the paid
  * period has not ended. An expired Pro shop is treated as FREE —

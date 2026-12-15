@@ -4,8 +4,11 @@ import {
   eligibleReminderRecipients,
   formatTaka,
   isProActive,
+  isReminderOnCooldown,
   isValidBdMobile,
   MAX_BULK_REMINDERS,
+  partitionByCooldown,
+  REMINDER_COOLDOWN_MS,
 } from "./reminders";
 
 describe("isProActive", () => {
@@ -179,5 +182,41 @@ describe("eligibleReminderRecipients", () => {
       candidate("tiny", "01811111111", 0.01),
     ]);
     expect(result.map((c) => c.id)).toEqual(["tiny"]);
+  });
+});
+
+describe("reminder cooldown", () => {
+  const now = new Date("2026-12-14T10:00:00Z");
+
+  it("no previous send means no cooldown", () => {
+    expect(isReminderOnCooldown(null, now)).toBe(false);
+    expect(isReminderOnCooldown(undefined, now)).toBe(false);
+  });
+
+  it("blocks a second reminder within 24 hours", () => {
+    const oneHourAgo = new Date(now.getTime() - 60 * 60_000);
+    expect(isReminderOnCooldown(oneHourAgo, now)).toBe(true);
+  });
+
+  it("allows again once 24 hours have passed", () => {
+    const exactly = new Date(now.getTime() - REMINDER_COOLDOWN_MS);
+    const older = new Date(now.getTime() - REMINDER_COOLDOWN_MS - 1);
+    expect(isReminderOnCooldown(exactly, now)).toBe(false);
+    expect(isReminderOnCooldown(older, now)).toBe(false);
+  });
+
+  it("partitions recipients by last SENT time", () => {
+    const recipients = [{ id: "a" }, { id: "b" }, { id: "c" }];
+    const lastSent = new Map<string, Date>([
+      ["a", new Date(now.getTime() - 60_000)],
+      ["b", new Date(now.getTime() - REMINDER_COOLDOWN_MS - 60_000)],
+    ]);
+    const { sendable, onCooldown } = partitionByCooldown(
+      recipients,
+      lastSent,
+      now
+    );
+    expect(sendable.map((r) => r.id)).toEqual(["b", "c"]);
+    expect(onCooldown.map((r) => r.id)).toEqual(["a"]);
   });
 });
