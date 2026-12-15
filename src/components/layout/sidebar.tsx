@@ -168,7 +168,7 @@ export function DashboardShell({
       {/* Sidebar */}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-72 shrink-0 flex-col bg-emerald-700 text-emerald-50 shadow-xl transition-transform duration-300 lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:translate-x-0",
+          "fixed inset-y-0 left-0 z-50 flex w-80 shrink-0 flex-col bg-emerald-800 text-emerald-50 shadow-xl transition-transform duration-300 lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:translate-x-0",
           open ? "translate-x-0" : "-translate-x-full"
         )}
       >
@@ -222,14 +222,14 @@ export function DashboardShell({
                       className={cn(
                         "flex items-center gap-3 rounded-xl px-3 py-3 text-base font-medium transition-all",
                         isActive
-                          ? "bg-emerald-400 text-emerald-950 shadow-sm"
-                          : "text-emerald-50 hover:bg-white/15 hover:text-white"
+                          ? "bg-white font-semibold text-emerald-900 shadow-md shadow-emerald-950/20"
+                          : "text-emerald-50 hover:bg-white/10 hover:text-white"
                       )}
                     >
                       <Icon className="h-5 w-5 shrink-0" />
                       <span>{item.label}</span>
                       {isActive && (
-                        <span className="ml-auto h-1.5 w-1.5 rounded-full bg-emerald-950" />
+                        <span className="ml-auto h-2 w-2 rounded-full bg-emerald-600" />
                       )}
                     </Link>
                   );
