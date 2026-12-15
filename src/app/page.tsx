@@ -123,10 +123,10 @@ function SectionHeading({
 }) {
   return (
     <div className={cn("max-w-2xl", center && "mx-auto text-center")}>
-      <h2 className="text-3xl font-extrabold tracking-tight text-neutral-900 sm:text-4xl">
+      <h2 className="text-3xl leading-snug font-extrabold text-neutral-900 sm:text-4xl">
         {title}
       </h2>
-      <p className="mt-3 text-[15px] leading-relaxed text-neutral-500">
+      <p className="mt-3.5 text-base leading-[1.75] font-medium text-neutral-600 sm:text-[17px]">
         {sub}
       </p>
     </div>
@@ -329,7 +329,7 @@ function Nav() {
         </span>
       </Link>
 
-      <nav className="mx-auto hidden items-center gap-8 text-sm font-medium text-neutral-600 md:flex">
+      <nav className="mx-auto hidden items-center gap-8 text-[15px] font-semibold text-neutral-600 md:flex">
         <a href="#features" className="transition hover:text-neutral-900">
           ফিচার
         </a>
@@ -408,7 +408,7 @@ function Hero() {
         </span>
       </h1>
 
-      <p className="mx-auto mt-5 max-w-xl text-[15px] leading-relaxed text-neutral-500 sm:text-base">
+      <p className="mx-auto mt-6 max-w-2xl text-base leading-[1.8] font-medium text-neutral-600 sm:text-lg">
         পণ্যের স্টক, প্রতিদিনের বিক্রি, গ্রাহকের বাকি আর ইনভয়েস — সব হিসাব
         এক জায়গায়। মোবাইল থেকেই চলবে, আলাদা অ্যাপ ইনস্টল করার দরকার নেই।
       </p>
@@ -416,13 +416,13 @@ function Hero() {
       <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
         <a
           href="#dashboard"
-          className="rounded-full bg-[#F6D34A] px-8 py-3.5 text-sm font-bold text-neutral-900 shadow-[0_14px_30px_-12px_rgba(214,178,40,0.9)] transition duration-300 hover:-translate-y-0.5 hover:bg-[#f2c93c] hover:shadow-[0_18px_36px_-12px_rgba(214,178,40,0.95)]"
+          className="rounded-full bg-[#F6D34A] px-9 py-4 text-base font-bold text-neutral-900 shadow-[0_14px_30px_-12px_rgba(214,178,40,0.9)] transition duration-300 hover:-translate-y-0.5 hover:bg-[#f2c93c] hover:shadow-[0_18px_36px_-12px_rgba(214,178,40,0.95)]"
         >
           ডেমো দেখুন
         </a>
         <Link
           href="/register"
-          className="group inline-flex items-center gap-1.5 rounded-full px-4 py-3 text-sm font-semibold text-neutral-800 transition hover:bg-white"
+          className="group inline-flex items-center gap-1.5 rounded-full px-4 py-3 text-base font-bold text-neutral-800 transition hover:bg-white"
         >
           ফ্রি অ্যাকাউন্ট খুলুন
           <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
@@ -459,16 +459,21 @@ function PaymentStrip() {
     { name: "নগদ টাকা", color: "bg-[#EEF7DC] text-[#5B8A2E]" },
   ];
   return (
-    <section className="mx-auto w-full max-w-6xl px-5 pb-20 text-center sm:px-8">
-      <p className="text-sm font-medium text-neutral-500">
-        গ্রাহক যেভাবেই টাকা দিক, হিসাব মিলবে এক জায়গায়
+    <section className="mx-auto w-full max-w-6xl px-5 pt-4 pb-24 text-center sm:px-8">
+      <h2 className="mx-auto max-w-2xl text-2xl leading-snug font-extrabold text-neutral-900 sm:text-[32px]">
+        গ্রাহক যেভাবেই টাকা দিক,
+        <br className="hidden sm:block" /> হিসাব মিলবে এক জায়গায়
+      </h2>
+      <p className="mx-auto mt-3 max-w-xl text-base leading-[1.75] font-medium text-neutral-600">
+        বিকাশ, নগদ, রকেট, কার্ড কিংবা নগদ টাকা — যেভাবেই পেমেন্ট আসুক,
+        সব হিসাব এক জায়গাতেই জমা হবে।
       </p>
-      <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+      <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
         {methods.map((m) => (
           <span
             key={m.name}
             className={cn(
-              "rounded-full px-5 py-2 text-sm font-bold",
+              "rounded-full px-7 py-3 text-base font-extrabold shadow-sm sm:px-8 sm:py-3.5 sm:text-lg",
               m.color,
             )}
           >
@@ -492,14 +497,14 @@ function Different() {
 
       <div className="mt-12 grid gap-5 md:grid-cols-3">
         {/* stock card */}
-        <article className="rounded-[24px] border border-neutral-200/70 bg-white p-6 shadow-[0_16px_40px_-24px_rgba(60,50,20,0.25)]">
+        <article className="rounded-[24px] border border-neutral-200/70 bg-white p-7 shadow-[0_16px_40px_-24px_rgba(60,50,20,0.25)]">
           <span className="flex size-11 items-center justify-center rounded-2xl bg-[#FFF3C4] text-[#B7791F]">
             <Package className="size-5" />
           </span>
-          <h3 className="mt-4 text-lg font-bold text-neutral-900">
+          <h3 className="mt-5 text-xl font-extrabold text-neutral-900">
             পণ্য ও স্টক হিসাব
           </h3>
-          <p className="mt-1.5 text-sm leading-relaxed text-neutral-500">
+          <p className="mt-2 text-base leading-[1.75] font-medium text-neutral-600">
             কোন পণ্য কতটা আছে, কোনটা শেষ হয়ে আসছে — বিক্রির সাথে সাথে স্টক
             নিজে নিজেই কমে যাবে।
           </p>
@@ -526,14 +531,14 @@ function Different() {
         </article>
 
         {/* due card */}
-        <article className="rounded-[24px] border border-neutral-200/70 bg-white p-6 shadow-[0_16px_40px_-24px_rgba(60,50,20,0.25)]">
+        <article className="rounded-[24px] border border-neutral-200/70 bg-white p-7 shadow-[0_16px_40px_-24px_rgba(60,50,20,0.25)]">
           <span className="flex size-11 items-center justify-center rounded-2xl bg-[#EFEAFB] text-[#6D5BB5]">
             <Wallet className="size-5" />
           </span>
-          <h3 className="mt-4 text-lg font-bold text-neutral-900">
+          <h3 className="mt-5 text-xl font-extrabold text-neutral-900">
             বাকি খাতা
           </h3>
-          <p className="mt-1.5 text-sm leading-relaxed text-neutral-500">
+          <p className="mt-2 text-base leading-[1.75] font-medium text-neutral-600">
             কার কত বাকি, কবে নিয়েছে — সব এক জায়গায়। টাকা পেলে এক ক্লিকেই
             হিসাব আপডেট।
           </p>
@@ -582,14 +587,14 @@ function Different() {
         </article>
 
         {/* POS card */}
-        <article className="rounded-[24px] border border-neutral-200/70 bg-white p-6 shadow-[0_16px_40px_-24px_rgba(60,50,20,0.25)]">
+        <article className="rounded-[24px] border border-neutral-200/70 bg-white p-7 shadow-[0_16px_40px_-24px_rgba(60,50,20,0.25)]">
           <span className="flex size-11 items-center justify-center rounded-2xl bg-[#EEF7DC] text-[#5B8A2E]">
             <ShoppingCart className="size-5" />
           </span>
-          <h3 className="mt-4 text-lg font-bold text-neutral-900">
+          <h3 className="mt-5 text-xl font-extrabold text-neutral-900">
             বিক্রি ও ইনভয়েস
           </h3>
-          <p className="mt-1.5 text-sm leading-relaxed text-neutral-500">
+          <p className="mt-2 text-base leading-[1.75] font-medium text-neutral-600">
             পণ্য বেছে নিন, টাকা নিন বা বাকি রাখুন — ইনভয়েস তৈরি হয়ে যাবে
             সাথে সাথে, প্রিন্টও করা যাবে।
           </p>
@@ -646,10 +651,10 @@ function PowerfulFeatures() {
           <p className="inline-flex items-center gap-1.5 rounded-full bg-white/50 px-3 py-1 text-[11px] font-bold text-[#4B3A8F]">
             <Bell className="size-3.5" /> Pro ফিচার
           </p>
-          <h3 className="mt-4 text-2xl font-extrabold tracking-tight text-neutral-900">
+          <h3 className="mt-4 text-[26px] leading-snug font-extrabold text-neutral-900">
             বাকি আদায়ের রিমাইন্ডার
           </h3>
-          <p className="mt-2 max-w-sm text-sm leading-relaxed text-neutral-700">
+          <p className="mt-2.5 max-w-md text-base leading-[1.75] font-medium text-neutral-700">
             বাকি থাকলে গ্রাহককে SMS-এ মনে করিয়ে দিন, সাথে পেমেন্ট লিংক —
             গ্রাহক মোবাইল থেকেই বাকি শোধ করতে পারবে।
           </p>
@@ -686,10 +691,10 @@ function PowerfulFeatures() {
           <p className="inline-flex items-center gap-1.5 rounded-full bg-white/50 px-3 py-1 text-[11px] font-bold text-[#7A5C00]">
             <BarChart3 className="size-3.5" /> রিপোর্ট
           </p>
-          <h3 className="mt-4 text-2xl font-extrabold tracking-tight text-neutral-900">
+          <h3 className="mt-4 text-[26px] leading-snug font-extrabold text-neutral-900">
             হিসাবের পুরো ছবি
           </h3>
-          <p className="mt-2 max-w-sm text-sm leading-relaxed text-neutral-700">
+          <p className="mt-2.5 max-w-md text-base leading-[1.75] font-medium text-neutral-700">
             দিন, সপ্তাহ বা মাস ধরে বিক্রি, খরচ আর লাভ দেখুন। কোন পণ্য
             সবচেয়ে বেশি চলছে তাও জানা যাবে।
           </p>
@@ -756,14 +761,14 @@ function PowerfulFeatures() {
               <p className="inline-flex items-center gap-1.5 rounded-full bg-white/50 px-3 py-1 text-[11px] font-bold text-[#44661F]">
                 <ScanBarcode className="size-3.5" /> দ্রুত বিক্রি
               </p>
-              <h3 className="mt-4 text-2xl font-extrabold tracking-tight text-neutral-900">
+              <h3 className="mt-4 text-[26px] leading-snug font-extrabold text-neutral-900">
                 বারকোড স্ক্যান করেই বিল
               </h3>
-              <p className="mt-2 max-w-md text-sm leading-relaxed text-neutral-700">
+              <p className="mt-2.5 max-w-md text-base leading-[1.75] font-medium text-neutral-700">
                 ফোনের ক্যামেরা দিয়ে পণ্যের বারকোড স্ক্যান করুন, পণ্য নিজে
                 নিজেই বিলে যোগ হয়ে যাবে। ভিড়ের সময়ও বিক্রি থামবে না।
               </p>
-              <ul className="mt-5 space-y-2.5 text-sm font-medium text-neutral-800">
+              <ul className="mt-5 space-y-3 text-base font-semibold text-neutral-800">
                 {[
                   "ক্যামেরা দিয়ে স্ক্যান, আলাদা মেশিন লাগবে না",
                   "নগদ, বাকি বা আংশিক — যেভাবে খুশি বিল",
@@ -856,7 +861,7 @@ function Benefits() {
         {cards.map((card) => (
           <article
             key={card.title}
-            className="rounded-[24px] border border-neutral-200/70 bg-white p-6 shadow-[0_16px_40px_-24px_rgba(60,50,20,0.25)]"
+            className="rounded-[24px] border border-neutral-200/70 bg-white p-7 shadow-[0_16px_40px_-24px_rgba(60,50,20,0.25)]"
           >
             <span
               className={cn(
@@ -866,10 +871,10 @@ function Benefits() {
             >
               <card.icon className="size-5" />
             </span>
-            <h3 className="mt-4 text-lg font-bold text-neutral-900">
+            <h3 className="mt-5 text-xl font-extrabold text-neutral-900">
               {card.title}
             </h3>
-            <p className="mt-1.5 text-sm leading-relaxed text-neutral-500">
+            <p className="mt-2 text-base leading-[1.75] font-medium text-neutral-600">
               {card.text}
             </p>
           </article>
@@ -895,10 +900,10 @@ function DashboardPanel() {
             <p className="inline-flex items-center gap-1.5 rounded-full bg-white/40 px-3 py-1 text-[11px] font-bold text-[#4B3A8F]">
               <LayoutDashboard className="size-3.5" /> ড্যাশবোর্ড
             </p>
-            <h3 className="mt-4 text-2xl font-extrabold tracking-tight text-neutral-900 sm:text-3xl">
+            <h3 className="mt-4 text-[26px] leading-snug font-extrabold text-neutral-900 sm:text-3xl">
               সব হিসাব এক পর্দায়
             </h3>
-            <ul className="mt-5 space-y-3 text-sm font-medium text-neutral-800">
+            <ul className="mt-5 space-y-3.5 text-base font-semibold text-neutral-800">
               {[
                 "আজকের বিক্রি আর গতকালের সাথে তুলনা",
                 "মোট বাকি ও বাকি গ্রাহকের তালিকা",
@@ -1118,10 +1123,10 @@ function AppIntro() {
                   <point.icon className="size-5" />
                 </span>
                 <span>
-                  <span className="block text-base font-extrabold text-neutral-900">
+                  <span className="block text-lg font-extrabold text-neutral-900">
                     {point.title}
                   </span>
-                  <span className="mt-0.5 block text-sm leading-relaxed font-medium text-neutral-500">
+                  <span className="mt-1 block text-base leading-[1.75] font-medium text-neutral-600">
                     {point.text}
                   </span>
                 </span>
@@ -1130,14 +1135,14 @@ function AppIntro() {
           </ul>
 
           <div className="mt-8 rounded-[28px] border border-neutral-200/70 bg-white p-5 shadow-[0_16px_40px_-24px_rgba(60,50,20,0.25)]">
-            <p className="text-sm font-extrabold text-neutral-900">কীভাবে install করবেন</p>
+            <p className="text-base font-extrabold text-neutral-900">কীভাবে install করবেন</p>
             <ol className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center">
               {steps.map((step, i) => (
                 <li key={step} className="flex flex-1 items-center gap-2.5">
                   <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-neutral-900 text-xs font-extrabold text-white">
                     {["১", "২", "৩"][i]}
                   </span>
-                  <span className="text-xs leading-snug font-bold text-neutral-700">
+                  <span className="text-sm leading-snug font-bold text-neutral-700">
                     {step}
                   </span>
                   {i < steps.length - 1 && (
@@ -1146,7 +1151,7 @@ function AppIntro() {
                 </li>
               ))}
             </ol>
-            <p className="mt-4 flex items-start gap-1.5 text-xs leading-relaxed font-medium text-neutral-400">
+            <p className="mt-4 flex items-start gap-1.5 text-sm leading-relaxed font-medium text-neutral-500">
               <Wifi className="mt-0.5 size-3.5 shrink-0" />
               সৎ কথা: হিসাব cloud-এ থাকে বলে চালাতে internet লাগবে — অফলাইনে বিক্রি এখনো হয় না।
             </p>
@@ -1192,7 +1197,7 @@ function Integrations() {
               )}
             >
               <tile.icon className="size-7" />
-              <span className="text-[11px] leading-tight font-bold">
+              <span className="text-[13px] leading-tight font-bold">
                 {tile.label}
               </span>
             </div>
@@ -1364,7 +1369,7 @@ function Faq() {
             <h3 className="mt-4 text-base font-extrabold text-neutral-900">
               আরও প্রশ্ন আছে?
             </h3>
-            <p className="mt-1.5 text-sm leading-relaxed text-neutral-500">
+            <p className="mt-2 text-base leading-[1.75] font-medium text-neutral-600">
               মেইল করুন, উত্তর দেবো। অথবা ফ্রি অ্যাকাউন্ট খুলে সরাসরি ব্যবহার
               করে দেখুন।
             </p>
@@ -1437,12 +1442,12 @@ function Cta() {
             >
               আজই শুরু করুন!
             </p>
-            <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-neutral-900 sm:text-4xl">
+            <h2 className="mt-3 text-3xl leading-snug font-extrabold text-neutral-900 sm:text-4xl">
               আজই আপনার দোকান
               <br />
               ডিজিটাল করুন
             </h2>
-            <p className="mt-3 max-w-md text-[15px] leading-relaxed text-neutral-700">
+            <p className="mt-3 max-w-md text-base leading-[1.75] font-medium text-neutral-700">
               খাতার হিসাবের ঝামেলা শেষ। ফ্রি অ্যাকাউন্ট খুলে আজকের বিক্রি
               থেকেই হিসাব রাখা শুরু করুন।
             </p>
@@ -1503,7 +1508,7 @@ function Footer() {
               আমার দোকান
             </span>
           </div>
-          <p className="mt-4 max-w-xs text-sm leading-relaxed text-neutral-400">
+          <p className="mt-4 max-w-xs text-[15px] leading-[1.75] text-neutral-400">
             বাংলাদেশের ছোট দোকানের জন্য সহজ হিসাবের সফটওয়্যার — স্টক, বিক্রি,
             বাকি আর ইনভয়েস এক জায়গায়।
           </p>
@@ -1511,7 +1516,7 @@ function Footer() {
 
         <nav>
           <h3 className="text-sm font-bold text-white">দ্রুত লিংক</h3>
-          <ul className="mt-4 space-y-2.5 text-sm">
+          <ul className="mt-4 space-y-2.5 text-[15px] font-medium">
             <li>
               <a href="#features" className="transition hover:text-white">
                 ফিচার
@@ -1537,7 +1542,7 @@ function Footer() {
 
         <nav>
           <h3 className="text-sm font-bold text-white">অ্যাকাউন্ট</h3>
-          <ul className="mt-4 space-y-2.5 text-sm">
+          <ul className="mt-4 space-y-2.5 text-[15px] font-medium">
             <li>
               <Link href="/register" className="transition hover:text-white">
                 ফ্রি অ্যাকাউন্ট খুলুন
@@ -1558,7 +1563,7 @@ function Footer() {
 
         <div>
           <h3 className="text-sm font-bold text-white">খবর পেতে চান?</h3>
-          <p className="mt-4 text-sm leading-relaxed text-neutral-400">
+          <p className="mt-4 text-[15px] leading-[1.75] text-neutral-400">
             নতুন ফিচারের খবর ইমেইলে পেতে চাইলে আমাদের লিখুন।
           </p>
           <a
@@ -1585,7 +1590,7 @@ function Footer() {
 
 export default function LandingPage() {
   return (
-    <main className="min-h-screen bg-[#FAF6EE] font-sans">
+    <main className="min-h-screen bg-[#FAF6EE] [font-family:var(--font-hind-siliguri),var(--font-jakarta),ui-sans-serif,system-ui,sans-serif]">
       <Nav />
       <Hero />
       <PaymentStrip />
