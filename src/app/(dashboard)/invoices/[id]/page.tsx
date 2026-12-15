@@ -54,7 +54,7 @@ export default async function InvoiceDetailPage({
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="w-full space-y-6">
       <div className="flex items-center justify-between print:hidden">
         <Link
           href="/invoices"
