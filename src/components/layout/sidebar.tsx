@@ -168,25 +168,25 @@ export function DashboardShell({
       {/* Sidebar */}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-72 shrink-0 flex-col bg-emerald-950 text-emerald-50 shadow-xl transition-transform duration-300 lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:translate-x-0",
+          "fixed inset-y-0 left-0 z-50 flex w-72 shrink-0 flex-col bg-emerald-700 text-emerald-50 shadow-xl transition-transform duration-300 lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:translate-x-0",
           open ? "translate-x-0" : "-translate-x-full"
         )}
       >
         {/* Brand Header */}
-        <div className="flex h-16 items-center gap-3 border-b border-white/10 px-5">
+        <div className="flex h-16 items-center gap-3 border-b border-white/15 px-5">
           <Link
             href="/dashboard"
             onClick={() => setOpen(false)}
             className="flex items-center gap-2.5"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500 text-emerald-950 shadow-sm">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-400 text-emerald-950 shadow-sm">
               <Store className="h-5 w-5" />
             </span>
             <div>
-              <span className="block text-base font-bold leading-none text-white">
+              <span className="block text-lg font-bold leading-none text-white">
                 Amar Dokan
               </span>
-              <span className="mt-1 block text-[11px] font-medium text-emerald-300/80">
+              <span className="mt-1 block text-xs font-medium text-emerald-100">
                 {owner ? "Owner Workspace" : "Staff Workspace"}
               </span>
             </div>
@@ -195,7 +195,7 @@ export function DashboardShell({
             type="button"
             onClick={() => setOpen(false)}
             aria-label="Close menu"
-            className="ml-auto inline-flex h-8 w-8 items-center justify-center rounded-lg text-emerald-200 hover:bg-white/10 lg:hidden"
+            className="ml-auto inline-flex h-8 w-8 items-center justify-center rounded-lg text-emerald-50 hover:bg-white/15 lg:hidden"
           >
             <X className="h-4 w-4" />
           </button>
@@ -205,7 +205,7 @@ export function DashboardShell({
         <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-5">
           {visibleNavSections.map((section) => (
             <div key={section.title} className="space-y-1.5">
-              <p className="px-3 text-[11px] font-semibold tracking-wider text-emerald-300/60 uppercase">
+              <p className="px-3 text-xs font-semibold tracking-wider text-emerald-100 uppercase">
                 {section.title}
               </p>
               <div className="space-y-1">
@@ -220,13 +220,13 @@ export function DashboardShell({
                       href={item.href}
                       onClick={() => setOpen(false)}
                       className={cn(
-                        "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all",
+                        "flex items-center gap-3 rounded-xl px-3 py-3 text-base font-medium transition-all",
                         isActive
-                          ? "bg-emerald-500 text-emerald-950 shadow-sm"
-                          : "text-emerald-100/80 hover:bg-white/10 hover:text-white"
+                          ? "bg-emerald-400 text-emerald-950 shadow-sm"
+                          : "text-emerald-50 hover:bg-white/15 hover:text-white"
                       )}
                     >
-                      <Icon className="h-4 w-4 shrink-0" />
+                      <Icon className="h-5 w-5 shrink-0" />
                       <span>{item.label}</span>
                       {isActive && (
                         <span className="ml-auto h-1.5 w-1.5 rounded-full bg-emerald-950" />
@@ -240,12 +240,12 @@ export function DashboardShell({
         </nav>
 
         {/* Account & Sign Out */}
-        <div className="space-y-2.5 border-t border-white/10 p-3">
+        <div className="space-y-2.5 border-t border-white/15 p-3">
           {accountSlot}
           <div className="flex items-center gap-2">
             <Link
               href="/"
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-white/5 px-3 py-2 text-xs font-medium text-emerald-100/80 transition-colors hover:bg-white/10 hover:text-white"
+              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-white/10 px-3 py-2.5 text-sm font-medium text-emerald-50 transition-colors hover:bg-white/20 hover:text-white"
             >
               <ExternalLink className="h-3.5 w-3.5" />
               Storefront
@@ -253,7 +253,7 @@ export function DashboardShell({
             <button
               type="button"
               onClick={() => signOut({ callbackUrl: "/login" })}
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-white/5 px-3 py-2 text-xs font-medium text-rose-200 transition-colors hover:bg-rose-500/20 hover:text-rose-100"
+              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-white/10 px-3 py-2.5 text-sm font-medium text-rose-100 transition-colors hover:bg-rose-500/30 hover:text-white"
             >
               <LogOut className="h-3.5 w-3.5" />
               Sign out
@@ -317,7 +317,7 @@ export function DashboardShell({
           </div>
         </header>
 
-        <main className="w-full flex-1 px-4 py-4 pb-24 sm:px-6 sm:py-6 sm:pb-24 lg:px-8 lg:py-8 lg:pb-8">
+        <main className="w-full flex-1 text-[15px] px-4 py-4 pb-24 sm:px-6 sm:py-6 sm:pb-24 lg:px-8 lg:py-8 lg:pb-8">
           {children}
         </main>
       </div>
