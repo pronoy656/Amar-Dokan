@@ -13,7 +13,6 @@ import {
   ExternalLink,
   PiggyBank,
 } from "lucide-react";
-import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import {
   Card,
@@ -38,39 +37,17 @@ import {
   RemoveStaffButton,
   RevokeInviteButton,
 } from "@/components/admin/staff-row-actions";
-import { requireArea } from "@/lib/shop";
+import { getCurrentShop, requireArea } from "@/lib/shop";
 
 async function AdminContent() {
   // Admin console is owner-only — staff are redirected to /dashboard.
-  await requireArea("admin");
-  const session = await auth();
-  const userId = session?.user?.id;
+  // Same shop/role resolution as every other dashboard page.
+  const { role } = await requireArea("admin");
+  const shop = await getCurrentShop();
+  const shopId = shop.id;
 
-  const currentUser = userId
-    ? await db.user.findUnique({
-        where: { id: userId },
-        select: {
-          id: true,
-          name: true,
-          email: true,
-          role: true,
-          shop: {
-            select: {
-              id: true,
-              name: true,
-              phone: true,
-              address: true,
-            },
-          },
-        },
-      })
-    : null;
-
-  const shop = currentUser?.shop;
-  const shopId = shop?.id;
-
-  const [products, customers, invoices, salesAgg, returnsAgg, expensesAgg, invoiceTotals] = shopId
-    ? await Promise.all([
+  const [products, customers, invoices, salesAgg, returnsAgg, expensesAgg, invoiceTotals] =
+    await Promise.all([
         db.product.findMany({
           where: { shopId },
           orderBy: { stock: "asc" },
@@ -107,31 +84,18 @@ async function AdminContent() {
           where: { shopId },
           _sum: { total: true, paidAmount: true },
         }),
-      ])
-    : [
-        [],
-        [],
-        [],
-        { _sum: { total: null } },
-        { _sum: { amount: null } },
-        { _sum: { amount: null } },
-        null,
-      ];
+      ]);
 
-  const staffMembers = shopId
-    ? await db.user.findMany({
-        where: { staffOfShopId: shopId },
-        orderBy: { createdAt: "asc" },
-        select: { id: true, name: true, email: true, role: true },
-      })
-    : [];
-  const pendingInvites = shopId
-    ? await db.staffInvite.findMany({
-        where: { shopId, acceptedAt: null },
-        orderBy: { createdAt: "desc" },
-        select: { id: true, email: true, role: true, expiresAt: true },
-      })
-    : [];
+  const staffMembers = await db.user.findMany({
+    where: { staffOfShopId: shopId },
+    orderBy: { createdAt: "asc" },
+    select: { id: true, name: true, email: true, role: true },
+  });
+  const pendingInvites = await db.staffInvite.findMany({
+    where: { shopId, acceptedAt: null },
+    orderBy: { createdAt: "desc" },
+    select: { id: true, email: true, role: true, expiresAt: true },
+  });
 
   // Net of returns: refunded items are not turnover.
   const posSalesTotal =
@@ -161,7 +125,7 @@ async function AdminContent() {
     invoicedTotal > 0 ? Math.round((invoicedPaid / invoicedTotal) * 100) : null;
   const netCashFlow = cashCollected - totalExpenses;
 
-  const shopName = shop?.name ?? "Your Shop";
+  const shopName = shop.name;
 
   return (
     <div className="space-y-6">
@@ -173,10 +137,10 @@ async function AdminContent() {
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 px-3 py-1 text-xs font-semibold text-emerald-300 ring-1 ring-emerald-400/30">
                 <ShieldCheck className="h-3.5 w-3.5" />
-                Owner Admin Console
+                মালিকের প্যানেল · Owner Panel
               </span>
               <span className="rounded-full bg-amber-400/20 px-2.5 py-0.5 text-xs font-semibold text-amber-300">
-                {currentUser?.role ?? "OWNER"}
+                {role}
               </span>
               <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-xs text-emerald-100">
                 {products.length} SKUs · {customers.length} Customers
@@ -318,9 +282,9 @@ async function AdminContent() {
           </CardHeader>
           <CardContent>
             <ShopSettingsForm
-              initialName={shop?.name ?? ""}
-              initialPhone={shop?.phone ?? ""}
-              initialAddress={shop?.address ?? ""}
+              initialName={shop.name}
+              initialPhone={shop.phone ?? ""}
+              initialAddress={shop.address ?? ""}
             />
           </CardContent>
         </Card>
@@ -416,12 +380,13 @@ async function AdminContent() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Users className="h-5 w-5 text-emerald-600" />
-            Staff Accounts
+            কর্মচারী আমন্ত্রণ (Staff Invite)
           </CardTitle>
           <CardDescription>
-            Invite staff by email. They get POS, products, customers,
-            invoices, expenses and reports — Admin Panel, Billing and
-            deletes stay owner-only.
+            এখান থেকে মালিক কর্মচারীর email দিয়ে আমন্ত্রণ পাঠান — invite
+            link email-এ যাবে, সেটা খুলে কর্মচারী নিজের account খুলবে।
+            কর্মচারী POS, পণ্য, ক্রেতা, ইনভয়েস, খরচ আর report পাবে —
+            Owner Panel, Billing আর delete শুধু মালিকেরই থাকবে।
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">

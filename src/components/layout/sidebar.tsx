@@ -49,9 +49,9 @@ const navSections = [
     ],
   },
   {
-    title: "Administration",
+    title: "Owner · মালিক",
     items: [
-      { href: "/admin", label: "Admin Panel", icon: ShieldCheck },
+      { href: "/admin", label: "Owner Panel (মালিকের প্যানেল)", icon: ShieldCheck },
       { href: "/billing", label: "Billing & Plan", icon: CreditCard },
       { href: "/portal", label: "Customer Portal", icon: ExternalLink },
     ],
@@ -88,16 +88,24 @@ const pageTitles: Record<string, { title: string; subtitle: string }> = {
     subtitle: "Sales, expenses, net and top products for any date range",
   },
   "/admin": {
-    title: "Admin Control Center",
-    subtitle: "Shop profile, staff roles, permissions and system settings",
+    title: "Owner Panel · মালিকের প্যানেল",
+    subtitle: "দোকানের হিসাব, কর্মচারী আমন্ত্রণ (staff invite) আর সেটিংস",
+  },
+  "/platform-admin": {
+    title: "Platform Admin",
+    subtitle: "সব দোকান, দোকানদার আর user — পুরো প্ল্যাটফর্মের অবস্থা",
   },
 };
 
 export function DashboardShell({
   accountSlot,
+  showPlatformAdmin = false,
   children,
 }: {
   accountSlot: ReactNode;
+  /** True only for PLATFORM_ADMIN_EMAILS users — reveals the
+   * cross-shop platform dashboard link in the sidebar. */
+  showPlatformAdmin?: boolean;
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -109,8 +117,24 @@ export function DashboardShell({
       ([prefix]) => pathname === prefix || pathname.startsWith(prefix + "/")
     )?.[1] ?? {
       title: "Amar Dokan",
-      subtitle: "Shop management admin panel",
+      subtitle: "Shop management owner panel",
     };
+
+  const visibleNavSections = showPlatformAdmin
+    ? [
+        ...navSections,
+        {
+          title: "Platform",
+          items: [
+            {
+              href: "/platform-admin",
+              label: "Platform Admin",
+              icon: ShieldCheck,
+            },
+          ],
+        },
+      ]
+    : navSections;
 
   return (
     <div className="flex min-h-screen bg-muted/30">
@@ -145,7 +169,7 @@ export function DashboardShell({
                 Amar Dokan
               </span>
               <span className="mt-1 block text-[11px] font-medium text-emerald-300/80">
-                Admin Workspace
+                Owner Workspace
               </span>
             </div>
           </Link>
@@ -161,7 +185,7 @@ export function DashboardShell({
 
         {/* Navigation */}
         <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-5">
-          {navSections.map((section) => (
+          {visibleNavSections.map((section) => (
             <div key={section.title} className="space-y-1.5">
               <p className="px-3 text-[11px] font-semibold tracking-wider text-emerald-300/60 uppercase">
                 {section.title}
@@ -259,7 +283,7 @@ export function DashboardShell({
               className="hidden sm:inline-flex"
             >
               <ShieldCheck className="mr-1.5 h-3.5 w-3.5" />
-              Admin
+              Owner
             </Button>
             <Button
               size="sm"
