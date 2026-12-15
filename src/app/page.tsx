@@ -1783,11 +1783,11 @@ function Faq() {
             দোকানদাররা যেসব প্রশ্ন সবচেয়ে বেশি করেন, সেগুলোর উত্তর এখানে।
           </p>
 
-          <div className="relative mt-10 max-w-sm rounded-[24px] border border-neutral-200/70 bg-white p-6 pt-8 shadow-[0_16px_40px_-24px_rgba(60,50,20,0.35)]">
+          <div className="relative mt-10 max-w-sm rounded-[24px] border border-neutral-200/70 bg-white p-6 pt-9 shadow-[0_16px_40px_-24px_rgba(60,50,20,0.35)]">
             <p
               className={cn(
                 handwriting,
-                "absolute top-0 left-6 -translate-y-1/2 -rotate-3 rounded-full bg-[#F6D34A] px-3.5 py-1 text-[15px] font-bold whitespace-nowrap text-neutral-900 shadow-sm ring-4 ring-[#FAF6EE]",
+                "absolute top-0 left-1/2 z-10 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#F6D34A] px-4 py-1.5 text-[15px] font-bold whitespace-nowrap text-neutral-900 shadow-[0_8px_20px_-8px_rgba(214,178,40,0.9)] ring-4 ring-[#FAF6EE]",
               )}
             >
               আমরা আছি পাশে!
@@ -1926,18 +1926,18 @@ function Cta() {
 
 function Footer() {
   return (
-    <footer className="bg-neutral-950 text-neutral-300">
+    <footer className="bg-gradient-to-b from-[#065F46] to-[#064E3B] text-emerald-50/85">
       <div className="mx-auto grid w-full max-w-6xl gap-10 px-5 py-14 sm:px-8 md:grid-cols-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="flex size-9 items-center justify-center rounded-xl bg-white text-neutral-900">
+            <span className="flex size-9 items-center justify-center rounded-xl bg-[#F6D34A] text-neutral-900">
               <Store className="size-5" />
             </span>
             <span className="text-lg font-extrabold tracking-tight text-white">
               আমার দোকান
             </span>
           </div>
-          <p className="mt-4 max-w-xs text-[15px] leading-[1.75] text-neutral-400">
+          <p className="mt-4 max-w-xs text-[15px] leading-[1.75] text-emerald-50/70">
             বাংলাদেশের ছোট দোকানের জন্য সহজ হিসাবের সফটওয়্যার — স্টক, বিক্রি,
             বাকি আর ইনভয়েস এক জায়গায়।
           </p>
@@ -1947,22 +1947,22 @@ function Footer() {
           <h3 className="text-sm font-bold text-white">দ্রুত লিংক</h3>
           <ul className="mt-4 space-y-2.5 text-[15px] font-medium">
             <li>
-              <a href="#features" className="transition hover:text-white">
+              <a href="#features" className="transition hover:text-[#F6D34A]">
                 ফিচার
               </a>
             </li>
             <li>
-              <a href="#dashboard" className="transition hover:text-white">
+              <a href="#dashboard" className="transition hover:text-[#F6D34A]">
                 ড্যাশবোর্ড
               </a>
             </li>
             <li>
-              <a href="#pricing" className="transition hover:text-white">
+              <a href="#pricing" className="transition hover:text-[#F6D34A]">
                 দাম
               </a>
             </li>
             <li>
-              <a href="#faq" className="transition hover:text-white">
+              <a href="#faq" className="transition hover:text-[#F6D34A]">
                 সাধারণ জিজ্ঞাসা
               </a>
             </li>
@@ -1973,17 +1973,17 @@ function Footer() {
           <h3 className="text-sm font-bold text-white">অ্যাকাউন্ট</h3>
           <ul className="mt-4 space-y-2.5 text-[15px] font-medium">
             <li>
-              <Link href="/register" className="transition hover:text-white">
+              <Link href="/register" className="transition hover:text-[#F6D34A]">
                 ফ্রি অ্যাকাউন্ট খুলুন
               </Link>
             </li>
             <li>
-              <Link href="/login" className="transition hover:text-white">
+              <Link href="/login" className="transition hover:text-[#F6D34A]">
                 লগইন
               </Link>
             </li>
             <li>
-              <Link href="/portal" className="transition hover:text-white">
+              <Link href="/portal" className="transition hover:text-[#F6D34A]">
                 গ্রাহক পোর্টাল
               </Link>
             </li>
@@ -1992,7 +1992,7 @@ function Footer() {
 
         <div>
           <h3 className="text-sm font-bold text-white">খবর পেতে চান?</h3>
-          <p className="mt-4 text-[15px] leading-[1.75] text-neutral-400">
+          <p className="mt-4 text-[15px] leading-[1.75] text-emerald-50/70">
             নতুন ফিচারের খবর ইমেইলে পেতে চাইলে আমাদের লিখুন।
           </p>
           <a
@@ -2005,8 +2005,8 @@ function Footer() {
         </div>
       </div>
 
-      <div className="border-t border-neutral-800">
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-5 py-5 text-xs text-neutral-500 sm:px-8">
+      <div className="border-t border-white/15">
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-5 py-5 text-xs text-emerald-50/60 sm:px-8">
           <p>© Amar Dokan — সর্বস্বত্ব সংরক্ষিত</p>
           <p>বাংলাদেশের দোকানদারদের জন্য ভালোবাসা দিয়ে তৈরি</p>
         </div>
