@@ -23,6 +23,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { EmptyState } from "@/components/ui/empty-state";
 import {
   Table,
   TableBody,
@@ -248,9 +249,12 @@ export default async function PlatformAdminPage() {
           </CardHeader>
           <CardContent>
             {recentShops.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                এখনো কোনো দোকান তৈরি হয়নি।
-              </p>
+              <EmptyState
+                compact
+                icon={Store}
+                title="এখনো কোনো দোকান তৈরি হয়নি"
+                description="প্রথম দোকানদার signup করলেই তার দোকান এখানে দেখা যাবে।"
+              />
             ) : (
               <Table>
                 <TableHeader>
@@ -315,9 +319,13 @@ export default async function PlatformAdminPage() {
           </CardHeader>
           <CardContent>
             {recentPayments.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                এখনো কোনো payment হয়নি।
-              </p>
+              <EmptyState
+                compact
+                icon={CreditCard}
+                tone="violet"
+                title="এখনো কোনো payment হয়নি"
+                description="Pro subscription বা বাকি পরিশোধ হলেই payment এখানে আসবে।"
+              />
             ) : (
               <Table>
                 <TableHeader>

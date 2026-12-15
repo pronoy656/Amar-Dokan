@@ -1,9 +1,10 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { Search, Pencil, Trash2 } from "lucide-react";
+import { Search, Pencil, Trash2, Wallet, Plus } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { EmptyState, SearchEmptyState } from "@/components/ui/empty-state";
 import {
   Table,
   TableBody,
@@ -122,11 +123,31 @@ export function ExpensesTable({ expenses }: { expenses: ExpenseRow[] }) {
               </TableRow>
             ))}
             {filtered.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={5} className="py-8 text-center text-muted-foreground">
-                  {expenses.length === 0
-                    ? "No expenses yet. Record rent, bills and transport here."
-                    : "No expenses match your search."}
+              <TableRow className="hover:bg-transparent">
+                <TableCell colSpan={5} className="p-0">
+                  {expenses.length === 0 ? (
+                    <EmptyState
+                      icon={Wallet}
+                      tone="amber"
+                      title="এখনো কোনো খরচ লেখা হয়নি"
+                      description="দোকান ভাড়া, বিদ্যুৎ বিল, যাতায়াত — খরচগুলো এখানে লিখে রাখলে মাস শেষে লাভের হিসাব মিলবে সহজে।"
+                      action={
+                        <ExpenseFormDialog
+                          trigger={
+                            <Button>
+                              <Plus className="mr-2 h-4 w-4" /> খরচ যোগ করুন
+                            </Button>
+                          }
+                        />
+                      }
+                    />
+                  ) : (
+                    <SearchEmptyState
+                      query={query}
+                      noun="খরচ"
+                      onClear={() => setQuery("")}
+                    />
+                  )}
                 </TableCell>
               </TableRow>
             )}

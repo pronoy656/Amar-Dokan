@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
+import Link from "next/link";
 import {
   Search,
   Plus,
@@ -9,10 +10,13 @@ import {
   ShoppingCart,
   CheckCircle2,
   ScanBarcode,
+  PackageOpen,
+  ShoppingBasket,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import { EmptyState, SearchEmptyState } from "@/components/ui/empty-state";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { completeSale } from "@/app/(dashboard)/sales/actions";
 import { BarcodeScanner, type ScanOutcome } from "@/components/sales/barcode-scanner";
@@ -184,9 +188,25 @@ export function Pos({
           </p>
         )}
         {products.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            No products yet. Add products first, then come back to sell.
-          </p>
+          <EmptyState
+            framed
+            icon={PackageOpen}
+            title="বিক্রির জন্য এখনো কোনো পণ্য নেই"
+            description="আগে পণ্য যোগ করুন, তারপর এখানে এসে এক click-এ বিক্রি শুরু করুন।"
+            action={
+              <Button nativeButton={false} render={<Link href="/products" />}>
+                <Plus className="mr-2 h-4 w-4" /> পণ্য যোগ করুন
+              </Button>
+            }
+          />
+        ) : filtered.length === 0 ? (
+          <div className="rounded-2xl border border-dashed">
+            <SearchEmptyState
+              query={query}
+              noun="পণ্য"
+              onClear={() => setQuery("")}
+            />
+          </div>
         ) : (
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {filtered.map((product) => (
@@ -235,9 +255,13 @@ export function Pos({
             </p>
           )}
           {cart.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              No items yet. Tap a product to start the bill.
-            </p>
+            <EmptyState
+              compact
+              icon={ShoppingBasket}
+              tone="amber"
+              title="Bill এখনো খালি"
+              description="বাম পাশ থেকে পণ্যে click করলেই bill-এ যোগ হবে।"
+            />
           ) : (
             <>
               <div className="space-y-3">

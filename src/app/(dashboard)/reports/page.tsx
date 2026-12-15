@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import {
+  Trophy,
   ChartColumnIncreasing,
   Download,
   HandCoins,
@@ -33,6 +34,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
@@ -205,9 +207,13 @@ export default async function ReportsPage({
     metric: "quantity" | "revenuePaisa"
   ) =>
     rows.length === 0 ? (
-      <p className="py-4 text-sm text-muted-foreground">
-        এই সময়ে কোনো বিক্রি নেই। No sales in this period yet.
-      </p>
+      <EmptyState
+        compact
+        icon={Trophy}
+        tone="amber"
+        title="এই সময়ে কোনো বিক্রি নেই"
+        description="অন্য সময় বেছে দেখুন, অথবা বিক্রি শুরু হলে সেরা পণ্যের তালিকা এখানে আসবে।"
+      />
     ) : (
       <ol className="divide-y">
         {rows.map((row, index) => {

@@ -1,10 +1,11 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { Search, Pencil, Trash2 } from "lucide-react";
+import { Search, Pencil, Trash2, PackageOpen, Plus } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { EmptyState, SearchEmptyState } from "@/components/ui/empty-state";
 import {
   Table,
   TableBody,
@@ -133,11 +134,30 @@ export function ProductsTable({ products }: { products: ProductFormValues[] }) {
               );
             })}
             {filtered.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={7} className="py-8 text-center text-muted-foreground">
-                  {products.length === 0
-                    ? "No products yet. Add your first product to get started."
-                    : "No products match your search."}
+              <TableRow className="hover:bg-transparent">
+                <TableCell colSpan={7} className="p-0">
+                  {products.length === 0 ? (
+                    <EmptyState
+                      icon={PackageOpen}
+                      title="এখনো কোনো পণ্য নেই"
+                      description="দোকানের প্রথম পণ্যটা যোগ করুন — তারপর POS থেকে বিক্রি, স্টক আর বাকির হিসাব সব এখান থেকেই চলবে।"
+                      action={
+                        <ProductFormDialog
+                          trigger={
+                            <Button>
+                              <Plus className="mr-2 h-4 w-4" /> পণ্য যোগ করুন
+                            </Button>
+                          }
+                        />
+                      }
+                    />
+                  ) : (
+                    <SearchEmptyState
+                      query={query}
+                      noun="পণ্য"
+                      onClear={() => setQuery("")}
+                    />
+                  )}
                 </TableCell>
               </TableRow>
             )}

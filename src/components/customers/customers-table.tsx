@@ -1,11 +1,12 @@
 "use client";
 
 import { useActionState, useEffect, useMemo, useState, useTransition } from "react";
-import { Phone, Search, Pencil, Trash2, HandCoins, X } from "lucide-react";
+import { Phone, Search, Pencil, Trash2, HandCoins, X, Users, Plus } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { EmptyState, SearchEmptyState } from "@/components/ui/empty-state";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
@@ -250,11 +251,31 @@ export function CustomersTable({
               </TableRow>
             ))}
             {filtered.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={6} className="py-8 text-center text-muted-foreground">
-                  {customers.length === 0
-                    ? "No customers yet. Add your first customer to track বাকি."
-                    : "No customers match your search."}
+              <TableRow className="hover:bg-transparent">
+                <TableCell colSpan={6} className="p-0">
+                  {customers.length === 0 ? (
+                    <EmptyState
+                      icon={Users}
+                      tone="violet"
+                      title="এখনো কোনো ক্রেতা নেই"
+                      description="প্রথম ক্রেতা যোগ করুন — কার কত বাকি, কে কবে কিনলো, সব হিসাব এখানে থাকবে।"
+                      action={
+                        <CustomerFormDialog
+                          trigger={
+                            <Button>
+                              <Plus className="mr-2 h-4 w-4" /> ক্রেতা যোগ করুন
+                            </Button>
+                          }
+                        />
+                      }
+                    />
+                  ) : (
+                    <SearchEmptyState
+                      query={query}
+                      noun="ক্রেতা"
+                      onClear={() => setQuery("")}
+                    />
+                  )}
                 </TableCell>
               </TableRow>
             )}

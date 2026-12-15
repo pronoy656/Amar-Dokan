@@ -12,6 +12,9 @@ import {
   ShieldCheck,
   Sparkles,
   Clock,
+  Receipt,
+  PackageCheck,
+  ChartColumn,
 } from "lucide-react";
 import { db } from "@/lib/db";
 import {
@@ -30,6 +33,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SalesChart } from "@/components/dashboard/sales-chart";
+import { EmptyState } from "@/components/ui/empty-state";
 
 const quickActions = [
   {
@@ -358,7 +362,26 @@ export default async function DashboardPage() {
             </div>
           </CardHeader>
           <CardContent>
-            <SalesChart data={chartData} />
+            {weeklySalesTotal === 0 && weeklyExpensesTotal === 0 ? (
+              <EmptyState
+                framed
+                icon={ChartColumn}
+                tone="sky"
+                className="min-h-[300px]"
+                title="এই সপ্তাহে এখনো কোনো হিসাব নেই"
+                description="বিক্রি বা খরচ লিখলেই দিন অনুযায়ী chart এখানে নিজে নিজে তৈরি হয়ে যাবে।"
+                action={
+                  <Button
+                    nativeButton={false}
+                    render={<Link href="/sales" />}
+                  >
+                    <ShoppingCart className="mr-2 h-4 w-4" /> প্রথম বিক্রি করুন
+                  </Button>
+                }
+              />
+            ) : (
+              <SalesChart data={chartData} />
+            )}
           </CardContent>
         </Card>
 
@@ -418,9 +441,20 @@ export default async function DashboardPage() {
           </CardHeader>
           <CardContent>
             {recentInvoices.length === 0 ? (
-              <p className="py-4 text-sm text-muted-foreground">
-                No sales yet. Open the POS and complete your first sale.
-              </p>
+              <EmptyState
+                icon={Receipt}
+                tone="sky"
+                title="এখনো কোনো বিক্রি হয়নি"
+                description="প্রথম বিক্রিটা সম্পন্ন করলেই সাম্প্রতিক bill গুলো এখানে দেখা যাবে।"
+                action={
+                  <Button
+                    nativeButton={false}
+                    render={<Link href="/sales" />}
+                  >
+                    <ShoppingCart className="mr-2 h-4 w-4" /> POS খুলুন
+                  </Button>
+                }
+              />
             ) : (
               <div className="divide-y">
                 {recentInvoices.map((invoice) => (
@@ -494,9 +528,12 @@ export default async function DashboardPage() {
           </CardHeader>
           <CardContent className="space-y-3">
             {lowStockItems.length === 0 ? (
-              <p className="py-2 text-sm text-muted-foreground">
-                All products are above their low-stock alert level.
-              </p>
+              <EmptyState
+                compact
+                icon={PackageCheck}
+                title="সব পণ্যের স্টক ঠিক আছে 🎉"
+                description="কোনো পণ্যই low-stock সীমার নিচে নেই — নিশ্চিন্তে বিক্রি চালিয়ে যান।"
+              />
             ) : (
               lowStockItems.map((item) => {
                 const critical = item.stock <= item.lowStockAlert;

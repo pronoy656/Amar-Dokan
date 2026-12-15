@@ -1,9 +1,10 @@
 import { connection } from "next/server";
-import { Check, Crown, Sparkles } from "lucide-react";
+import { Check, Crown, Sparkles, CreditCard } from "lucide-react";
 import { db } from "@/lib/db";
 import { requireArea } from "@/lib/shop";
 import { PRO_PLAN } from "@/lib/payments";
 import { Badge } from "@/components/ui/badge";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
@@ -111,9 +112,12 @@ export default async function BillingPage() {
         </CardHeader>
         <CardContent>
           {payments.length === 0 ? (
-            <p className="py-2 text-sm text-muted-foreground">
-              No payments yet.
-            </p>
+            <EmptyState
+              icon={CreditCard}
+              tone="violet"
+              title="এখনো কোনো payment হয়নি"
+              description="Pro subscription বা ক্রেতার বাকি পরিশোধ হলে তার রসিদ এখানে জমা থাকবে।"
+            />
           ) : (
             <Table>
               <TableHeader>

@@ -2,11 +2,12 @@
 
 import { useActionState, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Search, Eye, HandCoins, X } from "lucide-react";
+import { Search, Eye, HandCoins, X, Receipt, ShoppingCart } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { EmptyState, SearchEmptyState } from "@/components/ui/empty-state";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
@@ -210,11 +211,33 @@ export function InvoicesTable({ invoices }: { invoices: InvoiceRow[] }) {
               </TableRow>
             ))}
             {filtered.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={8} className="py-8 text-center text-muted-foreground">
-                  {invoices.length === 0
-                    ? "No invoices yet. Complete a sale from the POS to create one."
-                    : "No invoices match your search."}
+              <TableRow className="hover:bg-transparent">
+                <TableCell colSpan={8} className="p-0">
+                  {invoices.length === 0 ? (
+                    <EmptyState
+                      icon={Receipt}
+                      tone="sky"
+                      title="এখনো কোনো ইনভয়েস নেই"
+                      description="প্রথম বিক্রিটা সম্পন্ন হলেই ইনভয়েস এখানে আসবে — বাকি আর পরিশোধের হিসাবসহ।"
+                      action={
+                        <Button
+                          nativeButton={false}
+                          render={<Link href="/sales" />}
+                        >
+                          <ShoppingCart className="mr-2 h-4 w-4" /> বিক্রি শুরু করুন
+                        </Button>
+                      }
+                    />
+                  ) : (
+                    <SearchEmptyState
+                      query={query}
+                      noun="ইনভয়েস"
+                      onClear={() => {
+                        setQuery("");
+                        setStatusFilter("ALL");
+                      }}
+                    />
+                  )}
                 </TableCell>
               </TableRow>
             )}

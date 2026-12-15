@@ -10,14 +10,16 @@ import {
   Receipt,
   Wallet,
   CheckCircle2,
-  AlertCircle,
   ShoppingBag,
   Calendar,
   CreditCard,
+  SearchX,
+  PartyPopper,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { EmptyState } from "@/components/ui/empty-state";
 import {
   Card,
   CardContent,
@@ -419,14 +421,13 @@ export function CustomerPortalClient() {
       {/* Results */}
       {data && !data.found && (
         <Card>
-          <CardContent className="flex flex-col items-center justify-center py-12 text-center">
-            <AlertCircle className="h-10 w-10 text-muted-foreground" />
-            <p className="mt-3 text-base font-semibold">
-              &ldquo;{data.phone}&rdquo; নম্বরে কোনো দোকানের হিসাব পাওয়া যায়নি
-            </p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              সঠিক মোবাইল নম্বর দিন অথবা উপরের ডেমো কাস্টমার বাটনে ক্লিক করে দেখুন।
-            </p>
+          <CardContent className="p-0">
+            <EmptyState
+              icon={SearchX}
+              tone="amber"
+              title={`“${data.phone}” নম্বরে কোনো দোকানের হিসাব পাওয়া যায়নি`}
+              description="নম্বরটা ঠিক আছে কিনা দেখে আবার চেষ্টা করুন — দোকানে যে নম্বরটা দেওয়া আছে, সেটাই লাগবে।"
+            />
           </CardContent>
         </Card>
       )}
@@ -584,10 +585,22 @@ export function CustomerPortalClient() {
 
                 <CardContent className="divide-y pt-4">
                   {entry.invoices.length === 0 ? (
-                    <p className="py-4 text-sm text-muted-foreground">
-                      এই দোকানে এখনো কোনো আইটেম-ভিত্তিক বিল যুক্ত নেই (বর্তমান বাকি: ৳
-                      {entry.dueAmount.toLocaleString()})।
-                    </p>
+                    entry.dueAmount > 0 ? (
+                      <EmptyState
+                        compact
+                        icon={Receipt}
+                        tone="sky"
+                        title="এখনো কোনো বিল যুক্ত নেই"
+                        description={`এই দোকানে আপনার বর্তমান বাকি ৳${entry.dueAmount.toLocaleString()} — বিস্তারিত বিল যোগ হলে এখানে দেখা যাবে।`}
+                      />
+                    ) : (
+                      <EmptyState
+                        compact
+                        icon={PartyPopper}
+                        title="কোনো বাকি নেই 🎉"
+                        description="এই দোকানে আপনার সব হিসাব পরিষ্কার — ধন্যবাদ!"
+                      />
+                    )
                   ) : (
                     entry.invoices.map((inv) => (
                       <div key={inv.id} className="space-y-3 py-4 first:pt-0 last:pb-0">

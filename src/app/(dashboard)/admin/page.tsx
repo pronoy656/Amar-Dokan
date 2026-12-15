@@ -12,6 +12,9 @@ import {
   Receipt,
   ExternalLink,
   PiggyBank,
+  UserPlus,
+  MailCheck,
+  PackageCheck,
 } from "lucide-react";
 import { db } from "@/lib/db";
 import {
@@ -23,6 +26,7 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import {
   Table,
   TableBody,
@@ -358,12 +362,24 @@ async function AdminContent() {
                     );
                   })}
                   {customers.length === 0 && (
-                    <TableRow>
-                      <TableCell
-                        colSpan={5}
-                        className="py-6 text-center text-muted-foreground"
-                      >
-                        No customers added to this shop yet.
+                    <TableRow className="hover:bg-transparent">
+                      <TableCell colSpan={5} className="p-0">
+                        <EmptyState
+                          compact
+                          icon={Users}
+                          tone="violet"
+                          title="এখনো কোনো ক্রেতা যোগ হয়নি"
+                          description="ক্রেতা যোগ করলেই তাদের বাকি আর কেনাকাটার হিসাব এখানে দেখা যাবে।"
+                          action={
+                            <Button
+                              variant="outline"
+                              nativeButton={false}
+                              render={<Link href="/customers" />}
+                            >
+                              ক্রেতা যোগ করুন
+                            </Button>
+                          }
+                        />
                       </TableCell>
                     </TableRow>
                   )}
@@ -396,9 +412,14 @@ async function AdminContent() {
                 Current staff ({staffMembers.length})
               </p>
               {staffMembers.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
-                  No staff yet — invite your first staff member above.
-                </p>
+                <EmptyState
+                  compact
+                  framed
+                  icon={UserPlus}
+                  tone="sky"
+                  title="এখনো কোনো কর্মচারী নেই"
+                  description="ওপরে email দিয়ে প্রথম কর্মচারীকে আমন্ত্রণ পাঠান — সে নিজের account খুলে দোকানে কাজ করতে পারবে।"
+                />
               ) : (
                 staffMembers.map((member) => (
                   <div
@@ -429,9 +450,13 @@ async function AdminContent() {
                 Pending invites ({pendingInvites.length})
               </p>
               {pendingInvites.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
-                  No pending invites.
-                </p>
+                <EmptyState
+                  compact
+                  framed
+                  icon={MailCheck}
+                  title="কোনো invite অপেক্ষায় নেই"
+                  description="আমন্ত্রণ পাঠালে সেটা এখানে দেখা যাবে, কর্মচারী যোগ না দেওয়া পর্যন্ত।"
+                />
               ) : (
                 pendingInvites.map((invite) => {
                   const expired = invite.expiresAt <= new Date();
@@ -533,12 +558,24 @@ async function AdminContent() {
                     </TableRow>
                   ))}
                   {invoices.length === 0 && (
-                    <TableRow>
-                      <TableCell
-                        colSpan={6}
-                        className="py-6 text-center text-muted-foreground"
-                      >
-                        No invoices recorded yet.
+                    <TableRow className="hover:bg-transparent">
+                      <TableCell colSpan={6} className="p-0">
+                        <EmptyState
+                          compact
+                          icon={Receipt}
+                          tone="sky"
+                          title="এখনো কোনো ইনভয়েস নেই"
+                          description="প্রথম বিক্রি হলেই ইনভয়েসের তালিকা এখানে আসবে।"
+                          action={
+                            <Button
+                              variant="outline"
+                              nativeButton={false}
+                              render={<Link href="/sales" />}
+                            >
+                              বিক্রি শুরু করুন
+                            </Button>
+                          }
+                        />
                       </TableCell>
                     </TableRow>
                   )}
@@ -570,9 +607,13 @@ async function AdminContent() {
           </CardHeader>
           <CardContent className="space-y-3">
             {lowStockProducts.length === 0 ? (
-              <p className="rounded-xl border bg-emerald-50/50 p-4 text-sm text-emerald-700">
-                All products are well stocked above their alert levels.
-              </p>
+              <EmptyState
+                compact
+                framed
+                icon={PackageCheck}
+                title="সব পণ্য ভালোভাবে মজুত আছে 🎉"
+                description="কোনো পণ্যই alert সীমার নিচে নেই — restock-এর চিন্তা আপাতত নেই।"
+              />
             ) : (
               lowStockProducts.map((p) => (
                 <div
