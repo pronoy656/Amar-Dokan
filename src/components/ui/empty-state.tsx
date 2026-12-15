@@ -404,11 +404,11 @@ const scenes: Record<EmptyIllustration, () => React.ReactNode> = {
 };
 
 /**
- * Empty state in the landing page's own visual language: a warm cream
- * dashed card, a rotated sticker tag on its border, and a hand-drawn
- * scene for the context. Centered with breathing room so it never
- * touches a table header or container edge.
- * Use `framed` inside cards/widgets; leave it off inside table cells.
+ * Plain empty state: no card background or border — just a rotated
+ * sticker tag, a hand-drawn scene for the context, heading, and CTA,
+ * centered with breathing room so it never touches a table header or
+ * container edge.
+ * `framed` stretches full width inside cards/widgets.
  * `compact` suits small widgets (watchlists, side panels).
  */
 export function EmptyState({
@@ -430,7 +430,7 @@ export function EmptyState({
   description?: string;
   action?: React.ReactNode;
   tone?: EmptyStateTone;
-  /** Sticker text on the card border; sensible default per state. */
+  /** Sticker text above the illustration; sensible default per state. */
   tag?: string;
   compact?: boolean;
   framed?: boolean;
@@ -444,17 +444,17 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "relative mx-auto flex w-[calc(100%-2rem)] max-w-xl flex-col items-center justify-center rounded-[28px] border-2 border-dashed border-[#C9AE72] bg-[#FFF8E7] shadow-[0_14px_34px_-20px_rgba(122,90,20,0.55)] px-6 text-center whitespace-normal",
+        "relative mx-auto flex w-[calc(100%-2rem)] max-w-xl flex-col items-center justify-center px-6 text-center whitespace-normal",
         compact ? "my-4 py-7" : "my-8 py-10",
         framed && "w-full max-w-none",
         className
       )}
     >
-      {/* rotated sticker tag straddling the top border, like the hero tags */}
+      {/* rotated sticker tag above the illustration, like the hero tags */}
       <span
         aria-hidden
         className={cn(
-          "absolute -top-3.5 left-6 -rotate-3 rounded-full border-2 border-[#26221C] px-3.5 py-1 text-xs font-bold whitespace-nowrap text-neutral-900 shadow-[2px_2px_0_#26221C]",
+          "mb-4 -rotate-3 rounded-full border-2 border-[#26221C] px-3.5 py-1 text-xs font-bold whitespace-nowrap text-neutral-900 shadow-[2px_2px_0_#26221C]",
           positive ? "bg-[#A8E063]" : tagStyles[tone]
         )}
       >
