@@ -4,17 +4,10 @@ import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
+import { Crown, Eye, EyeOff, ShieldCheck, Store, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 
 // Quick-access demo logins for testing the owner / staff / platform
 // admin experiences in one click. Always shown during the testing
@@ -24,6 +17,8 @@ const QUICK_ACCESS_ACCOUNTS = [
   {
     key: "owner",
     label: "মালিক (Owner)",
+    icon: Crown,
+    tint: "bg-[#FEF3C7] text-[#B7791F]",
     email: "demo@amardokan.app",
     password: "demo1234",
     target: "/dashboard",
@@ -31,6 +26,8 @@ const QUICK_ACCESS_ACCOUNTS = [
   {
     key: "staff",
     label: "কর্মচারী (Staff)",
+    icon: Users,
+    tint: "bg-[#DCFCE7] text-[#15803D]",
     email: "staff@amardokan.app",
     password: "staff1234",
     target: "/dashboard",
@@ -38,6 +35,8 @@ const QUICK_ACCESS_ACCOUNTS = [
   {
     key: "admin",
     label: "Admin",
+    icon: ShieldCheck,
+    tint: "bg-[#EDE9FE] text-[#6D5BB5]",
     email: "admin@amardokan.app",
     password: "admin1234",
     target: "/platform-admin",
@@ -54,6 +53,7 @@ function LoginForm() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [quickLoading, setQuickLoading] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
 
   async function loginWithCredentials(
     userEmail: string,
@@ -86,7 +86,7 @@ function LoginForm() {
             "Server-এ সমস্যা হচ্ছে — কিছুক্ষণ পরে আবার চেষ্টা করুন।"
           );
         } else {
-          setError("Invalid email or password.");
+          setError("ইমেইল বা পাসওয়ার্ড ঠিক হয়নি — আবার চেষ্টা করুন।");
         }
         return result?.code ?? result?.error ?? "invalid";
       }
@@ -95,7 +95,7 @@ function LoginForm() {
       router.refresh();
       return "ok";
     } catch {
-      setError("Something went wrong. Please try again.");
+      setError("কিছু একটা সমস্যা হয়েছে — আবার চেষ্টা করুন।");
       return "invalid";
     } finally {
       setLoading(false);
@@ -130,25 +130,43 @@ function LoginForm() {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-2xl">Welcome back</CardTitle>
-        <CardDescription>
-          Sign in to manage your shop, sales and invoices.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={handleSubmit} className="space-y-4">
+    <div className="[font-family:var(--font-hind-siliguri),var(--font-jakarta),ui-sans-serif,system-ui,sans-serif]">
+      {/* mobile brand row (desktop gets the side panel) */}
+      <Link href="/" className="mb-6 flex items-center justify-center gap-2.5 lg:hidden">
+        <span className="flex size-10 items-center justify-center rounded-2xl bg-neutral-900 text-white shadow-sm">
+          <Store className="size-5" />
+        </span>
+        <span className="text-xl font-extrabold tracking-tight text-neutral-900">
+          আমার দোকান
+        </span>
+      </Link>
+
+      <div className="rounded-[28px] border border-[#E7DFC8] bg-white p-6 shadow-[0_28px_56px_-32px_rgba(60,50,20,0.45)] sm:p-8">
+        <div className="text-center">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ECFCCB] px-3.5 py-1.5 text-[13px] font-extrabold text-[#44661F]">
+            খাতা ছাড়াই দোকান চলছে!
+          </span>
+          <h1 className="mt-4 text-[28px] leading-tight font-extrabold text-neutral-900">
+            আবার স্বাগতম 👋
+          </h1>
+          <p className="mt-1.5 text-base font-medium text-neutral-600">
+            লগইন করে দোকানের হিসাব দেখুন — বিক্রি, বাকি আর স্টক এক জায়গায়।
+          </p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="mt-7 space-y-4">
           {error && (
             <p
               role="alert"
-              className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+              className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm leading-relaxed font-semibold text-red-700"
             >
               {error}
             </p>
           )}
           <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="email" className="text-[15px] font-bold text-neutral-800">
+              ইমেইল
+            </Label>
             <Input
               id="email"
               type="email"
@@ -158,79 +176,107 @@ function LoginForm() {
               onChange={(e) => setEmail(e.target.value)}
               disabled={loading}
               required
+              className="h-12 rounded-2xl border-neutral-200 bg-[#FAF7F0] px-4 text-base focus-visible:border-[#0E7A5F] focus-visible:ring-[#0E7A5F]/25"
             />
           </div>
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password" className="text-[15px] font-bold text-neutral-800">
+                পাসওয়ার্ড
+              </Label>
               <Link
                 href="/forgot-password"
-                className="text-sm text-muted-foreground underline-offset-4 hover:underline"
+                className="py-1 text-sm font-semibold text-[#0E7A5F] underline-offset-4 hover:underline"
               >
-                Forgot password?
+                পাসওয়ার্ড ভুলে গেছেন?
               </Link>
             </div>
-            <Input
-              id="password"
-              type="password"
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              disabled={loading}
-              required
-            />
+            <div className="relative">
+              <Input
+                id="password"
+                type={showPassword ? "text" : "password"}
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                disabled={loading}
+                required
+                className="h-12 rounded-2xl border-neutral-200 bg-[#FAF7F0] px-4 pr-12 text-base focus-visible:border-[#0E7A5F] focus-visible:ring-[#0E7A5F]/25"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? "পাসওয়ার্ড লুকান" : "পাসওয়ার্ড দেখুন"}
+                className="absolute top-1/2 right-2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-neutral-500 transition hover:bg-white hover:text-neutral-800"
+              >
+                {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
+              </button>
+            </div>
           </div>
-          <Button type="submit" className="w-full" disabled={loading}>
-            {loading ? "Signing in..." : "Sign in"}
+          <Button
+            type="submit"
+            disabled={loading}
+            className="h-12 w-full rounded-full bg-[#0E7A5F] text-base font-extrabold text-white shadow-[0_14px_30px_-12px_rgba(14,122,95,0.7)] transition hover:bg-[#0B6350]"
+          >
+            {loading && !quickLoading ? "ঢুকছে..." : "লগইন করুন"}
           </Button>
         </form>
-        <div className="mt-6 space-y-3">
+
+        <div className="mt-7 space-y-3">
           <div className="flex items-center gap-3">
-            <span className="h-px flex-1 bg-border" />
-            <span className="text-xs font-medium text-muted-foreground">
+            <span className="h-px flex-1 bg-neutral-200" />
+            <span className="text-[13px] font-bold text-neutral-500">
               Quick Access (Test)
             </span>
-            <span className="h-px flex-1 bg-border" />
+            <span className="h-px flex-1 bg-neutral-200" />
           </div>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-            {QUICK_ACCESS_ACCOUNTS.map((account) => (
-              <Button
-                key={account.key}
-                type="button"
-                variant="outline"
-                className="h-auto w-full flex-col items-start gap-1 px-3 py-3 text-left whitespace-normal"
-                onClick={() => handleQuickAccess(account)}
-                disabled={loading}
-              >
-                <span className="text-sm font-medium">
-                  {quickLoading === account.key
-                    ? "ঢুকছে..."
-                    : account.label}
-                </span>
-                <span className="font-mono text-[11px] leading-tight break-all text-muted-foreground">
-                  {account.email}
-                </span>
-                <span className="font-mono text-[11px] leading-tight text-muted-foreground">
-                  {account.password}
-                </span>
-              </Button>
-            ))}
+          <div className="grid grid-cols-1 gap-2.5">
+            {QUICK_ACCESS_ACCOUNTS.map((account) => {
+              const Icon = account.icon;
+              return (
+                <button
+                  key={account.key}
+                  type="button"
+                  onClick={() => handleQuickAccess(account)}
+                  disabled={loading}
+                  className="flex w-full items-center gap-3.5 rounded-2xl border border-neutral-200 bg-[#FAF7F0] px-4 py-3.5 text-left transition hover:-translate-y-0.5 hover:border-[#0E7A5F]/40 hover:bg-white hover:shadow-[0_16px_32px_-20px_rgba(60,50,20,0.45)] disabled:opacity-60"
+                >
+                  <span className={`flex size-11 shrink-0 items-center justify-center rounded-2xl ${account.tint}`}>
+                    <Icon className="size-5.5" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-base font-extrabold text-neutral-900">
+                      {quickLoading === account.key ? "ঢুকছে..." : account.label}
+                    </span>
+                    <span className="block font-mono text-xs break-all text-neutral-500">
+                      {account.email}
+                    </span>
+                    <span className="block font-mono text-xs text-neutral-500">
+                      {account.password}
+                    </span>
+                  </span>
+                  <span className="shrink-0 rounded-full bg-neutral-900 px-3 py-1.5 text-xs font-extrabold text-white">
+                    ঢুকুন
+                  </span>
+                </button>
+              );
+            })}
           </div>
-          <p className="text-center text-xs text-muted-foreground">
+          <p className="text-center text-[13px] font-medium text-neutral-500">
             এক click-এ demo account দিয়ে সরাসরি test করুন।
           </p>
         </div>
-      </CardContent>
-      <CardFooter className="justify-center text-sm text-muted-foreground">
-        New to Amar Dokan?
+      </div>
+
+      <p className="mt-6 text-center text-base font-medium text-neutral-600">
+        নতুন দোকানদার?
         <Link
           href="/register"
-          className="ml-1 font-medium text-foreground underline-offset-4 hover:underline"
+          className="ml-1.5 font-extrabold text-[#0E7A5F] underline-offset-4 hover:underline"
         >
-          Create an account
+          ফ্রি অ্যাকাউন্ট খুলুন
         </Link>
-      </CardFooter>
-    </Card>
+      </p>
+    </div>
   );
 }
 
