@@ -153,7 +153,6 @@ model Customer {
   invoices  Invoice[]
   payments  Payment[]
   reminderLogs ReminderLog[]
-  nightlyReportLogs NightlyReportLog[]
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
 
