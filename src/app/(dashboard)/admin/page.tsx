@@ -46,7 +46,7 @@ async function AdminContent() {
   const shop = await getCurrentShop();
   const shopId = shop.id;
 
-  const [products, customers, invoices, salesAgg, returnsAgg, expensesAgg, invoiceTotals] =
+  const [products, customers, invoices, salesAgg, returnsAgg, expensesAgg, invoiceTotals, staffMembers, pendingInvites] =
     await Promise.all([
         db.product.findMany({
           where: { shopId },
@@ -84,18 +84,17 @@ async function AdminContent() {
           where: { shopId },
           _sum: { total: true, paidAmount: true },
         }),
+        db.user.findMany({
+          where: { staffOfShopId: shopId },
+          orderBy: { createdAt: "asc" },
+          select: { id: true, name: true, email: true, role: true },
+        }),
+        db.staffInvite.findMany({
+          where: { shopId, acceptedAt: null },
+          orderBy: { createdAt: "desc" },
+          select: { id: true, email: true, role: true, expiresAt: true },
+        }),
       ]);
-
-  const staffMembers = await db.user.findMany({
-    where: { staffOfShopId: shopId },
-    orderBy: { createdAt: "asc" },
-    select: { id: true, name: true, email: true, role: true },
-  });
-  const pendingInvites = await db.staffInvite.findMany({
-    where: { shopId, acceptedAt: null },
-    orderBy: { createdAt: "desc" },
-    select: { id: true, email: true, role: true, expiresAt: true },
-  });
 
   // Net of returns: refunded items are not turnover.
   const posSalesTotal =
