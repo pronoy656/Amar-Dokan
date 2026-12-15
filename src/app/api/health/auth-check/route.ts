@@ -1,4 +1,5 @@
 import { connection, NextResponse } from "next/server";
+import bcrypt from "bcryptjs";
 import { db } from "@/lib/db";
 
 /**
@@ -23,19 +24,34 @@ export async function GET() {
   };
 
   try {
-    const [userCount, demo] = await Promise.all([
+    const [userCount, demo, staff, admin] = await Promise.all([
       db.user.count(),
       db.user.findUnique({
         where: { email: "demo@amardokan.app" },
         select: { passwordHash: true },
       }),
+      db.user.findUnique({
+        where: { email: "staff@amardokan.app" },
+        select: { id: true },
+      }),
+      db.user.findUnique({
+        where: { email: "admin@amardokan.app" },
+        select: { id: true },
+      }),
     ]);
+
+    const demoPasswordMatches = demo?.passwordHash
+      ? await bcrypt.compare("demo1234", demo.passwordHash)
+      : null;
 
     return NextResponse.json({
       dbOk: true,
       userCount,
       demoExists: Boolean(demo),
       demoHasPasswordHash: Boolean(demo?.passwordHash),
+      demoPasswordMatches,
+      staffExists: Boolean(staff),
+      adminExists: Boolean(admin),
       ...base,
     });
   } catch (error) {
@@ -51,6 +67,9 @@ export async function GET() {
       userCount: null,
       demoExists: null,
       demoHasPasswordHash: null,
+      demoPasswordMatches: null,
+      staffExists: null,
+      adminExists: null,
       errorName: name,
       errorMessage: message,
       ...base,
