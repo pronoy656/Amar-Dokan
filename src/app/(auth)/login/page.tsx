@@ -16,6 +16,34 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
+// Quick-access demo logins for testing the owner / staff / platform
+// admin experiences in one click. Always shown during the testing
+// phase (including after deploy) at the owner's request — remove
+// this section before the real production launch.
+const QUICK_ACCESS_ACCOUNTS = [
+  {
+    key: "owner",
+    label: "মালিক (Owner)",
+    email: "demo@amardokan.app",
+    password: "demo1234",
+    target: "/dashboard",
+  },
+  {
+    key: "staff",
+    label: "কর্মচারী (Staff)",
+    email: "staff@amardokan.app",
+    password: "staff1234",
+    target: "/dashboard",
+  },
+  {
+    key: "admin",
+    label: "Admin",
+    email: "admin@amardokan.app",
+    password: "admin1234",
+    target: "/platform-admin",
+  },
+] as const;
+
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -25,8 +53,13 @@ function LoginForm() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [quickLoading, setQuickLoading] = useState<string | null>(null);
 
-  async function loginWithCredentials(userEmail: string, userPassword: string) {
+  async function loginWithCredentials(
+    userEmail: string,
+    userPassword: string,
+    target: string = callbackUrl
+  ) {
     setError(null);
     setLoading(true);
     try {
@@ -38,13 +71,15 @@ function LoginForm() {
 
       if (!result || result.error) {
         setError("Invalid email or password.");
-        return;
+        return false;
       }
 
-      router.push(callbackUrl);
+      router.push(target);
       router.refresh();
+      return true;
     } catch {
       setError("Something went wrong. Please try again.");
+      return false;
     } finally {
       setLoading(false);
     }
@@ -55,10 +90,23 @@ function LoginForm() {
     await loginWithCredentials(email, password);
   }
 
-  async function handleDemoLogin() {
-    setEmail("demo@amardokan.app");
-    setPassword("demo1234");
-    await loginWithCredentials("demo@amardokan.app", "demo1234");
+  async function handleQuickAccess(
+    account: (typeof QUICK_ACCESS_ACCOUNTS)[number]
+  ) {
+    setEmail(account.email);
+    setPassword(account.password);
+    setQuickLoading(account.key);
+    const ok = await loginWithCredentials(
+      account.email,
+      account.password,
+      account.target
+    );
+    if (!ok) {
+      setError(
+        "Quick login ব্যর্থ হয়েছে — demo account তৈরি হয়নি মনে হচ্ছে। Terminal-এ `npm run db:seed` চালিয়ে আবার চেষ্টা করুন।"
+      );
+    }
+    setQuickLoading(null);
   }
 
   return (
@@ -115,16 +163,35 @@ function LoginForm() {
           <Button type="submit" className="w-full" disabled={loading}>
             {loading ? "Signing in..." : "Sign in"}
           </Button>
-          <Button
-            type="button"
-            variant="outline"
-            className="w-full"
-            onClick={handleDemoLogin}
-            disabled={loading}
-          >
-            Try the demo account
-          </Button>
         </form>
+        <div className="mt-6 space-y-3">
+          <div className="flex items-center gap-3">
+            <span className="h-px flex-1 bg-border" />
+            <span className="text-xs font-medium text-muted-foreground">
+              Quick Access (Test)
+            </span>
+            <span className="h-px flex-1 bg-border" />
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            {QUICK_ACCESS_ACCOUNTS.map((account) => (
+              <Button
+                key={account.key}
+                type="button"
+                variant="outline"
+                className="w-full px-2 text-xs sm:text-sm"
+                onClick={() => handleQuickAccess(account)}
+                disabled={loading}
+              >
+                {quickLoading === account.key
+                  ? "ঢুকছে..."
+                  : account.label}
+              </Button>
+            ))}
+          </div>
+          <p className="text-center text-xs text-muted-foreground">
+            এক click-এ demo account দিয়ে সরাসরি test করুন।
+          </p>
+        </div>
       </CardContent>
       <CardFooter className="justify-center text-sm text-muted-foreground">
         New to Amar Dokan?

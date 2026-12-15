@@ -50,6 +50,33 @@ async function main() {
     },
   });
 
+  // Platform admin demo account, for previewing /platform-admin via
+  // the login page quick-access buttons. Access to that page still
+  // requires PLATFORM_ADMIN_EMAILS in .env to include this email.
+  // The admin gets its own shop because every dashboard page expects
+  // the signed-in user to own (or staff) a shop.
+  const adminPasswordHash = await bcrypt.hash("admin1234", 10);
+  const adminUser = await db.user.upsert({
+    where: { email: "admin@amardokan.app" },
+    update: { role: "OWNER" },
+    create: {
+      name: "Platform Admin",
+      email: "admin@amardokan.app",
+      passwordHash: adminPasswordHash,
+      role: "OWNER",
+    },
+  });
+  await db.shop.upsert({
+    where: { ownerId: adminUser.id },
+    update: {},
+    create: {
+      name: "Admin Test Store",
+      phone: "01700000001",
+      address: "Dhaka, Bangladesh",
+      ownerId: adminUser.id,
+    },
+  });
+
   const productsData = [
     { name: "Miniket Rice 5kg", sku: "RICE-5KG", purchasePrice: 320, sellingPrice: 360, stock: 42, lowStockAlert: 5, unit: "bag" },
     { name: "Soybean Oil 2L", sku: "OIL-2L", purchasePrice: 340, sellingPrice: 385, stock: 18, lowStockAlert: 5, unit: "bottle" },
@@ -271,7 +298,7 @@ async function main() {
   }
 
   console.log(
-    "Seed complete: demo@amardokan.app / demo1234 (owner), staff@amardokan.app / staff1234 (staff) (+ multi-shop customer ledger)"
+    "Seed complete: demo@amardokan.app / demo1234 (owner), staff@amardokan.app / staff1234 (staff), admin@amardokan.app / admin1234 (platform admin; needs PLATFORM_ADMIN_EMAILS) (+ multi-shop customer ledger)"
   );
 }
 
