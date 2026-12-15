@@ -40,16 +40,18 @@ import { cn } from "@/lib/utils";
 /* ------------------------------------------------------------------ */
 
 const handwriting =
-  "[font-family:'Segoe_Print','Bradley_Hand','Comic_Sans_MS',cursive]";
+  "[font-family:'Segoe_Print','Bradley_Hand',var(--font-hind-siliguri),cursive]";
 
 function Annotation({
   children,
   className,
   flip = false,
+  up = false,
 }: {
   children: React.ReactNode;
   className?: string;
   flip?: boolean;
+  up?: boolean;
 }) {
   return (
     <div
@@ -59,20 +61,28 @@ function Annotation({
       )}
       aria-hidden
     >
-      <p
-        className={cn(
-          handwriting,
-          "max-w-[130px] -rotate-6 text-[13px] leading-snug text-neutral-800",
-        )}
-      >
-        {children}
-      </p>
+      {!up && (
+        <p
+          className={cn(
+            handwriting,
+            "max-w-[150px] -rotate-6 text-[15px] leading-snug font-semibold text-neutral-800",
+          )}
+        >
+          {children}
+        </p>
+      )}
       <svg
-        width="44"
-        height="34"
+        width="52"
+        height="40"
         viewBox="0 0 44 34"
         fill="none"
-        className={cn("mt-1 text-neutral-800", flip && "-scale-x-100")}
+        className={cn(
+          "text-neutral-800",
+          !up && "mt-1",
+          flip && "-scale-x-100",
+          up && "-scale-y-100",
+          up && flip && "scale-x-[-1]",
+        )}
       >
         <path
           d="M4 3C16 16 28 24 38 26"
@@ -88,6 +98,16 @@ function Annotation({
           strokeLinejoin="round"
         />
       </svg>
+      {up && (
+        <p
+          className={cn(
+            handwriting,
+            "mt-1 max-w-[150px] -rotate-6 text-[15px] leading-snug font-semibold text-neutral-800",
+          )}
+        >
+          {children}
+        </p>
+      )}
     </div>
   );
 }
@@ -359,17 +379,30 @@ function Hero() {
         </span>
       </p>
 
-      <h1 className="relative mx-auto mt-7 max-w-4xl text-[42px] leading-[1.15] font-extrabold tracking-[-0.02em] text-neutral-900 sm:text-7xl sm:leading-[1.08]">
-        <span className="absolute top-3 left-20 hidden -rotate-6 xl:left-24 rounded-full bg-[#C4B5FD] px-3 py-1 text-[11px] font-bold tracking-normal text-neutral-800 shadow-sm lg:block">
+      {/* tags in flow on small screens so they never overlap the heading */}
+      <div className="mt-6 flex items-center justify-center gap-2.5 lg:hidden">
+        <span className="-rotate-3 rounded-full bg-[#C4B5FD] px-3.5 py-1.5 text-xs font-bold text-neutral-800 shadow-sm">
+          বাকি খাতা সহ
+        </span>
+        <span className="rotate-3 rounded-full bg-[#A8E063] px-3.5 py-1.5 text-xs font-bold text-neutral-800 shadow-sm">
+          খাতা ছাড়াই!
+        </span>
+      </div>
+
+      <h1 className="relative mx-auto mt-5 max-w-4xl text-[42px] leading-[1.22] font-extrabold text-neutral-900 sm:text-7xl sm:leading-[1.16] lg:mt-10">
+        <span className="absolute -top-9 left-[10%] hidden -rotate-6 rounded-full bg-[#C4B5FD] px-3.5 py-1.5 text-xs font-bold text-neutral-800 shadow-sm lg:block">
           বাকি খাতা সহ
         </span>
         দোকানের হিসাব এখন
         <br />
         একদম{" "}
-        <span className="relative inline-block px-1">
-          সহজ
-          <span className="absolute inset-x-0 bottom-1 -z-0 h-3 -rotate-1 rounded bg-[#CDEFA3] sm:h-4" />
-          <span className="absolute -top-3 -right-16 hidden rotate-6 rounded-full bg-[#A8E063] px-3 py-1 shadow-sm text-[11px] font-bold text-neutral-800 sm:block">
+        <span className="relative inline-block px-1.5">
+          <span
+            aria-hidden
+            className="absolute inset-x-0 bottom-[0.02em] h-[0.3em] -rotate-1 rounded-md bg-[#CDEFA3]"
+          />
+          <span className="relative">সহজ</span>
+          <span className="absolute top-1/2 -right-32 hidden -translate-y-1/2 rotate-6 rounded-full bg-[#A8E063] px-3.5 py-1.5 text-xs font-bold whitespace-nowrap text-neutral-800 shadow-sm lg:block">
             খাতা ছাড়াই!
           </span>
         </span>
@@ -396,15 +429,15 @@ function Hero() {
         </Link>
       </div>
 
-      <div className="relative mx-auto mt-16 max-w-4xl">
+      <div className="relative mx-auto mt-20 max-w-4xl">
         <div
           aria-hidden
           className="absolute -inset-x-10 top-6 -bottom-10 rounded-[48px] bg-[radial-gradient(55%_60%_at_30%_40%,rgba(196,181,253,0.35),transparent_70%),radial-gradient(50%_55%_at_75%_60%,rgba(168,224,99,0.28),transparent_70%)] blur-2xl"
         />
-        <Annotation className="-top-6 -left-36 text-left">
+        <Annotation className="-top-[74px] left-1 text-left xl:-left-24">
           Quick action buttons!
         </Annotation>
-        <Annotation className="-top-6 -right-36 text-left" flip>
+        <Annotation className="-top-[74px] right-1 text-right xl:-right-24" flip>
           Clean &amp; simple layout
         </Annotation>
         <div className="relative">
@@ -1064,10 +1097,10 @@ function AppIntro() {
           <div className="relative">
             <PhoneMock />
           </div>
-          <Annotation className="top-16 -left-2 text-left">
+          <Annotation className="top-20 left-0 text-left xl:left-2">
             app-এর মতোই চলবে!
           </Annotation>
-          <Annotation flip className="right-0 bottom-24 text-right">
+          <Annotation flip className="right-0 bottom-36 text-right xl:right-2">
             এক হাতে সব হিসাব
           </Annotation>
         </div>
@@ -1165,14 +1198,14 @@ function Integrations() {
             </div>
           ))}
         </div>
-        <Annotation className="-bottom-4 -left-40 text-left">
+        <Annotation up className="-bottom-16 left-2 text-left">
           সবকিছু এক জায়গায়!
         </Annotation>
       </div>
 
       <Link
         href="/register"
-        className="mt-10 inline-flex items-center gap-2 rounded-full border border-neutral-300 bg-white px-6 py-3 text-sm font-bold text-neutral-800 shadow-sm transition hover:border-neutral-400"
+        className="mt-16 inline-flex items-center gap-2 rounded-full border border-neutral-300 bg-white px-6 py-3 text-sm font-bold text-neutral-800 shadow-sm transition hover:border-neutral-400 lg:mt-20"
       >
         সব ফিচার দেখুন
         <ArrowRight className="size-4" />
