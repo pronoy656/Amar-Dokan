@@ -134,7 +134,7 @@ export default function BottomNav({
             })}
             <button
               type="button"
-              onClick={() => signOut({ callbackUrl: "/login" })}
+              onClick={() => signOut({ redirectTo: "/" })}
               className="flex w-full items-center gap-3 rounded-2xl px-3 py-3.5 text-[15px] font-semibold text-rose-600 active:bg-rose-50"
             >
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-50 text-rose-600">

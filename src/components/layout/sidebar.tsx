@@ -252,7 +252,7 @@ export function DashboardShell({
             </Link>
             <button
               type="button"
-              onClick={() => signOut({ callbackUrl: "/login" })}
+              onClick={() => signOut({ redirectTo: "/" })}
               className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-white/10 px-3 py-2.5 text-sm font-medium text-rose-100 transition-colors hover:bg-rose-500/30 hover:text-white"
             >
               <LogOut className="h-3.5 w-3.5" />

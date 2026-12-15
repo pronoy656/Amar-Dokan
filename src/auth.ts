@@ -62,5 +62,22 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       }
       return session;
     },
+    // Keep redirects on the current host. Returning a relative path
+    // avoids depending on AUTH_URL/baseUrl: on Vercel a missing or
+    // wrong AUTH_URL makes baseUrl the deployment-specific URL, which
+    // sits behind Vercel Authentication and bounces sign-out to
+    // vercel.com/login.
+    async redirect({ url, baseUrl }) {
+      if (url.startsWith("/")) return url;
+      try {
+        const target = new URL(url);
+        if (target.origin === new URL(baseUrl).origin) {
+          return `${target.pathname}${target.search}`;
+        }
+      } catch {
+        // fall through to landing
+      }
+      return "/";
+    },
   },
 });
