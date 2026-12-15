@@ -183,3 +183,41 @@
     }
   }
 }
+
+/* Smooth anchor scrolling (landing nav), off for reduced motion */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 24px;
+  }
+}
+
+/* Landing scroll-reveal — hidden state is only applied by JS
+   (reveal-pending) to below-the-fold elements, so no-JS and
+   reduced-motion visitors always see the full content. */
+[data-reveal].reveal-pending {
+  opacity: 0;
+  transform: translateY(24px);
+}
+[data-reveal="zoom"].reveal-pending {
+  transform: translateY(24px) scale(0.97);
+}
+[data-reveal="left"].reveal-pending {
+  transform: translateX(-28px);
+}
+[data-reveal="right"].reveal-pending {
+  transform: translateX(28px);
+}
+[data-reveal].reveal-pending.is-revealed {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.65s ease-out,
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal].reveal-pending {
+    opacity: 1;
+    transform: none;
+  }
+}

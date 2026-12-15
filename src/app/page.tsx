@@ -37,6 +37,7 @@ import {
   MoreVertical,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { CountUp, ScrollReveal } from "@/components/landing/scroll-reveal";
 
 /* ------------------------------------------------------------------ */
 /*  Amar Dokan landing — warm cream + pastel (yellow / lime /        */
@@ -127,7 +128,7 @@ function SectionHeading({
   center?: boolean;
 }) {
   return (
-    <div className={cn("max-w-2xl", center && "mx-auto text-center")}>
+    <div data-reveal className={cn("max-w-2xl", center && "mx-auto text-center")}>
       <h2 className="text-3xl leading-snug font-extrabold text-neutral-900 sm:text-4xl">
         {title}
       </h2>
@@ -221,7 +222,7 @@ function DashboardMock({
                 আজকের বিক্রি
               </p>
               <p className="mt-0.5 text-base font-extrabold text-neutral-900 sm:text-lg">
-                ৳১২,৪৫০
+                <CountUp value={12450} prefix="৳" />
               </p>
               <p className="flex items-center gap-0.5 text-[10px] font-semibold text-[#5B8A2E]">
                 <TrendingUp className="size-3" /> গতকালের চেয়ে বেশি
@@ -232,7 +233,7 @@ function DashboardMock({
                 মোট বাকি
               </p>
               <p className="mt-0.5 text-base font-extrabold text-neutral-900 sm:text-lg">
-                ৳৮,৩২০
+                <CountUp value={8320} prefix="৳" />
               </p>
               <p className="text-[10px] text-neutral-500">১৪ জন গ্রাহক</p>
             </div>
@@ -372,7 +373,7 @@ function Nav() {
 function Hero() {
   return (
     <section className="mx-auto w-full max-w-6xl px-5 pt-12 pb-16 text-center sm:px-8 sm:pt-20">
-      <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[13px]">
+      <p className="motion-safe:animate-fade-up flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[13px]">
         <span className="flex items-center gap-0.5" aria-hidden>
           {Array.from({ length: 5 }).map((_, i) => (
             <Star key={i} className="size-4 fill-[#F6D34A] text-[#F6D34A]" />
@@ -385,7 +386,7 @@ function Hero() {
       </p>
 
       {/* tags in flow on small screens so they never overlap the heading */}
-      <div className="mt-6 flex items-center justify-center gap-2.5 lg:hidden">
+      <div className="motion-safe:animate-fade-up mt-6 flex items-center justify-center gap-2.5 [animation-delay:80ms] lg:hidden">
         <span className="-rotate-3 rounded-full bg-[#C4B5FD] px-3.5 py-1.5 text-xs font-bold text-neutral-800 shadow-sm">
           বাকি খাতা সহ
         </span>
@@ -394,7 +395,7 @@ function Hero() {
         </span>
       </div>
 
-      <h1 className="relative mx-auto mt-5 max-w-4xl text-[42px] leading-[1.22] font-extrabold text-neutral-900 sm:text-7xl sm:leading-[1.16] lg:mt-10">
+      <h1 className="motion-safe:animate-fade-up relative mx-auto mt-5 [animation-delay:120ms] max-w-4xl text-[42px] leading-[1.22] font-extrabold text-neutral-900 sm:text-7xl sm:leading-[1.16] lg:mt-10">
         <span className="absolute -top-9 left-[10%] hidden -rotate-6 rounded-full bg-[#C4B5FD] px-3.5 py-1.5 text-xs font-bold text-neutral-800 shadow-sm lg:block">
           বাকি খাতা সহ
         </span>
@@ -413,12 +414,12 @@ function Hero() {
         </span>
       </h1>
 
-      <p className="mx-auto mt-6 max-w-2xl text-base leading-[1.8] font-medium text-neutral-600 sm:text-lg">
+      <p className="motion-safe:animate-fade-up mx-auto mt-6 max-w-2xl text-base leading-[1.8] font-medium text-neutral-600 [animation-delay:220ms] sm:text-lg">
         পণ্যের স্টক, প্রতিদিনের বিক্রি, গ্রাহকের বাকি আর ইনভয়েস — সব হিসাব
         এক জায়গায়। মোবাইল থেকেই চলবে, আলাদা অ্যাপ ইনস্টল করার দরকার নেই।
       </p>
 
-      <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+      <div className="motion-safe:animate-fade-up mt-8 flex flex-wrap items-center justify-center gap-3 [animation-delay:320ms]">
         <a
           href="#dashboard"
           className="rounded-full bg-[#F6D34A] px-9 py-4 text-base font-bold text-neutral-900 shadow-[0_14px_30px_-12px_rgba(214,178,40,0.9)] transition duration-300 hover:-translate-y-0.5 hover:bg-[#f2c93c] hover:shadow-[0_18px_36px_-12px_rgba(214,178,40,0.95)]"
@@ -434,7 +435,7 @@ function Hero() {
         </Link>
       </div>
 
-      <div className="relative mx-auto mt-20 max-w-4xl">
+      <div data-reveal="zoom" className="relative mx-auto mt-20 max-w-4xl">
         <div
           aria-hidden
           className="absolute -inset-x-10 top-6 -bottom-10 rounded-[48px] bg-[radial-gradient(55%_60%_at_30%_40%,rgba(196,181,253,0.35),transparent_70%),radial-gradient(50%_55%_at_75%_60%,rgba(168,224,99,0.28),transparent_70%)] blur-2xl"
@@ -590,13 +591,17 @@ function CashAvatar({ className }: { className?: string }) {
 
 function PaymentTile({
   className,
+  delay = 0,
   children,
 }: {
   className?: string;
+  delay?: number;
   children: React.ReactNode;
 }) {
   return (
     <article
+      data-reveal
+      data-reveal-delay={delay}
       className={cn(
         "group relative overflow-hidden rounded-[28px] p-6 text-left text-white transition duration-300 hover:-translate-y-1.5 sm:p-7",
         className,
@@ -610,18 +615,18 @@ function PaymentTile({
 function PaymentStrip() {
   return (
     <section className="mx-auto w-full max-w-6xl px-5 pt-4 pb-24 text-center sm:px-8">
-      <h2 className="mx-auto max-w-2xl text-2xl leading-snug font-extrabold text-neutral-900 sm:text-[32px]">
+      <h2 data-reveal className="mx-auto max-w-2xl text-2xl leading-snug font-extrabold text-neutral-900 sm:text-[32px]">
         গ্রাহক যেভাবেই টাকা দিক,
         <br className="hidden sm:block" /> হিসাব মিলবে এক জায়গায়
       </h2>
-      <p className="mx-auto mt-3 max-w-xl text-base leading-[1.75] font-medium text-neutral-600">
+      <p data-reveal data-reveal-delay={100} className="mx-auto mt-3 max-w-xl text-base leading-[1.75] font-medium text-neutral-600">
         বিকাশ, নগদ, রকেট, কার্ড কিংবা নগদ টাকা — যেভাবেই পেমেন্ট আসুক,
         সব হিসাব এক জায়গাতেই জমা হবে।
       </p>
 
       <div className="mx-auto mt-10 grid max-w-md gap-4 text-left min-[560px]:max-w-none min-[560px]:grid-cols-2 lg:grid-cols-4">
         {/* bKash — wide tile, big bird */}
-        <PaymentTile className="bg-gradient-to-br from-[#F43F8E] via-[#E2136E] to-[#A4133C] shadow-[0_24px_40px_-18px_rgba(226,19,110,0.65)] min-[560px]:col-span-2">
+        <PaymentTile delay={0} className="bg-gradient-to-br from-[#F43F8E] via-[#E2136E] to-[#A4133C] shadow-[0_24px_40px_-18px_rgba(226,19,110,0.65)] min-[560px]:col-span-2">
           <span
             aria-hidden
             className="absolute -top-12 -right-10 size-44 rounded-full bg-white/15 transition duration-500 group-hover:scale-125"
@@ -647,7 +652,7 @@ function PaymentStrip() {
         </PaymentTile>
 
         {/* Nagad — flame tile */}
-        <PaymentTile className="bg-gradient-to-br from-[#F97316] via-[#EE4023] to-[#B91C1C] shadow-[0_24px_40px_-18px_rgba(238,64,35,0.6)]">
+        <PaymentTile delay={80} className="bg-gradient-to-br from-[#F97316] via-[#EE4023] to-[#B91C1C] shadow-[0_24px_40px_-18px_rgba(238,64,35,0.6)]">
           <span
             aria-hidden
             className="absolute -right-8 -bottom-12 size-36 rounded-full bg-black/10 transition duration-500 group-hover:scale-125"
@@ -664,7 +669,7 @@ function PaymentStrip() {
         </PaymentTile>
 
         {/* Rocket — actual rocket taking off */}
-        <PaymentTile className="bg-gradient-to-b from-[#7C3AED] via-[#8C3494] to-[#4C1D95] shadow-[0_24px_40px_-18px_rgba(140,52,148,0.65)]">
+        <PaymentTile delay={160} className="bg-gradient-to-b from-[#7C3AED] via-[#8C3494] to-[#4C1D95] shadow-[0_24px_40px_-18px_rgba(140,52,148,0.65)]">
           <span
             aria-hidden
             className="absolute -top-10 -left-10 size-36 rounded-full bg-white/10 transition duration-500 group-hover:scale-125"
@@ -681,7 +686,7 @@ function PaymentStrip() {
         </PaymentTile>
 
         {/* bank card — realistic card visual */}
-        <PaymentTile className="bg-gradient-to-br from-[#334155] via-[#1E293B] to-[#0F172A] shadow-[0_24px_40px_-18px_rgba(15,23,42,0.65)] min-[560px]:col-span-2">
+        <PaymentTile delay={240} className="bg-gradient-to-br from-[#334155] via-[#1E293B] to-[#0F172A] shadow-[0_24px_40px_-18px_rgba(15,23,42,0.65)] min-[560px]:col-span-2">
           <span
             aria-hidden
             className="absolute -top-12 -right-8 size-44 rounded-full bg-white/10 transition duration-500 group-hover:scale-125"
@@ -714,7 +719,7 @@ function PaymentStrip() {
         </PaymentTile>
 
         {/* cash — avatar holding banknotes */}
-        <PaymentTile className="bg-gradient-to-br from-[#A8E063] via-[#56AB2F] to-[#2F7D1F] shadow-[0_24px_40px_-18px_rgba(86,171,47,0.65)] min-[560px]:col-span-2">
+        <PaymentTile delay={320} className="bg-gradient-to-br from-[#A8E063] via-[#56AB2F] to-[#2F7D1F] shadow-[0_24px_40px_-18px_rgba(86,171,47,0.65)] min-[560px]:col-span-2">
           <span
             aria-hidden
             className="absolute -bottom-14 -left-10 size-44 rounded-full bg-white/15 transition duration-500 group-hover:scale-125"
@@ -751,7 +756,7 @@ function Different() {
 
       <div className="mt-12 grid gap-5 md:grid-cols-3">
         {/* stock card */}
-        <article className="rounded-[24px] border border-neutral-200/70 bg-white p-7 shadow-[0_16px_40px_-24px_rgba(60,50,20,0.25)]">
+        <article data-reveal data-reveal-delay={0} className="rounded-[24px] border border-neutral-200/70 bg-white p-7 shadow-[0_16px_40px_-24px_rgba(60,50,20,0.25)]">
           <span className="flex size-11 items-center justify-center rounded-2xl bg-[#FFF3C4] text-[#B7791F]">
             <Package className="size-5" />
           </span>
@@ -785,7 +790,7 @@ function Different() {
         </article>
 
         {/* due card */}
-        <article className="rounded-[24px] border border-neutral-200/70 bg-white p-7 shadow-[0_16px_40px_-24px_rgba(60,50,20,0.25)]">
+        <article data-reveal data-reveal-delay={100} className="rounded-[24px] border border-neutral-200/70 bg-white p-7 shadow-[0_16px_40px_-24px_rgba(60,50,20,0.25)]">
           <span className="flex size-11 items-center justify-center rounded-2xl bg-[#EFEAFB] text-[#6D5BB5]">
             <Wallet className="size-5" />
           </span>
@@ -841,7 +846,7 @@ function Different() {
         </article>
 
         {/* POS card */}
-        <article className="rounded-[24px] border border-neutral-200/70 bg-white p-7 shadow-[0_16px_40px_-24px_rgba(60,50,20,0.25)]">
+        <article data-reveal data-reveal-delay={200} className="rounded-[24px] border border-neutral-200/70 bg-white p-7 shadow-[0_16px_40px_-24px_rgba(60,50,20,0.25)]">
           <span className="flex size-11 items-center justify-center rounded-2xl bg-[#EEF7DC] text-[#5B8A2E]">
             <ShoppingCart className="size-5" />
           </span>
@@ -901,7 +906,7 @@ function PowerfulFeatures() {
 
       <div className="mt-12 grid gap-5 lg:grid-cols-2">
         {/* lavender — due reminder */}
-        <article className="rounded-[28px] bg-[#C9BDF2] p-7 sm:p-9">
+        <article data-reveal data-reveal-delay={0} className="rounded-[28px] bg-[#C9BDF2] p-7 sm:p-9">
           <p className="inline-flex items-center gap-1.5 rounded-full bg-white/50 px-3 py-1 text-[11px] font-bold text-[#4B3A8F]">
             <Bell className="size-3.5" /> Pro ফিচার
           </p>
@@ -941,7 +946,7 @@ function PowerfulFeatures() {
         </article>
 
         {/* yellow — reports */}
-        <article className="rounded-[28px] bg-[#F7DC6F] p-7 sm:p-9">
+        <article data-reveal data-reveal-delay={100} className="rounded-[28px] bg-[#F7DC6F] p-7 sm:p-9">
           <p className="inline-flex items-center gap-1.5 rounded-full bg-white/50 px-3 py-1 text-[11px] font-bold text-[#7A5C00]">
             <BarChart3 className="size-3.5" /> রিপোর্ট
           </p>
@@ -1009,7 +1014,7 @@ function PowerfulFeatures() {
         </article>
 
         {/* lime — POS + barcode (full width) */}
-        <article className="rounded-[28px] bg-[#CDEFA3] p-7 sm:p-9 lg:col-span-2">
+        <article data-reveal data-reveal-delay={200} className="rounded-[28px] bg-[#CDEFA3] p-7 sm:p-9 lg:col-span-2">
           <div className="grid items-center gap-8 lg:grid-cols-2">
             <div>
               <p className="inline-flex items-center gap-1.5 rounded-full bg-white/50 px-3 py-1 text-[11px] font-bold text-[#44661F]">
@@ -1112,9 +1117,11 @@ function Benefits() {
         sub="প্রতিদিনের দোকান চালানোর আসল ঝামেলাগুলো মাথায় রেখেই আমার দোকান বানানো হয়েছে।"
       />
       <div className="mt-12 grid gap-5 md:grid-cols-3">
-        {cards.map((card) => (
+        {cards.map((card, i) => (
           <article
             key={card.title}
+            data-reveal
+            data-reveal-delay={i * 100}
             className="rounded-[24px] border border-neutral-200/70 bg-white p-7 shadow-[0_16px_40px_-24px_rgba(60,50,20,0.25)]"
           >
             <span
@@ -1148,7 +1155,7 @@ function DashboardPanel() {
         sub="দোকান খুলেই আজকের বিক্রি, বাকি আর লো স্টক — সবচেয়ে দরকারি হিসাবগুলো সবার আগে চোখে পড়বে।"
       />
 
-      <div className="relative mt-12 overflow-hidden rounded-[32px] bg-[#B8A9E8] p-7 sm:p-10">
+      <div data-reveal="zoom" className="relative mt-12 overflow-hidden rounded-[32px] bg-[#B8A9E8] p-7 sm:p-10">
         <div className="grid items-center gap-10 lg:grid-cols-5">
           <div className="lg:col-span-2">
             <p className="inline-flex items-center gap-1.5 rounded-full bg-white/40 px-3 py-1 text-[11px] font-bold text-[#4B3A8F]">
@@ -1369,7 +1376,7 @@ function AppIntro() {
       />
 
       <div className="relative mt-12 grid items-center gap-12 lg:grid-cols-2">
-        <div className="relative">
+        <div data-reveal="left" className="relative">
           <div
             aria-hidden
             className="absolute top-1/2 left-1/2 size-[380px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#E4DBFA] blur-3xl"
@@ -1387,8 +1394,8 @@ function AppIntro() {
 
         <div>
           <ul className="space-y-5">
-            {points.map((point) => (
-              <li key={point.title} className="flex items-start gap-4">
+            {points.map((point, i) => (
+              <li key={point.title} data-reveal="right" data-reveal-delay={i * 100} className="flex items-start gap-4">
                 <span
                   className={cn(
                     "flex size-11 shrink-0 items-center justify-center rounded-2xl",
@@ -1414,7 +1421,7 @@ function AppIntro() {
 
       {/* install steps — visual cards with a dashed path */}
       <div className="mt-16">
-        <div className="flex flex-wrap items-end justify-between gap-3">
+        <div data-reveal className="flex flex-wrap items-end justify-between gap-3">
           <h3 className="text-2xl font-extrabold text-neutral-900 sm:text-3xl">
             কীভাবে install করবেন
           </h3>
@@ -1440,9 +1447,11 @@ function AppIntro() {
               strokeLinecap="round"
             />
           </svg>
-          {steps.map((step) => (
+          {steps.map((step, i) => (
             <li
               key={step.n}
+              data-reveal
+              data-reveal-delay={i * 120}
               className={cn(
                 "group relative rounded-[28px] p-6 pt-8 transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_28px_48px_-26px_rgba(60,50,20,0.45)]",
                 step.bg,
@@ -1469,7 +1478,7 @@ function AppIntro() {
           ))}
         </ol>
 
-        <p className="mx-auto mt-8 flex max-w-3xl items-start justify-center gap-2 rounded-full bg-white px-5 py-3 text-center text-base leading-relaxed font-semibold text-neutral-600 shadow-[0_14px_36px_-24px_rgba(60,50,20,0.35)]">
+        <p data-reveal className="mx-auto mt-8 flex max-w-3xl items-start justify-center gap-2 rounded-full bg-white px-5 py-3 text-center text-base leading-relaxed font-semibold text-neutral-600 shadow-[0_14px_36px_-24px_rgba(60,50,20,0.35)]">
           <Wifi className="mt-1 size-4 shrink-0 text-neutral-400" />
           সৎ কথা: হিসাব cloud-এ থাকে বলে চালাতে internet লাগবে — অফলাইনে বিক্রি এখনো হয় না।
         </p>
@@ -1655,13 +1664,17 @@ function CartoonPerson({
 
 function BentoTile({
   className,
+  delay = 0,
   children,
 }: {
   className?: string;
+  delay?: number;
   children: React.ReactNode;
 }) {
   return (
     <article
+      data-reveal
+      data-reveal-delay={delay}
       className={cn(
         "group relative flex flex-col overflow-hidden rounded-[28px] p-6 text-left transition duration-300 hover:-translate-y-1 hover:shadow-[0_24px_44px_-24px_rgba(60,50,20,0.45)] sm:p-7",
         className,
@@ -1714,7 +1727,7 @@ function Integrations() {
       <div className="relative mx-auto mt-12 max-w-5xl">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {/* কর্মচারী অ্যাকাউন্ট — wide, cartoon people */}
-          <BentoTile className="bg-[#BFE3F7] sm:col-span-2">
+          <BentoTile delay={0} className="bg-[#BFE3F7] sm:col-span-2">
             <div className="flex h-full flex-col justify-between gap-4 sm:flex-row sm:items-end sm:gap-3">
               <div className="sm:max-w-[215px]">
                 <TileText
@@ -1745,7 +1758,7 @@ function Integrations() {
           </BentoTile>
 
           {/* বারকোড স্ক্যান */}
-          <BentoTile className="bg-[#D9CFF5]">
+          <BentoTile delay={70} className="bg-[#D9CFF5]">
             <TileText
               title="বারকোড স্ক্যান"
               text="ক্যামেরা ধরলেই পণ্য বিলে যোগ।"
@@ -1770,7 +1783,7 @@ function Integrations() {
           </BentoTile>
 
           {/* SMS রিমাইন্ডার — tall phone */}
-          <BentoTile className="bg-[#CDEFA3] lg:row-span-2">
+          <BentoTile delay={140} className="bg-[#CDEFA3] lg:row-span-2">
             <TileText
               title="SMS রিমাইন্ডার"
               text="বাকি থাকলে SMS-এ মনে করিয়ে দিন, সাথে পেমেন্ট লিংক।"
@@ -1795,7 +1808,7 @@ function Integrations() {
           </BentoTile>
 
           {/* ইনভয়েস প্রিন্ট */}
-          <BentoTile className="bg-[#F7DC6F]">
+          <BentoTile delay={210} className="bg-[#F7DC6F]">
             <TileText
               title="ইনভয়েস প্রিন্ট"
               text="বিল হলেই ইনভয়েস তৈরি, প্রিন্টও যাবে।"
@@ -1821,7 +1834,7 @@ function Integrations() {
           </BentoTile>
 
           {/* রিপোর্ট এক্সপোর্ট — wide chart */}
-          <BentoTile className="bg-[#FBD9AE] sm:col-span-2">
+          <BentoTile delay={280} className="bg-[#FBD9AE] sm:col-span-2">
             <div className="flex h-full flex-col justify-between gap-5 sm:flex-row sm:items-center sm:gap-4">
               <div className="sm:max-w-[195px]">
                 <TileText
@@ -1869,7 +1882,7 @@ function Integrations() {
           </BentoTile>
 
           {/* পেমেন্ট — fanned mini cards */}
-          <BentoTile className="bg-[#F9C6DE] sm:col-span-2">
+          <BentoTile delay={350} className="bg-[#F9C6DE] sm:col-span-2">
             <div className="flex h-full flex-col justify-between gap-5 sm:flex-row sm:items-center sm:gap-4">
               <div className="sm:max-w-[195px]">
                 <TileText
@@ -1892,7 +1905,7 @@ function Integrations() {
           </BentoTile>
 
           {/* নিরাপদ ডেটা */}
-          <BentoTile className="bg-[#CDEFA3]">
+          <BentoTile delay={420} className="bg-[#CDEFA3]">
             <TileText
               title="নিরাপদ ডেটা"
               text="প্রতিটা দোকানের হিসাব আলাদা ও সুরক্ষিত।"
@@ -1908,7 +1921,7 @@ function Integrations() {
           </BentoTile>
 
           {/* রাতের রিপোর্ট */}
-          <BentoTile className="bg-[#312E5E]">
+          <BentoTile delay={480} className="bg-[#312E5E]">
             <TileText
               dark
               title="রাতের রিপোর্ট"
@@ -2049,7 +2062,7 @@ function ShopkeeperMascot({ className }: { className?: string }) {
 function Branding() {
   return (
     <section className="mx-auto w-full max-w-6xl px-5 pb-24 sm:px-8">
-      <div className="relative overflow-hidden rounded-[36px] border border-[#E7DFC8] bg-[linear-gradient(120deg,#EDE9FE_0%,#FAF6EE_48%,#ECFCCB_100%)] px-6 py-12 shadow-[0_28px_56px_-32px_rgba(60,50,20,0.4)] sm:px-12">
+      <div data-reveal="zoom" className="relative overflow-hidden rounded-[36px] border border-[#E7DFC8] bg-[linear-gradient(120deg,#EDE9FE_0%,#FAF6EE_48%,#ECFCCB_100%)] px-6 py-12 shadow-[0_28px_56px_-32px_rgba(60,50,20,0.4)] sm:px-12">
         <span
           aria-hidden
           className="absolute -top-20 -right-16 size-64 rounded-full bg-[#F6D34A]/30 blur-2xl"
@@ -2060,7 +2073,7 @@ function Branding() {
         />
         <div className="relative grid items-center gap-10 lg:grid-cols-2">
           {/* mascot scene */}
-          <div className="relative mx-auto w-full max-w-[420px]">
+          <div data-reveal="left" data-reveal-delay={120} className="relative mx-auto w-full max-w-[420px]">
             <span
               aria-hidden
               className="absolute top-8 left-1/2 size-[300px] -translate-x-1/2 rounded-full bg-[#FDE68A]/70 sm:size-[340px]"
@@ -2098,7 +2111,7 @@ function Branding() {
           </div>
 
           {/* marketing copy */}
-          <div className="text-center lg:text-left">
+          <div data-reveal="right" data-reveal-delay={220} className="text-center lg:text-left">
             <p className="inline-flex rounded-full bg-white px-4 py-1.5 text-sm font-extrabold text-[#0E7A5F] shadow-sm">
               দোকানদারদের জন্য তৈরি
             </p>
@@ -2160,7 +2173,7 @@ function Pricing() {
       />
 
       <div className="mx-auto mt-14 grid max-w-3xl items-stretch gap-5 sm:grid-cols-2">
-        <article className="flex flex-col rounded-[28px] border border-neutral-200/70 bg-white p-7 shadow-[0_16px_40px_-24px_rgba(60,50,20,0.25)]">
+        <article data-reveal="left" className="flex flex-col rounded-[28px] border border-neutral-200/70 bg-white p-7 shadow-[0_16px_40px_-24px_rgba(60,50,20,0.25)]">
           <h3 className="text-lg font-bold text-neutral-900">Free</h3>
           <p className="mt-2 text-4xl font-extrabold tracking-tight text-neutral-900">
             ৳০
@@ -2187,7 +2200,7 @@ function Pricing() {
           </Link>
         </article>
 
-        <div className="relative shadow-[0_24px_50px_-24px_rgba(0,0,0,0.55)]">
+        <div data-reveal="right" data-reveal-delay={140} className="relative shadow-[0_24px_50px_-24px_rgba(0,0,0,0.55)]">
           <span className="absolute top-0 left-1/2 z-20 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#B8E986] px-4 py-1.5 text-[13px] font-extrabold whitespace-nowrap text-neutral-900 shadow-[0_8px_20px_-8px_rgba(120,180,60,0.9)] ring-4 ring-[#FAF6EE]">
             সবচেয়ে কাজের
           </span>
@@ -2288,7 +2301,7 @@ function Faq() {
             দোকানদাররা যেসব প্রশ্ন সবচেয়ে বেশি করেন, সেগুলোর উত্তর এখানে।
           </p>
 
-          <div className="relative mt-10 max-w-sm rounded-[24px] border border-neutral-200/70 bg-white p-6 pt-9 shadow-[0_16px_40px_-24px_rgba(60,50,20,0.35)]">
+          <div data-reveal="left" className="relative mt-10 max-w-sm rounded-[24px] border border-neutral-200/70 bg-white p-6 pt-9 shadow-[0_16px_40px_-24px_rgba(60,50,20,0.35)]">
             <p
               className={cn(
                 handwriting,
@@ -2318,9 +2331,11 @@ function Faq() {
         </div>
 
         <div className="space-y-3.5 lg:col-span-3">
-          {faqs.map((faq) => (
+          {faqs.map((faq, i) => (
             <details
               key={faq.question}
+              data-reveal="right"
+              data-reveal-delay={i * 70}
               className={cn(
                 "group rounded-[22px] border border-neutral-200/70 bg-white px-6 py-5 shadow-[0_12px_32px_-22px_rgba(60,50,20,0.35)] transition-colors duration-300",
                 faq.openTint,
@@ -2365,7 +2380,7 @@ function Faq() {
 function Cta() {
   return (
     <section className="mx-auto w-full max-w-6xl px-5 pb-24 sm:px-8">
-      <div className="relative overflow-hidden rounded-[32px] bg-[#F7DC6F] p-8 sm:p-12">
+      <div data-reveal="zoom" className="relative overflow-hidden rounded-[32px] bg-[#F7DC6F] p-8 sm:p-12">
         <div className="grid items-center gap-10 lg:grid-cols-2">
           <div>
             <p
@@ -2524,7 +2539,8 @@ function Footer() {
 
 export default function LandingPage() {
   return (
-    <main className="min-h-screen bg-[#FAF6EE] [font-family:var(--font-hind-siliguri),var(--font-jakarta),ui-sans-serif,system-ui,sans-serif]">
+    <main className="min-h-screen overflow-x-clip bg-[#FAF6EE] [font-family:var(--font-hind-siliguri),var(--font-jakarta),ui-sans-serif,system-ui,sans-serif]">
+      <ScrollReveal />
       <Nav />
       <Hero />
       <PaymentStrip />
