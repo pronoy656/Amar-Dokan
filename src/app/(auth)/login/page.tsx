@@ -4,7 +4,7 @@ import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
-import { Crown, Eye, EyeOff, ShieldCheck, Store, Users } from "lucide-react";
+import { Eye, EyeOff, Store } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,18 +16,14 @@ import { Label } from "@/components/ui/label";
 const QUICK_ACCESS_ACCOUNTS = [
   {
     key: "owner",
-    label: "মালিক (Owner)",
-    icon: Crown,
-    tint: "bg-[#FEF3C7] text-[#B7791F]",
+    label: "মালিক",
     email: "demo@amardokan.app",
     password: "demo1234",
     target: "/dashboard",
   },
   {
     key: "staff",
-    label: "কর্মচারী (Staff)",
-    icon: Users,
-    tint: "bg-[#DCFCE7] text-[#15803D]",
+    label: "কর্মচারী",
     email: "staff@amardokan.app",
     password: "staff1234",
     target: "/dashboard",
@@ -35,8 +31,6 @@ const QUICK_ACCESS_ACCOUNTS = [
   {
     key: "admin",
     label: "Admin",
-    icon: ShieldCheck,
-    tint: "bg-[#EDE9FE] text-[#6D5BB5]",
     email: "admin@amardokan.app",
     password: "admin1234",
     target: "/platform-admin",
@@ -221,49 +215,31 @@ function LoginForm() {
           </Button>
         </form>
 
-        <div className="mt-7 space-y-3">
-          <div className="flex items-center gap-3">
-            <span className="h-px flex-1 bg-neutral-200" />
-            <span className="text-[13px] font-bold text-neutral-500">
-              Quick Access (Test)
-            </span>
-            <span className="h-px flex-1 bg-neutral-200" />
-          </div>
-          <div className="grid grid-cols-1 gap-2.5">
-            {QUICK_ACCESS_ACCOUNTS.map((account) => {
-              const Icon = account.icon;
-              return (
-                <button
-                  key={account.key}
-                  type="button"
-                  onClick={() => handleQuickAccess(account)}
-                  disabled={loading}
-                  className="flex w-full items-center gap-3 rounded-2xl border border-neutral-200 bg-[#FAF7F0] px-4 py-3.5 text-left transition hover:-translate-y-0.5 hover:border-[#0E7A5F]/40 hover:bg-white hover:shadow-[0_16px_32px_-20px_rgba(60,50,20,0.45)] disabled:opacity-60"
-                >
-                  <span className={`flex size-10 shrink-0 items-center justify-center rounded-2xl sm:size-11 ${account.tint}`}>
-                    <Icon className="size-5.5" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-base font-extrabold text-neutral-900">
-                      {quickLoading === account.key ? "ঢুকছে..." : account.label}
-                    </span>
-                    <span className="block font-mono text-[11px] whitespace-nowrap text-neutral-500 sm:text-xs">
-                      {account.email}
-                    </span>
-                    <span className="block font-mono text-xs text-neutral-500">
-                      {account.password}
-                    </span>
-                  </span>
-                  <span className="shrink-0 rounded-full bg-neutral-900 px-2.5 py-1.5 text-xs sm:px-3 font-extrabold text-white">
-                    ঢুকুন
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-          <p className="text-center text-[13px] font-medium text-neutral-500">
-            এক click-এ demo account দিয়ে সরাসরি test করুন।
+        <div className="mt-7">
+          <p className="mb-2.5 text-center text-[13px] font-bold text-neutral-500">
+            Quick Access (Test)
           </p>
+          <div className="grid grid-cols-3 gap-2">
+            {QUICK_ACCESS_ACCOUNTS.map((account) => (
+              <button
+                key={account.key}
+                type="button"
+                onClick={() => handleQuickAccess(account)}
+                disabled={loading}
+                className="rounded-2xl border border-neutral-200 bg-[#FAF7F0] px-2 py-3 text-center transition hover:border-[#0E7A5F]/50 hover:bg-white disabled:opacity-60"
+              >
+                <span className="block text-sm font-extrabold text-neutral-900">
+                  {quickLoading === account.key ? "ঢুকছে..." : account.label}
+                </span>
+                <span className="mt-1 block font-mono text-[10px] break-all text-neutral-500">
+                  {account.email}
+                </span>
+                <span className="block font-mono text-[11px] text-neutral-500">
+                  {account.password}
+                </span>
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
