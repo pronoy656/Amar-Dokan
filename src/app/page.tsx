@@ -33,6 +33,8 @@ import {
   Nfc,
   Moon,
   Lock,
+  Globe,
+  MoreVertical,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -1334,9 +1336,30 @@ function AppIntro() {
     },
   ];
   const steps = [
-    "Browser-এ আমার দোকান খুলুন",
-    "“Install app” বোতামে চাপ দিন",
-    "হোম স্ক্রিন থেকে চালান",
+    {
+      n: "১",
+      bg: "bg-[#FDF3C8]",
+      badge: "bg-[#F6D34A] text-neutral-900",
+      title: "Browser-এ website খুলুন",
+      text: "ফোনের Chrome বা যেকোনো browser-এ আমার দোকানের website-এ যান।",
+      art: <InstallStepBrowser />,
+    },
+    {
+      n: "২",
+      bg: "bg-[#EDE7FC]",
+      badge: "bg-[#B7A6F2] text-neutral-900",
+      title: "“Install app” চাপুন",
+      text: "Browser-এর menu থেকে “Install app” বা “হোম স্ক্রিনে যোগ করুন” বেছে নিন।",
+      art: <InstallStepMenu />,
+    },
+    {
+      n: "৩",
+      bg: "bg-[#EAF6D2]",
+      badge: "bg-[#A8DC6B] text-neutral-900",
+      title: "হোম স্ক্রিন থেকে চালান",
+      text: "ব্যস! হোম স্ক্রিনের icon-এ চাপ দিলেই app-এর মতো খুলবে।",
+      art: <InstallStepHome />,
+    },
   ];
   return (
     <section id="app" className="mx-auto w-full max-w-6xl px-5 pb-24 sm:px-8">
@@ -1386,31 +1409,191 @@ function AppIntro() {
             ))}
           </ul>
 
-          <div className="mt-8 rounded-[28px] border border-neutral-200/70 bg-white p-5 shadow-[0_16px_40px_-24px_rgba(60,50,20,0.25)]">
-            <p className="text-base font-extrabold text-neutral-900">কীভাবে install করবেন</p>
-            <ol className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center">
-              {steps.map((step, i) => (
-                <li key={step} className="flex flex-1 items-center gap-2.5">
-                  <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-neutral-900 text-xs font-extrabold text-white">
-                    {["১", "২", "৩"][i]}
-                  </span>
-                  <span className="text-sm leading-snug font-bold text-neutral-700">
-                    {step}
-                  </span>
-                  {i < steps.length - 1 && (
-                    <ArrowRight className="ml-auto hidden size-4 shrink-0 text-neutral-300 sm:block" />
-                  )}
-                </li>
-              ))}
-            </ol>
-            <p className="mt-4 flex items-start gap-1.5 text-sm leading-relaxed font-medium text-neutral-500">
-              <Wifi className="mt-0.5 size-3.5 shrink-0" />
-              সৎ কথা: হিসাব cloud-এ থাকে বলে চালাতে internet লাগবে — অফলাইনে বিক্রি এখনো হয় না।
-            </p>
-          </div>
         </div>
       </div>
+
+      {/* install steps — visual cards with a dashed path */}
+      <div className="mt-16">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <h3 className="text-2xl font-extrabold text-neutral-900 sm:text-3xl">
+            কীভাবে install করবেন
+          </h3>
+          <p className="text-base font-semibold text-neutral-500">
+            মাত্র ৩ ধাপে — এক মিনিটেই হয়ে যাবে
+          </p>
+        </div>
+
+        <ol className="relative mt-8 grid gap-6 sm:grid-cols-3 sm:gap-5 lg:gap-8">
+          {/* dashed connector path (desktop) */}
+          <svg
+            aria-hidden
+            className="pointer-events-none absolute top-24 right-[16%] left-[16%] hidden h-6 w-[68%] text-neutral-400 sm:block"
+            viewBox="0 0 600 24"
+            preserveAspectRatio="none"
+            fill="none"
+          >
+            <path
+              d="M4 12 C 150 2, 250 22, 300 12 S 480 2, 596 12"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeDasharray="1 9"
+              strokeLinecap="round"
+            />
+          </svg>
+          {steps.map((step) => (
+            <li
+              key={step.n}
+              className={cn(
+                "group relative rounded-[28px] p-6 pt-8 transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_28px_48px_-26px_rgba(60,50,20,0.45)]",
+                step.bg,
+              )}
+            >
+              <span
+                className={cn(
+                  "absolute -top-4 left-6 flex size-10 items-center justify-center rounded-full text-lg font-extrabold shadow-[0_10px_20px_-8px_rgba(60,50,20,0.5)] ring-4 ring-[#FAF6EE]",
+                  step.badge,
+                )}
+              >
+                {step.n}
+              </span>
+              <div className="flex h-40 items-center justify-center transition duration-300 group-hover:scale-[1.04]">
+                {step.art}
+              </div>
+              <h4 className="mt-5 text-lg font-extrabold text-neutral-900">
+                {step.title}
+              </h4>
+              <p className="mt-1.5 text-base leading-[1.75] font-medium text-neutral-600">
+                {step.text}
+              </p>
+            </li>
+          ))}
+        </ol>
+
+        <p className="mx-auto mt-8 flex max-w-3xl items-start justify-center gap-2 rounded-full bg-white px-5 py-3 text-center text-base leading-relaxed font-semibold text-neutral-600 shadow-[0_14px_36px_-24px_rgba(60,50,20,0.35)]">
+          <Wifi className="mt-1 size-4 shrink-0 text-neutral-400" />
+          সৎ কথা: হিসাব cloud-এ থাকে বলে চালাতে internet লাগবে — অফলাইনে বিক্রি এখনো হয় না।
+        </p>
+      </div>
     </section>
+  );
+}
+
+/* Install step 1 — browser window with address bar */
+function InstallStepBrowser() {
+  return (
+    <div className="w-52 overflow-hidden rounded-2xl bg-white shadow-[0_20px_36px_-20px_rgba(60,50,20,0.45)]">
+      <div className="flex items-center gap-2 bg-neutral-100 px-3 py-2">
+        <span className="flex gap-1">
+          <span className="size-2 rounded-full bg-[#F28B82]" />
+          <span className="size-2 rounded-full bg-[#F6D34A]" />
+          <span className="size-2 rounded-full bg-[#A8DC6B]" />
+        </span>
+        <span className="flex flex-1 items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[10px] font-bold text-neutral-600">
+          <Lock className="size-3 text-emerald-600" />
+          amardokan.app
+        </span>
+        <Globe className="size-3.5 text-neutral-400" />
+      </div>
+      <div className="px-4 py-3.5">
+        <p className="flex items-center gap-1.5 text-xs font-extrabold text-neutral-900">
+          <span className="flex size-5 items-center justify-center rounded-md bg-neutral-900 text-white">
+            <Store className="size-3" />
+          </span>
+          আমার দোকান
+        </p>
+        <div className="mt-3 space-y-1.5">
+          <div className="h-2 w-4/5 rounded-full bg-neutral-200" />
+          <div className="h-2 w-3/5 rounded-full bg-neutral-200" />
+        </div>
+        <span className="mt-3 inline-block rounded-full bg-[#F6D34A] px-3 py-1.5 text-[10px] font-extrabold text-neutral-900">
+          ফ্রি শুরু করুন
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/* Install step 2 — browser menu with Install highlighted + tap */
+function InstallStepMenu() {
+  return (
+    <div className="relative w-52">
+      <div className="overflow-hidden rounded-2xl bg-white shadow-[0_20px_36px_-20px_rgba(60,50,20,0.45)]">
+        <div className="flex items-center justify-between bg-neutral-100 px-3 py-2">
+          <span className="flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[10px] font-bold text-neutral-600">
+            <Lock className="size-3 text-emerald-600" />
+            amardokan.app
+          </span>
+          <MoreVertical className="size-4 text-neutral-700" />
+        </div>
+        <ul className="space-y-1 p-2 text-[11px] font-bold text-neutral-400">
+          <li className="rounded-lg px-2.5 py-1.5">নতুন ট্যাব</li>
+          <li className="rounded-lg px-2.5 py-1.5">বুকমার্ক করুন</li>
+          <li className="flex items-center gap-2 rounded-lg bg-[#F6D34A] px-2.5 py-2 text-neutral-900 shadow-sm">
+            <Download className="size-3.5" />
+            Install app
+            <span className="ml-auto rounded-full bg-neutral-900 px-1.5 py-0.5 text-[8px] font-extrabold text-white">
+              এখানে চাপুন
+            </span>
+          </li>
+          <li className="rounded-lg px-2.5 py-1.5">শেয়ার করুন</li>
+        </ul>
+      </div>
+      {/* tap ripple + finger */}
+      <span aria-hidden className="absolute right-6 bottom-9">
+        <span className="absolute -top-3 -left-3 size-9 animate-ping rounded-full bg-[#B7A6F2]/50 motion-reduce:animate-none" />
+        <span className="relative block size-3.5 rounded-full bg-[#7C63D8] ring-4 ring-white" />
+      </span>
+    </div>
+  );
+}
+
+/* Install step 3 — phone home screen with Amar Dokan icon */
+function InstallStepHome() {
+  const apps = [
+    "bg-[#BFE3F7]",
+    "bg-[#F9C6DE]",
+    "bg-[#F6D34A]",
+    "bg-[#D9CFF5]",
+    "bg-[#FBC9A8]",
+    "bg-[#CDEFA3]",
+    "bg-[#BFE3F7]",
+  ];
+  return (
+    <div className="w-40 rounded-[28px] border border-neutral-900/10 bg-neutral-900 p-1.5 shadow-[0_24px_40px_-22px_rgba(60,50,20,0.55)]">
+      <div className="rounded-[23px] bg-gradient-to-b from-[#E4DBFA] to-[#FAF6EE] px-3 pt-3 pb-3.5">
+        <div className="mx-auto mb-3 h-3.5 w-12 rounded-full bg-neutral-900" />
+        <div className="grid grid-cols-4 gap-2">
+          {apps.slice(0, 4).map((bg, i) => (
+            <span key={i} className={cn("aspect-square rounded-[10px]", bg)} />
+          ))}
+          {apps.slice(4, 6).map((bg, i) => (
+            <span key={i} className={cn("aspect-square rounded-[10px]", bg)} />
+          ))}
+          {/* Amar Dokan icon — highlighted */}
+          <span className="relative col-span-1 flex flex-col items-center">
+            <span className="relative flex aspect-square w-full items-center justify-center rounded-[10px] bg-neutral-900 text-white ring-2 ring-[#7C63D8] ring-offset-2 ring-offset-[#F3EFE2]">
+              <Store className="size-4" />
+              <span
+                aria-hidden
+                className="absolute -right-1.5 -bottom-1.5 size-4 animate-ping rounded-full bg-[#A8DC6B]/70 motion-reduce:animate-none"
+              />
+              <span
+                aria-hidden
+                className="absolute -right-0.5 -bottom-0.5 size-2 rounded-full bg-[#5E9B2E] ring-2 ring-white"
+              />
+            </span>
+          </span>
+          <span className={cn("aspect-square rounded-[10px]", apps[6])} />
+        </div>
+        <p className="mt-2 text-center text-[9px] font-extrabold text-neutral-800">
+          আমার দোকান
+        </p>
+        <div className="mx-auto mt-2.5 flex w-fit gap-1">
+          <span className="size-1.5 rounded-full bg-neutral-800" />
+          <span className="size-1.5 rounded-full bg-neutral-300" />
+        </div>
+      </div>
+    </div>
   );
 }
 
