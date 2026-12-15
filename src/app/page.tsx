@@ -1102,10 +1102,10 @@ function AppIntro() {
           <div className="relative">
             <PhoneMock />
           </div>
-          <Annotation className="top-20 left-0 text-left xl:left-2">
+          <Annotation className="top-20 -left-2 text-left [&>p]:max-w-[108px]">
             app-এর মতোই চলবে!
           </Annotation>
-          <Annotation flip className="right-0 bottom-36 text-right xl:right-2">
+          <Annotation flip className="right-0 bottom-36 text-right [&>p]:ml-auto [&>p]:max-w-[108px] [&>svg]:ml-auto">
             এক হাতে সব হিসাব
           </Annotation>
         </div>
@@ -1349,20 +1349,20 @@ function Faq() {
             <MessageCircleQuestion className="size-3.5" />
             জিজ্ঞাসা ও উত্তর
           </span>
-          <h2 className="mt-5 text-3xl font-extrabold tracking-tight text-neutral-900 sm:text-4xl">
+          <h2 className="mt-5 text-3xl leading-snug font-extrabold text-neutral-900 sm:text-4xl">
             সাধারণ
             <br />
             জিজ্ঞাসা
           </h2>
-          <p className="mt-3 max-w-sm text-[15px] leading-relaxed text-neutral-500">
+          <p className="mt-3 max-w-sm text-base leading-[1.75] font-medium text-neutral-600">
             দোকানদাররা যেসব প্রশ্ন সবচেয়ে বেশি করেন, সেগুলোর উত্তর এখানে।
           </p>
 
-          <div className="relative mt-8 max-w-sm rounded-[24px] border border-neutral-200/70 bg-white p-6 shadow-[0_16px_40px_-24px_rgba(60,50,20,0.35)]">
+          <div className="relative mt-10 max-w-sm rounded-[24px] border border-neutral-200/70 bg-white p-6 pt-8 shadow-[0_16px_40px_-24px_rgba(60,50,20,0.35)]">
             <p
               className={cn(
                 handwriting,
-                "absolute -top-3 right-5 -rotate-3 text-sm text-neutral-600",
+                "absolute top-0 left-6 -translate-y-1/2 -rotate-3 rounded-full bg-[#F6D34A] px-3.5 py-1 text-[15px] font-bold whitespace-nowrap text-neutral-900 shadow-sm ring-4 ring-[#FAF6EE]",
               )}
             >
               আমরা আছি পাশে!
@@ -1370,7 +1370,7 @@ function Faq() {
             <span className="flex size-11 items-center justify-center rounded-2xl bg-[#F6D34A]">
               <Mail className="size-5 text-neutral-900" />
             </span>
-            <h3 className="mt-4 text-base font-extrabold text-neutral-900">
+            <h3 className="mt-4 text-lg font-extrabold text-neutral-900">
               আরও প্রশ্ন আছে?
             </h3>
             <p className="mt-2 text-base leading-[1.75] font-medium text-neutral-600">
@@ -1379,7 +1379,7 @@ function Faq() {
             </p>
             <a
               href="mailto:hello@amardokan.app"
-              className="mt-4 inline-flex items-center gap-2 rounded-full bg-neutral-900 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-neutral-700"
+              className="mt-5 inline-flex items-center gap-2 rounded-full bg-neutral-900 px-6 py-3 text-base font-bold text-white transition hover:bg-neutral-700"
             >
               মেইল করুন
               <ArrowRight className="size-4" />
@@ -1400,13 +1400,13 @@ function Faq() {
                 <span className="flex-1">
                   <span
                     className={cn(
-                      "mb-1 inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold text-neutral-700",
+                      "mb-1.5 inline-block rounded-full px-3 py-1 text-xs font-bold text-neutral-700",
                       faq.tint,
                     )}
                   >
                     {faq.tag}
                   </span>
-                  <span className="block text-[15px] font-bold text-neutral-900">
+                  <span className="block text-base leading-snug font-extrabold text-neutral-900 sm:text-[17px]">
                     {faq.question}
                   </span>
                 </span>
@@ -1419,7 +1419,7 @@ function Faq() {
                   <Plus className="size-4" />
                 </span>
               </summary>
-              <p className="mt-3 pr-[52px] text-sm leading-relaxed text-neutral-500">
+              <p className="mt-3 pr-[52px] text-[15px] leading-[1.8] font-medium text-neutral-600">
                 {faq.answer}
               </p>
             </details>
@@ -1582,7 +1582,7 @@ function Footer() {
 
       <div className="border-t border-neutral-800">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-5 py-5 text-xs text-neutral-500 sm:px-8">
-          <p>© {new Date().getFullYear()} Amar Dokan — সর্বস্বত্ব সংরক্ষিত</p>
+          <p>© Amar Dokan — সর্বস্বত্ব সংরক্ষিত</p>
           <p>বাংলাদেশের দোকানদারদের জন্য ভালোবাসা দিয়ে তৈরি</p>
         </div>
       </div>
