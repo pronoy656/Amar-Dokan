@@ -38,6 +38,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { CountUp, ScrollReveal } from "@/components/landing/scroll-reveal";
+import { InstallButton } from "@/components/landing/install-button";
 
 /* ------------------------------------------------------------------ */
 /*  Amar Dokan landing — warm cream + pastel (yellow / lime /        */
@@ -351,6 +352,7 @@ function Nav() {
       </nav>
 
       <div className="ml-auto flex items-center gap-2 md:ml-0">
+        <InstallButton variant="nav" className="hidden md:inline-flex" />
         <Link
           href="/login"
           className="rounded-full px-4 py-2 text-sm font-semibold text-neutral-700 transition hover:bg-white"
@@ -433,6 +435,7 @@ function Hero() {
           ফ্রি অ্যাকাউন্ট খুলুন
           <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
         </Link>
+        <InstallButton variant="hero" />
       </div>
 
       <div data-reveal="zoom" className="relative mx-auto mt-20 max-w-4xl">
@@ -1477,6 +1480,10 @@ function AppIntro() {
             </li>
           ))}
         </ol>
+
+        <div data-reveal className="mt-10 text-center">
+          <InstallButton variant="section" />
+        </div>
 
         <p data-reveal className="mx-auto mt-8 flex max-w-3xl items-start justify-center gap-2 rounded-full bg-white px-5 py-3 text-center text-base leading-relaxed font-semibold text-neutral-600 shadow-[0_14px_36px_-24px_rgba(60,50,20,0.35)]">
           <Wifi className="mt-1 size-4 shrink-0 text-neutral-400" />
