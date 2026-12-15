@@ -326,12 +326,12 @@ function DashboardMock({
 
 function Nav() {
   return (
-    <header className="mx-auto flex w-full max-w-6xl items-center gap-4 px-5 py-5 sm:px-8">
+    <header className="mx-auto flex w-full max-w-6xl items-center gap-2 px-4 py-4 sm:gap-4 sm:px-8 sm:py-5">
       <Link href="/" className="flex items-center gap-2">
-        <span className="flex size-9 items-center justify-center rounded-xl bg-neutral-900 text-white">
-          <Store className="size-5" />
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-neutral-900 text-white sm:size-9">
+          <Store className="size-4.5 sm:size-5" />
         </span>
-        <span className="text-lg font-extrabold tracking-tight whitespace-nowrap text-neutral-900">
+        <span className="text-base font-extrabold tracking-tight whitespace-nowrap text-neutral-900 sm:text-lg">
           আমার দোকান
         </span>
       </Link>
@@ -351,17 +351,17 @@ function Nav() {
         </a>
       </nav>
 
-      <div className="ml-auto flex items-center gap-2 md:ml-0">
+      <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2 md:ml-0">
         <InstallButton variant="nav" className="hidden md:inline-flex" />
         <Link
           href="/login"
-          className="rounded-full px-4 py-2 text-sm font-semibold text-neutral-700 transition hover:bg-white"
+          className="rounded-full px-2.5 py-2 text-sm font-semibold whitespace-nowrap text-neutral-700 transition hover:bg-white sm:px-4"
         >
           লগইন
         </Link>
         <Link
           href="/register"
-          className="rounded-full bg-neutral-900 px-5 py-2.5 text-sm font-semibold whitespace-nowrap text-white shadow-sm transition hover:bg-neutral-700"
+          className="rounded-full bg-neutral-900 px-3.5 py-2.5 text-[13px] font-semibold whitespace-nowrap text-white shadow-sm transition hover:bg-neutral-700 sm:px-5 sm:text-sm"
         >
           ফ্রি শুরু করুন
         </Link>
@@ -374,7 +374,7 @@ function Nav() {
 
 function Hero() {
   return (
-    <section className="mx-auto w-full max-w-6xl px-5 pt-12 pb-16 text-center sm:px-8 sm:pt-20">
+    <section className="mx-auto w-full max-w-6xl px-5 pt-8 pb-14 text-center sm:px-8 sm:pt-20 sm:pb-16">
       <p className="motion-safe:animate-fade-up flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[13px]">
         <span className="flex items-center gap-0.5" aria-hidden>
           {Array.from({ length: 5 }).map((_, i) => (
@@ -397,7 +397,7 @@ function Hero() {
         </span>
       </div>
 
-      <h1 className="motion-safe:animate-fade-up relative mx-auto mt-5 [animation-delay:120ms] max-w-4xl text-[42px] leading-[1.22] font-extrabold text-neutral-900 sm:text-7xl sm:leading-[1.16] lg:mt-10">
+      <h1 className="motion-safe:animate-fade-up relative mx-auto mt-5 [animation-delay:120ms] max-w-4xl text-[38px] leading-[1.25] font-extrabold text-neutral-900 sm:text-7xl sm:leading-[1.16] lg:mt-10">
         <span className="absolute -top-9 left-[10%] hidden -rotate-6 rounded-full bg-[#C4B5FD] px-3.5 py-1.5 text-xs font-bold text-neutral-800 shadow-sm lg:block">
           বাকি খাতা সহ
         </span>
@@ -421,16 +421,16 @@ function Hero() {
         এক জায়গায়। মোবাইল থেকেই চলবে, আলাদা অ্যাপ ইনস্টল করার দরকার নেই।
       </p>
 
-      <div className="motion-safe:animate-fade-up mt-8 flex flex-wrap items-center justify-center gap-3 [animation-delay:320ms]">
+      <div className="motion-safe:animate-fade-up mx-auto mt-8 flex max-w-sm flex-col items-stretch justify-center gap-3 [animation-delay:320ms] sm:max-w-none sm:flex-row sm:flex-wrap sm:items-center">
         <a
           href="#dashboard"
-          className="rounded-full bg-[#F6D34A] px-9 py-4 text-base font-bold text-neutral-900 shadow-[0_14px_30px_-12px_rgba(214,178,40,0.9)] transition duration-300 hover:-translate-y-0.5 hover:bg-[#f2c93c] hover:shadow-[0_18px_36px_-12px_rgba(214,178,40,0.95)]"
+          className="rounded-full bg-[#F6D34A] px-9 py-4 text-center text-base font-bold text-neutral-900 shadow-[0_14px_30px_-12px_rgba(214,178,40,0.9)] transition duration-300 hover:-translate-y-0.5 hover:bg-[#f2c93c] hover:shadow-[0_18px_36px_-12px_rgba(214,178,40,0.95)]"
         >
           ডেমো দেখুন
         </a>
         <Link
           href="/register"
-          className="group inline-flex items-center gap-1.5 rounded-full px-4 py-3 text-base font-bold text-neutral-800 transition hover:bg-white"
+          className="group inline-flex items-center justify-center gap-1.5 rounded-full bg-white/70 px-4 py-3.5 text-base font-bold text-neutral-800 transition hover:bg-white sm:bg-transparent sm:py-3"
         >
           ফ্রি অ্যাকাউন্ট খুলুন
           <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
@@ -438,7 +438,7 @@ function Hero() {
         <InstallButton variant="hero" />
       </div>
 
-      <div data-reveal="zoom" className="relative mx-auto mt-20 max-w-4xl">
+      <div data-reveal="zoom" className="relative mx-auto mt-16 max-w-4xl sm:mt-20">
         <div
           aria-hidden
           className="absolute -inset-x-10 top-6 -bottom-10 rounded-[48px] bg-[radial-gradient(55%_60%_at_30%_40%,rgba(196,181,253,0.35),transparent_70%),radial-gradient(50%_55%_at_75%_60%,rgba(168,224,99,0.28),transparent_70%)] blur-2xl"
