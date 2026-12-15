@@ -22,10 +22,18 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { isOwner, type Role } from "@/lib/roles";
 import { Button } from "@/components/ui/button";
 import BottomNav, { useIsStandalone } from "@/components/pwa/bottom-nav";
 
-const navSections = [
+type NavSection = {
+  title: string;
+  /** Owner-only sections are hidden from staff navigation entirely. */
+  ownerOnly?: boolean;
+  items: { href: string; label: string; icon: typeof LayoutDashboard }[];
+};
+
+const navSections: NavSection[] = [
   {
     title: "Overview",
     items: [
@@ -50,6 +58,7 @@ const navSections = [
   },
   {
     title: "Owner · মালিক",
+    ownerOnly: true,
     items: [
       { href: "/admin", label: "Owner Panel (মালিকের প্যানেল)", icon: ShieldCheck },
       { href: "/billing", label: "Billing & Plan", icon: CreditCard },
@@ -99,15 +108,20 @@ const pageTitles: Record<string, { title: string; subtitle: string }> = {
 
 export function DashboardShell({
   accountSlot,
+  userRole = "OWNER",
   showPlatformAdmin = false,
   children,
 }: {
   accountSlot: ReactNode;
+  /** Shop role from the layout: STAFF never see owner-only links
+   * (Owner Panel, Billing) in the sidebar, header or mobile nav. */
+  userRole?: Role;
   /** True only for PLATFORM_ADMIN_EMAILS users — reveals the
    * cross-shop platform dashboard link in the sidebar. */
   showPlatformAdmin?: boolean;
   children: ReactNode;
 }) {
+  const owner = isOwner(userRole);
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const standalone = useIsStandalone();
@@ -120,9 +134,13 @@ export function DashboardShell({
       subtitle: "Shop management owner panel",
     };
 
+  const roleNavSections = owner
+    ? navSections
+    : navSections.filter((section) => !section.ownerOnly);
+
   const visibleNavSections = showPlatformAdmin
     ? [
-        ...navSections,
+        ...roleNavSections,
         {
           title: "Platform",
           items: [
@@ -134,7 +152,7 @@ export function DashboardShell({
           ],
         },
       ]
-    : navSections;
+    : roleNavSections;
 
   return (
     <div className="flex min-h-screen bg-muted/30">
@@ -169,7 +187,7 @@ export function DashboardShell({
                 Amar Dokan
               </span>
               <span className="mt-1 block text-[11px] font-medium text-emerald-300/80">
-                Owner Workspace
+                {owner ? "Owner Workspace" : "Staff Workspace"}
               </span>
             </div>
           </Link>
@@ -275,16 +293,18 @@ export function DashboardShell({
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
               BDT (৳) · Live
             </span>
-            <Button
-              size="sm"
-              variant="outline"
-              nativeButton={false}
-              render={<Link href="/admin" />}
-              className="hidden sm:inline-flex"
-            >
-              <ShieldCheck className="mr-1.5 h-3.5 w-3.5" />
-              Owner
-            </Button>
+            {owner && (
+              <Button
+                size="sm"
+                variant="outline"
+                nativeButton={false}
+                render={<Link href="/admin" />}
+                className="hidden sm:inline-flex"
+              >
+                <ShieldCheck className="mr-1.5 h-3.5 w-3.5" />
+                Owner
+              </Button>
+            )}
             <Button
               size="sm"
               nativeButton={false}
@@ -303,7 +323,7 @@ export function DashboardShell({
       </div>
 
       {/* App shell: bottom tab bar on phones / installed app */}
-      <BottomNav />
+      <BottomNav isOwner={owner} />
     </div>
   );
 }

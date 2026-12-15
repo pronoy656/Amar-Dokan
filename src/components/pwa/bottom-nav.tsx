@@ -47,16 +47,39 @@ const tabs = [
   { href: "/customers", label: "বাকি", icon: Users },
 ];
 
-const moreLinks = [
+const moreLinks: {
+  href: string;
+  label: string;
+  icon: typeof FileText;
+  ownerOnly?: boolean;
+}[] = [
   { href: "/invoices", label: "Invoices", icon: FileText },
   { href: "/expenses", label: "Expenses", icon: Wallet },
   { href: "/reports", label: "Reports", icon: ChartColumnIncreasing },
-  { href: "/admin", label: "Admin Panel", icon: ShieldCheck },
-  { href: "/billing", label: "Billing & Plan", icon: CreditCard },
+  {
+    href: "/admin",
+    label: "Owner Panel (মালিকের প্যানেল)",
+    icon: ShieldCheck,
+    ownerOnly: true,
+  },
+  {
+    href: "/billing",
+    label: "Billing & Plan",
+    icon: CreditCard,
+    ownerOnly: true,
+  },
   { href: "/portal", label: "Customer Portal", icon: ExternalLink },
 ];
 
-export default function BottomNav() {
+export default function BottomNav({
+  isOwner = true,
+}: {
+  /** Staff never see owner-only links (Owner Panel, Billing) here. */
+  isOwner?: boolean;
+}) {
+  const visibleMoreLinks = isOwner
+    ? moreLinks
+    : moreLinks.filter((link) => !link.ownerOnly);
   const pathname = usePathname();
   const [moreOpen, setMoreOpen] = useState(false);
 
@@ -93,7 +116,7 @@ export default function BottomNav() {
             </button>
           </div>
           <div className="mt-3 space-y-1">
-            {moreLinks.map((item) => {
+            {visibleMoreLinks.map((item) => {
               const Icon = item.icon;
               return (
                 <Link
