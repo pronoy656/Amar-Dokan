@@ -34,6 +34,22 @@ async function main() {
     },
   });
 
+  // Demo staff for the same shop, so the staff experience (counter
+  // work only — no Owner Panel, billing, deletes or reminder SMS)
+  // can be previewed without sending a real invite first.
+  const staffPasswordHash = await bcrypt.hash("staff1234", 10);
+  await db.user.upsert({
+    where: { email: "staff@amardokan.app" },
+    update: { role: "STAFF", staffOfShopId: shop.id },
+    create: {
+      name: "Demo Staff",
+      email: "staff@amardokan.app",
+      passwordHash: staffPasswordHash,
+      role: "STAFF",
+      staffOfShopId: shop.id,
+    },
+  });
+
   const productsData = [
     { name: "Miniket Rice 5kg", sku: "RICE-5KG", purchasePrice: 320, sellingPrice: 360, stock: 42, lowStockAlert: 5, unit: "bag" },
     { name: "Soybean Oil 2L", sku: "OIL-2L", purchasePrice: 340, sellingPrice: 385, stock: 18, lowStockAlert: 5, unit: "bottle" },
@@ -254,7 +270,9 @@ async function main() {
     });
   }
 
-  console.log("Seed complete: demo@amardokan.app / demo1234 (+ multi-shop customer ledger)");
+  console.log(
+    "Seed complete: demo@amardokan.app / demo1234 (owner), staff@amardokan.app / staff1234 (staff) (+ multi-shop customer ledger)"
+  );
 }
 
 main()
