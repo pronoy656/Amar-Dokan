@@ -152,3 +152,34 @@
     @apply font-sans;
   }
 }
+/* Pro pricing card — neon light travelling around the border */
+@layer components {
+  .pro-neon::before {
+    content: "";
+    position: absolute;
+    inset: -75%;
+    pointer-events: none;
+    background: conic-gradient(
+      transparent 0deg,
+      transparent 292deg,
+      rgba(168, 224, 99, 0.5) 320deg,
+      #b8e986 340deg,
+      #f6d34a 352deg,
+      transparent 360deg
+    );
+    animation: pro-neon-spin 3.2s linear infinite;
+  }
+
+  @keyframes pro-neon-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pro-neon::before {
+      animation: none;
+      background: linear-gradient(135deg, #b8e986, #f6d34a);
+    }
+  }
+}

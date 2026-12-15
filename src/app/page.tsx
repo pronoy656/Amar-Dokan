@@ -1229,14 +1229,14 @@ function Pricing() {
         sub="মূল হিসাব সবসময় বিনামূল্যে। বাড়তি সুবিধা চাইলে Pro নিন — কোনো লুকানো খরচ নেই।"
       />
 
-      <div className="mx-auto mt-12 grid max-w-3xl gap-5 sm:grid-cols-2">
-        <article className="rounded-[28px] border border-neutral-200/70 bg-white p-7 shadow-[0_16px_40px_-24px_rgba(60,50,20,0.25)]">
+      <div className="mx-auto mt-14 grid max-w-3xl items-stretch gap-5 sm:grid-cols-2">
+        <article className="flex flex-col rounded-[28px] border border-neutral-200/70 bg-white p-7 shadow-[0_16px_40px_-24px_rgba(60,50,20,0.25)]">
           <h3 className="text-lg font-bold text-neutral-900">Free</h3>
           <p className="mt-2 text-4xl font-extrabold tracking-tight text-neutral-900">
             ৳০
             <span className="text-sm font-medium text-neutral-400"> / মাস</span>
           </p>
-          <ul className="mt-6 space-y-2.5 text-sm text-neutral-600">
+          <ul className="mt-6 mb-7 space-y-3 text-[15px] font-medium text-neutral-600">
             {[
               "পণ্য ও স্টক হিসাব",
               "বিক্রি (POS) ও ইনভয়েস",
@@ -1251,22 +1251,24 @@ function Pricing() {
           </ul>
           <Link
             href="/register"
-            className="mt-7 block rounded-full border border-neutral-300 py-3 text-center text-sm font-bold text-neutral-800 transition hover:bg-[#FAF7F0]"
+            className="mt-auto block rounded-full border border-neutral-300 py-3.5 text-center text-base font-bold text-neutral-800 transition hover:bg-[#FAF7F0]"
           >
             ফ্রি শুরু করুন
           </Link>
         </article>
 
-        <article className="relative rounded-[28px] bg-neutral-900 p-7 text-white shadow-[0_24px_50px_-24px_rgba(0,0,0,0.5)]">
-          <span className="absolute -top-3 right-6 rotate-3 rounded-full bg-[#B8E986] px-3 py-1 text-[11px] font-bold text-neutral-900">
+        <div className="relative shadow-[0_24px_50px_-24px_rgba(0,0,0,0.55)]">
+          <span className="absolute top-0 left-1/2 z-20 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#B8E986] px-4 py-1.5 text-[13px] font-extrabold whitespace-nowrap text-neutral-900 shadow-[0_8px_20px_-8px_rgba(120,180,60,0.9)] ring-4 ring-[#FAF6EE]">
             সবচেয়ে কাজের
           </span>
+          <div className="pro-neon relative h-full overflow-hidden rounded-[28px] bg-neutral-900 p-[2.5px]">
+          <article className="relative flex h-full flex-col overflow-hidden rounded-[26px] bg-neutral-900 p-7 pt-9 text-white">
           <h3 className="text-lg font-bold">Pro</h3>
           <p className="mt-2 text-4xl font-extrabold tracking-tight">
             ৳৪৯৯
             <span className="text-sm font-medium text-neutral-400"> / মাস</span>
           </p>
-          <ul className="mt-6 space-y-2.5 text-sm text-neutral-300">
+          <ul className="mt-6 mb-7 space-y-3 text-[15px] font-medium text-neutral-200">
             {[
               "Free-এর সব ফিচার",
               "বাকি আদায়ের SMS রিমাইন্ডার + পেমেন্ট লিংক",
@@ -1281,11 +1283,13 @@ function Pricing() {
           </ul>
           <Link
             href="/register"
-            className="mt-7 block rounded-full bg-[#F5D76E] py-3 text-center text-sm font-bold text-neutral-900 transition hover:bg-[#f0cd4e]"
+            className="mt-auto block rounded-full bg-[#F5D76E] py-3.5 text-center text-base font-bold text-neutral-900 transition hover:bg-[#f0cd4e]"
           >
             Pro দিয়ে শুরু করুন
           </Link>
-        </article>
+          </article>
+          </div>
+        </div>
       </div>
     </section>
   );
