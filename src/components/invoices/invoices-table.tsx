@@ -212,7 +212,7 @@ export function InvoicesTable({ invoices }: { invoices: InvoiceRow[] }) {
             ))}
             {filtered.length === 0 && (
               <TableRow className="hover:bg-transparent">
-                <TableCell colSpan={8} className="p-0">
+                <TableCell colSpan={8} className="px-4 py-2 sm:px-6">
                   {invoices.length === 0 ? (
                     <EmptyState
                       icon={Receipt}

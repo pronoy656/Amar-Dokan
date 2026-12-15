@@ -252,7 +252,7 @@ export function CustomersTable({
             ))}
             {filtered.length === 0 && (
               <TableRow className="hover:bg-transparent">
-                <TableCell colSpan={6} className="p-0">
+                <TableCell colSpan={6} className="px-4 py-2 sm:px-6">
                   {customers.length === 0 ? (
                     <EmptyState
                       icon={Users}

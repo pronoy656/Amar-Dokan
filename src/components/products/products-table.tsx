@@ -135,7 +135,7 @@ export function ProductsTable({ products }: { products: ProductFormValues[] }) {
             })}
             {filtered.length === 0 && (
               <TableRow className="hover:bg-transparent">
-                <TableCell colSpan={7} className="p-0">
+                <TableCell colSpan={7} className="px-4 py-2 sm:px-6">
                   {products.length === 0 ? (
                     <EmptyState
                       icon={PackageOpen}

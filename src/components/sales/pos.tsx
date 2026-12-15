@@ -200,7 +200,7 @@ export function Pos({
             }
           />
         ) : filtered.length === 0 ? (
-          <div className="rounded-2xl border border-dashed">
+          <div>
             <SearchEmptyState
               query={query}
               noun="পণ্য"

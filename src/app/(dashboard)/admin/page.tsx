@@ -363,7 +363,7 @@ async function AdminContent() {
                   })}
                   {customers.length === 0 && (
                     <TableRow className="hover:bg-transparent">
-                      <TableCell colSpan={5} className="p-0">
+                      <TableCell colSpan={5} className="px-4 py-2 sm:px-6">
                         <EmptyState
                           compact
                           icon={Users}
@@ -559,7 +559,7 @@ async function AdminContent() {
                   ))}
                   {invoices.length === 0 && (
                     <TableRow className="hover:bg-transparent">
-                      <TableCell colSpan={6} className="p-0">
+                      <TableCell colSpan={6} className="px-4 py-2 sm:px-6">
                         <EmptyState
                           compact
                           icon={Receipt}
