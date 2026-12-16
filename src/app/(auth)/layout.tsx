@@ -79,15 +79,15 @@ export default function AuthLayout({
           </div>
         </div>
 
-        {/* shopkeeper artwork, bottom-right */}
-        <div className="absolute right-0 bottom-16 z-[5] h-[62%] w-[68%] xl:bottom-20">
+        {/* shopkeeper artwork, vertically centered */}
+        <div className="absolute top-1/2 right-0 z-[5] h-[62%] w-[68%] -translate-y-1/2">
           <Image
             src="/Your%20Business%20in%20One%20Place.png"
             alt="দোকানদার ফোনে বিক্রি, খরচ, স্টক আর রিপোর্ট দেখছেন"
             fill
             priority
             sizes="40vw"
-            className="object-contain object-bottom drop-shadow-[0_24px_36px_rgba(6,78,59,0.28)]"
+            className="object-contain object-center drop-shadow-[0_24px_36px_rgba(6,78,59,0.28)]"
           />
         </div>
 
