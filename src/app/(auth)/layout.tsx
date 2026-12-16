@@ -84,7 +84,7 @@ export default function AuthLayout({
           <div className="flex min-h-0 flex-1 items-center justify-center px-10 py-4 xl:px-14">
             <div className="relative h-full max-h-[520px] w-full">
               <Image
-                src="/Your%20Business%20in%20One%20Place.png"
+                src="/login-artwork-transparent.png"
                 alt="দোকানদার ফোনে বিক্রি, খরচ, স্টক আর রিপোর্ট দেখছেন"
                 fill
                 priority
