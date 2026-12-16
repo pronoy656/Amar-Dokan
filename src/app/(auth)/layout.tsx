@@ -105,7 +105,7 @@ export default function AuthLayout({
               <path d="M0,90 C180,30 320,150 520,105 C650,76 740,60 800,80 L800,160 L0,160 Z" fill="#0E7A5F" opacity="0.25" />
               <path d="M0,115 C200,55 360,160 560,120 C680,96 760,90 800,105 L800,160 L0,160 Z" fill="#0B6350" />
             </svg>
-            <p className="absolute bottom-7 left-10 z-10 -rotate-2 text-[19px] font-extrabold text-white italic xl:left-14 xl:text-[21px]">
+            <p className="absolute bottom-11 left-10 z-10 -rotate-2 rounded-full bg-[#0B6350] px-5 py-2 text-[19px] font-extrabold text-white italic shadow-lg shadow-emerald-900/25 xl:bottom-12 xl:left-14 xl:text-[21px]">
               খাতা ছাড়াই দোকান চলছে! ✨
             </p>
           </div>
