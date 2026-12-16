@@ -4,10 +4,9 @@ import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
-import { Eye, EyeOff, Store } from "lucide-react";
+import { Eye, EyeOff, Lock, LogIn, Mail, Store } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 
 // Quick-access demo logins for testing the owner / staff / platform
 // admin experiences in one click. Always shown during the testing
@@ -48,6 +47,7 @@ function LoginForm() {
   const [loading, setLoading] = useState(false);
   const [quickLoading, setQuickLoading] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
+  const [remember, setRemember] = useState(true);
 
   async function loginWithCredentials(
     userEmail: string,
@@ -124,31 +124,31 @@ function LoginForm() {
   }
 
   return (
-    <div className="[font-family:var(--font-hind-siliguri),var(--font-jakarta),ui-sans-serif,system-ui,sans-serif]">
+    <div>
       {/* mobile brand row (desktop gets the side panel) */}
-      <Link href="/" className="mb-6 flex items-center justify-center gap-2.5 lg:hidden">
-        <span className="flex size-10 items-center justify-center rounded-2xl bg-neutral-900 text-white shadow-sm">
+      <Link href="/" className="mb-5 flex items-center justify-center gap-2.5 lg:hidden">
+        <span className="flex size-10 items-center justify-center rounded-2xl bg-[#0E7A5F] text-white shadow-sm">
           <Store className="size-5" />
         </span>
         <span className="text-xl font-extrabold tracking-tight text-neutral-900">
-          আমার দোকান
+          আমার <span className="text-[#0E7A5F]">দোকান</span>
         </span>
       </Link>
 
-      <div className="rounded-[28px] border border-[#E7DFC8] bg-white p-6 shadow-[0_28px_56px_-32px_rgba(60,50,20,0.45)] sm:p-8">
+      <div className="rounded-[32px] border border-neutral-100 bg-white p-6 shadow-[0_32px_64px_-28px_rgba(6,78,59,0.35)] sm:p-9">
         <div className="text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ECFCCB] px-3.5 py-1.5 text-[13px] font-extrabold text-[#44661F]">
-            খাতা ছাড়াই দোকান চলছে!
+          <span className="mx-auto flex size-[72px] items-center justify-center rounded-full bg-[#E6F6EC] text-[#0E7A5F]">
+            <Store className="size-9" />
           </span>
-          <h1 className="mt-4 text-[28px] leading-tight font-extrabold text-neutral-900">
-            আবার স্বাগতম 👋
+          <h1 className="mt-5 text-[32px] leading-tight font-extrabold text-neutral-900">
+            আবার <span className="text-[#0E7A5F]">স্বাগতম!</span>
           </h1>
           <p className="mt-1.5 text-base font-medium text-neutral-600">
-            লগইন করে দোকানের হিসাব দেখুন — বিক্রি, বাকি আর স্টক এক জায়গায়।
+            আপনার আমার দোকান অ্যাকাউন্টে লগইন করুন
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-7 space-y-4">
+        <form onSubmit={handleSubmit} className="mt-8 space-y-4">
           {error && (
             <p
               role="alert"
@@ -157,65 +157,80 @@ function LoginForm() {
               {error}
             </p>
           )}
-          <div className="space-y-2">
-            <Label htmlFor="email" className="text-[15px] font-bold text-neutral-800">
-              ইমেইল
-            </Label>
+          <div className="relative">
+            <Mail className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-neutral-400" />
             <Input
               id="email"
               type="email"
-              placeholder="you@shop.com"
+              placeholder="ইমেইল"
+              aria-label="ইমেইল"
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               disabled={loading}
               required
-              className="h-12 rounded-2xl border-neutral-200 bg-[#FAF7F0] px-4 text-base focus-visible:border-[#0E7A5F] focus-visible:ring-[#0E7A5F]/25"
+              className="h-[52px] rounded-2xl border-neutral-200 bg-white pr-4 pl-12 text-base shadow-sm focus-visible:border-[#0E7A5F] focus-visible:ring-[#0E7A5F]/25"
             />
           </div>
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <Label htmlFor="password" className="text-[15px] font-bold text-neutral-800">
-                পাসওয়ার্ড
-              </Label>
-              <Link
-                href="/forgot-password"
-                className="py-1 text-sm font-semibold text-[#0E7A5F] underline-offset-4 hover:underline"
-              >
-                পাসওয়ার্ড ভুলে গেছেন?
-              </Link>
-            </div>
-            <div className="relative">
-              <Input
-                id="password"
-                type={showPassword ? "text" : "password"}
-                autoComplete="current-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                disabled={loading}
-                required
-                className="h-12 rounded-2xl border-neutral-200 bg-[#FAF7F0] px-4 pr-12 text-base focus-visible:border-[#0E7A5F] focus-visible:ring-[#0E7A5F]/25"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((v) => !v)}
-                aria-label={showPassword ? "পাসওয়ার্ড লুকান" : "পাসওয়ার্ড দেখুন"}
-                className="absolute top-1/2 right-2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-neutral-500 transition hover:bg-white hover:text-neutral-800"
-              >
-                {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
-              </button>
-            </div>
+          <div className="relative">
+            <Lock className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-neutral-400" />
+            <Input
+              id="password"
+              type={showPassword ? "text" : "password"}
+              placeholder="পাসওয়ার্ড"
+              aria-label="পাসওয়ার্ড"
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              disabled={loading}
+              required
+              className="h-[52px] rounded-2xl border-neutral-200 bg-white pr-12 pl-12 text-base shadow-sm focus-visible:border-[#0E7A5F] focus-visible:ring-[#0E7A5F]/25"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((v) => !v)}
+              aria-label={showPassword ? "পাসওয়ার্ড লুকান" : "পাসওয়ার্ড দেখুন"}
+              className="absolute top-1/2 right-2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-800"
+            >
+              {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
+            </button>
           </div>
+
+          <div className="flex items-center justify-between pt-1">
+            <label className="flex cursor-pointer items-center gap-2 text-[15px] font-semibold text-neutral-700">
+              <input
+                type="checkbox"
+                checked={remember}
+                onChange={(e) => setRemember(e.target.checked)}
+                className="size-[18px] rounded accent-[#0E7A5F]"
+              />
+              মনে রাখুন
+            </label>
+            <Link
+              href="/forgot-password"
+              className="py-1 text-[15px] font-bold text-[#0E7A5F] underline-offset-4 hover:underline"
+            >
+              পাসওয়ার্ড ভুলে গেছেন?
+            </Link>
+          </div>
+
           <Button
             type="submit"
             disabled={loading}
-            className="h-12 w-full rounded-full bg-[#0E7A5F] text-base font-extrabold text-white shadow-[0_14px_30px_-12px_rgba(14,122,95,0.7)] transition hover:bg-[#0B6350]"
+            className="h-[54px] w-full rounded-full bg-[#0E7A5F] text-[17px] font-extrabold text-white shadow-[0_16px_32px_-12px_rgba(14,122,95,0.75)] transition hover:bg-[#0B6350]"
           >
+            <LogIn className="size-5" />
             {loading && !quickLoading ? "ঢুকছে..." : "লগইন করুন"}
           </Button>
         </form>
 
-        <div className="mt-7">
+        <div className="mt-7 flex items-center gap-4" aria-hidden>
+          <span className="h-px flex-1 bg-neutral-200" />
+          <span className="text-sm font-bold text-neutral-500">অথবা</span>
+          <span className="h-px flex-1 bg-neutral-200" />
+        </div>
+
+        <div className="mt-5">
           <p className="mb-2.5 text-center text-[13px] font-bold text-neutral-500">
             Quick Access (Test)
           </p>
@@ -226,7 +241,7 @@ function LoginForm() {
                 type="button"
                 onClick={() => handleQuickAccess(account)}
                 disabled={loading}
-                className="rounded-2xl border border-neutral-200 bg-[#FAF7F0] px-2 py-3 text-center transition hover:border-[#0E7A5F]/50 hover:bg-white disabled:opacity-60"
+                className="rounded-2xl border border-neutral-200 bg-white px-2 py-3 text-center shadow-sm transition hover:border-[#0E7A5F]/60 hover:bg-[#F2FAF4] disabled:opacity-60"
               >
                 <span className="block text-sm font-extrabold text-neutral-900">
                   {quickLoading === account.key ? "ঢুকছে..." : account.label}
@@ -241,17 +256,17 @@ function LoginForm() {
             ))}
           </div>
         </div>
-      </div>
 
-      <p className="mt-6 text-center text-base font-medium text-neutral-600">
-        নতুন দোকানদার?
-        <Link
-          href="/register"
-          className="ml-1.5 font-extrabold text-[#0E7A5F] underline-offset-4 hover:underline"
-        >
-          ফ্রি অ্যাকাউন্ট খুলুন
-        </Link>
-      </p>
+        <p className="mt-7 text-center text-base font-medium text-neutral-600">
+          নতুন দোকানদার?
+          <Link
+            href="/register"
+            className="ml-1.5 font-extrabold text-[#0E7A5F] underline-offset-4 hover:underline"
+          >
+            ফ্রি অ্যাকাউন্ট খুলুন
+          </Link>
+        </p>
+      </div>
     </div>
   );
 }
