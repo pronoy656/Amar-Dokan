@@ -8,11 +8,11 @@ import {
   Wallet,
 } from "lucide-react";
 
-/* Auth layout matching the reference composition, adapted to the
-   Amar Dokan brand: illustrated left panel (logo, headline, feature
-   list, shopkeeper artwork, wave footer) + white right side with a
-   large rounded card. Artwork: public/Your Business in One Place.png
-   (transparent version; upload pending). */
+/* Auth layout: illustrated left panel as a plain flex column —
+   header, headline + features, artwork centered in the remaining
+   space, wave footer. No absolute positioning for the artwork, so
+   it stays balanced at every viewport height.
+   Artwork: public/Your Business in One Place.png (transparent). */
 
 const FEATURES = [
   { icon: TrendingUp, label: "বিক্রি ট্র্যাক করুন", color: "bg-emerald-100 text-emerald-700" },
@@ -27,7 +27,7 @@ export default function AuthLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="grid min-h-screen bg-white lg:grid-cols-[55fr_45fr] [font-family:var(--font-hind-siliguri),var(--font-jakarta),ui-sans-serif,system-ui,sans-serif]">
+    <div className="grid min-h-screen bg-white lg:h-screen lg:grid-cols-[55fr_45fr] [font-family:var(--font-hind-siliguri),var(--font-jakarta),ui-sans-serif,system-ui,sans-serif]">
       {/* ---------- Left illustrated panel ---------- */}
       <div className="relative hidden overflow-hidden bg-gradient-to-br from-[#EAF7FF] via-[#E6F6EC] to-[#D2F0DC] lg:block">
         {/* soft blobs */}
@@ -39,25 +39,25 @@ export default function AuthLayout({
           className="absolute top-8 right-8 h-24 w-32 opacity-40 [background-image:radial-gradient(circle,#0E7A5F_1.6px,transparent_1.6px)] [background-size:14px_14px]"
         />
 
-        <div className="relative z-10 flex h-full flex-col px-10 pt-9 xl:px-14">
-          {/* logo */}
-          <Link href="/" className="flex items-center gap-3">
-            <span className="flex size-12 items-center justify-center rounded-2xl bg-[#0E7A5F] text-white shadow-[0_12px_24px_-10px_rgba(14,122,95,0.8)]">
-              <Store className="size-6" />
-            </span>
-            <span>
-              <span className="block text-[26px] leading-none font-extrabold tracking-tight text-neutral-900">
-                আমার <span className="text-[#0E7A5F]">দোকান</span>
+        <div className="relative z-10 flex h-full flex-col">
+          {/* header */}
+          <div className="shrink-0 px-10 pt-8 xl:px-14 xl:pt-10">
+            <Link href="/" className="flex w-fit items-center gap-3">
+              <span className="flex size-12 items-center justify-center rounded-2xl bg-[#0E7A5F] text-white shadow-[0_12px_24px_-10px_rgba(14,122,95,0.8)]">
+                <Store className="size-6" />
               </span>
-              <span className="mt-1 block text-[13px] font-semibold text-neutral-600">
-                স্মার্ট ব্যবসা, সহজ হিসাব।
+              <span>
+                <span className="block text-[26px] leading-none font-extrabold tracking-tight text-neutral-900">
+                  আমার <span className="text-[#0E7A5F]">দোকান</span>
+                </span>
+                <span className="mt-1 block text-[13px] font-semibold text-neutral-600">
+                  স্মার্ট ব্যবসা, সহজ হিসাব।
+                </span>
               </span>
-            </span>
-          </Link>
+            </Link>
 
-          {/* headline + features */}
-          <div className="mt-12 max-w-[46%] xl:mt-16">
-            <h2 className="text-[40px] leading-[1.15] font-extrabold text-neutral-900 xl:text-[46px]">
+            {/* headline + features */}
+            <h2 className="mt-8 max-w-[560px] text-[36px] leading-[1.15] font-extrabold text-neutral-900 xl:mt-10 xl:text-[44px]">
               দোকানের পুরো ব্যবসা{" "}
               <span className="relative inline-block text-[#0E7A5F]">
                 এক জায়গায়
@@ -66,44 +66,50 @@ export default function AuthLayout({
                 </svg>
               </span>
             </h2>
-            <ul className="mt-10 space-y-5">
+            <ul className="mt-7 grid max-w-[560px] grid-cols-2 gap-x-8 gap-y-4 xl:mt-9">
               {FEATURES.map((f) => (
-                <li key={f.label} className="flex items-center gap-3.5">
+                <li key={f.label} className="flex items-center gap-3">
                   <span className={`flex size-10 shrink-0 items-center justify-center rounded-full shadow-sm ${f.color}`}>
                     <f.icon className="size-5" />
                   </span>
-                  <span className="text-[17px] font-bold text-neutral-800">{f.label}</span>
+                  <span className="text-[16px] font-bold whitespace-nowrap text-neutral-800 xl:text-[17px]">
+                    {f.label}
+                  </span>
                 </li>
               ))}
             </ul>
           </div>
-        </div>
 
-        {/* shopkeeper artwork, vertically centered */}
-        <div className="absolute top-1/2 right-0 z-[5] h-[62%] w-[68%] -translate-y-1/2">
-          <Image
-            src="/Your%20Business%20in%20One%20Place.png"
-            alt="দোকানদার ফোনে বিক্রি, খরচ, স্টক আর রিপোর্ট দেখছেন"
-            fill
-            priority
-            sizes="40vw"
-            className="object-contain object-center drop-shadow-[0_24px_36px_rgba(6,78,59,0.28)]"
-          />
-        </div>
+          {/* artwork: centered in whatever space remains */}
+          <div className="flex min-h-0 flex-1 items-center justify-center px-10 py-4 xl:px-14">
+            <div className="relative h-full max-h-[520px] w-full">
+              <Image
+                src="/Your%20Business%20in%20One%20Place.png"
+                alt="দোকানদার ফোনে বিক্রি, খরচ, স্টক আর রিপোর্ট দেখছেন"
+                fill
+                priority
+                sizes="45vw"
+                className="object-contain object-center drop-shadow-[0_24px_36px_rgba(6,78,59,0.28)]"
+              />
+            </div>
+          </div>
 
-        {/* wave footer with tagline */}
-        <svg
-          aria-hidden
-          viewBox="0 0 800 160"
-          preserveAspectRatio="none"
-          className="absolute bottom-0 left-0 z-[6] h-32 w-full xl:h-36"
-        >
-          <path d="M0,90 C180,30 320,150 520,105 C650,76 740,60 800,80 L800,160 L0,160 Z" fill="#0E7A5F" opacity="0.25" />
-          <path d="M0,115 C200,55 360,160 560,120 C680,96 760,90 800,105 L800,160 L0,160 Z" fill="#0B6350" />
-        </svg>
-        <p className="absolute bottom-10 left-10 z-10 -rotate-2 text-[19px] font-extrabold text-white italic xl:left-14 xl:text-[21px]">
-          খাতা ছাড়াই দোকান চলছে! ✨
-        </p>
+          {/* wave footer with tagline */}
+          <div className="relative h-24 shrink-0 xl:h-28">
+            <svg
+              aria-hidden
+              viewBox="0 0 800 160"
+              preserveAspectRatio="none"
+              className="absolute inset-0 h-full w-full"
+            >
+              <path d="M0,90 C180,30 320,150 520,105 C650,76 740,60 800,80 L800,160 L0,160 Z" fill="#0E7A5F" opacity="0.25" />
+              <path d="M0,115 C200,55 360,160 560,120 C680,96 760,90 800,105 L800,160 L0,160 Z" fill="#0B6350" />
+            </svg>
+            <p className="absolute bottom-7 left-10 z-10 -rotate-2 text-[19px] font-extrabold text-white italic xl:left-14 xl:text-[21px]">
+              খাতা ছাড়াই দোকান চলছে! ✨
+            </p>
+          </div>
+        </div>
       </div>
 
       {/* ---------- Right card side ---------- */}
