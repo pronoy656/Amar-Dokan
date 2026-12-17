@@ -63,7 +63,7 @@ export function VideoButton() {
               </button>
               <video
                 ref={videoRef}
-                src="/videos/amar-dokan-walkthrough.mp4"
+                src="/videos/amar-dokan-walkthrough-v4.mp4"
                 controls
                 playsInline
                 className="h-full w-full object-contain"
