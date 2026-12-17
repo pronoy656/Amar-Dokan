@@ -1101,20 +1101,78 @@ function Benefits() {
     {
       icon: Wallet,
       chip: "bg-[#FFF3C4] text-[#B7791F]",
+      ring: "hover:border-[#E8C84A] focus-visible:border-[#E8C84A]",
+      bar: "bg-[#E8C84A]",
       title: "বাকির হিসাব এক নজরে",
       text: "কোন গ্রাহকের কত বাকি, কবে নিয়েছে, কত শোধ করেছে — সব এক জায়গায়। খাতা উল্টে খুঁজতে হয় না, ভুলও হয় না।",
+      demo: (
+        <ul className="space-y-2 text-sm font-bold text-neutral-700" aria-hidden>
+          {[
+            ["রহিম উদ্দিন", "৳২,৪০০"],
+            ["করিম শেখ", "৳৮৫০"],
+          ].map(([name, amount]) => (
+            <li
+              key={name}
+              className="flex items-center justify-between rounded-xl bg-[#FFF8E1] px-3.5 py-2.5 transition duration-300 group-hover:translate-x-1"
+            >
+              <span>{name}</span>
+              <span className="text-[#B7791F]">{amount} বাকি</span>
+            </li>
+          ))}
+        </ul>
+      ),
     },
     {
       icon: TriangleAlert,
       chip: "bg-[#EFEAFB] text-[#6D5BB5]",
+      ring: "hover:border-[#B8A9E8] focus-visible:border-[#B8A9E8]",
+      bar: "bg-[#8B76D6]",
       title: "স্টক শেষ হওয়ার আগেই জানুন",
       text: "কোন পণ্য শেষ হয়ে আসছে সেটা আগেই দেখতে পাবেন। স্টক ফুরিয়ে যাওয়ার আগেই অর্ডার দিয়ে রাখতে পারবেন।",
+      demo: (
+        <div className="space-y-3" aria-hidden>
+          {[
+            ["চিনি ১ কেজি", "মাত্র ৪টি বাকি", "w-[18%]"],
+            ["সয়াবিন তেল", "মাত্র ৭টি বাকি", "w-[32%]"],
+          ].map(([name, left, width]) => (
+            <div key={name}>
+              <p className="flex items-center justify-between text-sm font-bold text-neutral-700">
+                <span>{name}</span>
+                <span className="text-[#6D5BB5]">{left}</span>
+              </p>
+              <span className="mt-1.5 block h-2 overflow-hidden rounded-full bg-[#EFEAFB]">
+                <span
+                  className={cn(
+                    "block h-full rounded-full bg-[#8B76D6] transition-all duration-500 group-hover:brightness-110",
+                    width,
+                  )}
+                />
+              </span>
+            </div>
+          ))}
+        </div>
+      ),
     },
     {
       icon: Smartphone,
       chip: "bg-[#EEF7DC] text-[#5B8A2E]",
+      ring: "hover:border-[#A8DC6B] focus-visible:border-[#A8DC6B]",
+      bar: "bg-[#7FB83E]",
       title: "দোকানে না থাকলেও হিসাব হাতে",
       text: "মোবাইল থেকেই আজকের বিক্রি, বাকি আর স্টক দেখতে পারবেন। কর্মচারী বিক্রি করলেও হিসাব আপনার কাছেই থাকবে।",
+      demo: (
+        <div
+          className="flex items-center justify-between rounded-xl bg-[#F2F9E4] px-3.5 py-3 transition duration-300 group-hover:translate-x-1"
+          aria-hidden
+        >
+          <span className="text-sm font-bold text-neutral-700">
+            আজকের বিক্রি
+          </span>
+          <span className="text-lg font-extrabold text-[#44661F]">
+            ৳১২,৪৫০
+          </span>
+        </div>
+      ),
     },
   ];
   return (
@@ -1129,11 +1187,22 @@ function Benefits() {
             key={card.title}
             data-reveal
             data-reveal-delay={i * 100}
-            className="rounded-[24px] border border-neutral-200/70 bg-white p-6 shadow-[0_16px_40px_-24px_rgba(60,50,20,0.25)] sm:p-7"
+            tabIndex={0}
+            className={cn(
+              "group relative overflow-hidden rounded-[24px] border border-neutral-200/70 bg-white p-6 shadow-[0_16px_40px_-24px_rgba(60,50,20,0.25)] transition duration-300 outline-none hover:-translate-y-1.5 hover:shadow-[0_28px_48px_-26px_rgba(60,50,20,0.4)] focus-visible:-translate-y-1.5 sm:p-7",
+              card.ring,
+            )}
           >
             <span
+              aria-hidden
               className={cn(
-                "flex size-11 items-center justify-center rounded-2xl",
+                "absolute inset-x-0 top-0 h-1 origin-left scale-x-0 transition-transform duration-500 group-hover:scale-x-100 group-focus-visible:scale-x-100",
+                card.bar,
+              )}
+            />
+            <span
+              className={cn(
+                "flex size-11 items-center justify-center rounded-2xl transition duration-300 group-hover:scale-110 group-hover:-rotate-6",
                 card.chip,
               )}
             >
@@ -1145,6 +1214,9 @@ function Benefits() {
             <p className="mt-2 text-base leading-[1.75] font-medium text-neutral-600">
               {card.text}
             </p>
+            <div className="mt-5 border-t border-dashed border-neutral-200 pt-5">
+              {card.demo}
+            </div>
           </article>
         ))}
       </div>
