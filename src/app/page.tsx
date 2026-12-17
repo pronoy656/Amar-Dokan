@@ -1223,15 +1223,15 @@ function Benefits() {
     <section className="mx-auto w-full max-w-6xl px-5 pb-16 sm:px-8 sm:pb-24">
       <div
         data-reveal="zoom"
-        className="relative overflow-hidden rounded-[32px] border border-[#F0DDB8] bg-[linear-gradient(125deg,#FFF8EA_0%,#FDEBD0_55%,#FBE3C2_100%)] p-7 shadow-[0_28px_56px_-36px_rgba(146,96,20,0.45)] sm:p-10"
+        className="relative overflow-hidden rounded-[32px] border border-[#E7DFC8] bg-[linear-gradient(120deg,#EDE9FE_0%,#FAF6EE_48%,#ECFCCB_100%)] p-7 shadow-[0_28px_56px_-32px_rgba(60,50,20,0.4)] sm:p-10"
       >
         <span
           aria-hidden
-          className="absolute -top-24 -right-24 size-72 rounded-full bg-[#F9C6DE]/45 blur-2xl"
+          className="absolute -top-24 -right-24 size-72 rounded-full bg-[#F6D34A]/30 blur-2xl"
         />
         <span
           aria-hidden
-          className="absolute -bottom-32 -left-16 size-72 rounded-full bg-[#F6D34A]/35 blur-2xl"
+          className="absolute -bottom-32 -left-16 size-72 rounded-full bg-[#B8A9E8]/30 blur-2xl"
         />
         <div className="relative grid items-center gap-10 lg:grid-cols-5">
           {/* shopkeeper avatar + heading */}
@@ -1239,9 +1239,9 @@ function Benefits() {
             <div className="relative mx-auto w-fit lg:mx-0">
               <span
                 aria-hidden
-                className="absolute inset-x-2 bottom-0 h-[82%] rounded-t-full bg-[#FBD9AE]"
+                className="absolute inset-x-2 bottom-0 h-[82%] rounded-t-full bg-[#FDE68A]/70"
               />
-              <EveningAvatar className="relative h-56 w-auto drop-shadow-[0_16px_24px_rgba(146,96,20,0.25)] sm:h-64" />
+              <EveningAvatar className="relative h-56 w-auto drop-shadow-[0_20px_28px_rgba(60,50,20,0.28)] sm:h-64" />
               <p className="absolute -right-16 bottom-16 hidden rotate-3 rounded-2xl rounded-bl-sm bg-white px-3.5 py-2 text-sm font-extrabold text-neutral-900 shadow-lg sm:block">
                 এখন মন শান্ত!
               </p>
@@ -1263,7 +1263,7 @@ function Benefits() {
                 data-reveal
                 data-reveal-delay={i * 100}
                 tabIndex={0}
-                className="group flex flex-col gap-4 rounded-3xl border border-[#F0DDB8]/80 bg-white/85 p-5 shadow-[0_16px_36px_-28px_rgba(146,96,20,0.55)] outline-none transition duration-300 hover:-translate-y-1 hover:bg-white focus-visible:-translate-y-1 focus-visible:border-[#D97706]/50 sm:flex-row sm:items-center sm:p-6"
+                className="group flex flex-col gap-4 rounded-3xl border border-[#E7DFC8]/80 bg-white/85 p-5 shadow-[0_16px_36px_-28px_rgba(60,50,20,0.45)] outline-none transition duration-300 hover:-translate-y-1 hover:bg-white focus-visible:-translate-y-1 focus-visible:border-[#D97706]/50 sm:flex-row sm:items-center sm:p-6"
               >
                 <span
                   className={cn(
