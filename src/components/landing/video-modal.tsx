@@ -63,7 +63,7 @@ export function VideoButton() {
               </button>
               <video
                 ref={videoRef}
-                src="/videos/amar-dokan-marketing-horizontal.mp4"
+                src="/videos/amar-dokan-walkthrough.mp4"
                 controls
                 playsInline
                 className="h-full w-full object-contain"
@@ -73,5 +73,41 @@ export function VideoButton() {
           document.body,
         )}
     </>
+  );
+}
+
+/** Inline story-video card: poster-style overlay, plays in place. */
+export function StoryVideo() {
+  const [playing, setPlaying] = useState(false);
+  const ref = useRef<HTMLVideoElement>(null);
+
+  return (
+    <div className="relative aspect-video w-full overflow-hidden rounded-[28px] bg-neutral-950 shadow-[0_28px_56px_-28px_rgba(60,50,20,0.55)] ring-1 ring-black/10">
+      <video
+        ref={ref}
+        src="/videos/amar-dokan-marketing-horizontal.mp4"
+        controls={playing}
+        playsInline
+        preload="metadata"
+        className="h-full w-full object-contain"
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+      />
+      {!playing && (
+        <button
+          type="button"
+          aria-label="গল্পের ভিডিও চালান"
+          onClick={() => ref.current?.play().catch(() => {})}
+          className="group absolute inset-0 flex flex-col items-center justify-center gap-4 bg-neutral-950/35 transition hover:bg-neutral-950/45"
+        >
+          <span className="flex size-16 items-center justify-center rounded-full bg-[#F6D34A] text-neutral-900 shadow-xl transition group-hover:scale-105 sm:size-20">
+            <Play className="size-7 fill-current sm:size-8" />
+          </span>
+          <span className="rounded-full bg-black/55 px-4 py-1.5 text-sm font-bold text-white backdrop-blur-sm">
+            গল্পটা দেখুন · ২ মিনিট ৩১ সেকেন্ড
+          </span>
+        </button>
+      )}
+    </div>
   );
 }
