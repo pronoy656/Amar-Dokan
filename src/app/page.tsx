@@ -409,6 +409,22 @@ function Hero() {
             aria-hidden
             className="absolute inset-x-1 bottom-[0.02em] h-[0.3em] -rotate-1 rounded-md bg-[#CDEFA3]/70"
           />
+          <svg
+            aria-hidden
+            viewBox="0 0 220 96"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute top-1/2 left-1/2 h-[1.45em] w-[calc(100%+0.55em)] -translate-x-1/2 -translate-y-[54%]"
+          >
+            <path
+              className="hero-circle-draw"
+              pathLength={1}
+              d="M112 7 C160 3 211 15 214 40 C217 66 168 90 108 91 C52 92 7 78 6 51 C5 27 52 9 116 8 C150 7 188 13 205 27"
+              fill="none"
+              stroke="#0E7A5F"
+              strokeWidth="4.5"
+              strokeLinecap="round"
+            />
+          </svg>
           <span className="relative">সহজ</span>
           <span className="absolute top-1/2 -right-32 hidden -translate-y-1/2 rotate-6 rounded-full bg-[#A8E063] px-3.5 py-1.5 text-xs font-bold whitespace-nowrap text-neutral-800 shadow-sm lg:block">
             খাতা ছাড়াই!
