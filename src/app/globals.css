@@ -151,6 +151,13 @@
   html {
     @apply font-sans;
   }
+  /* Decorative absolute elements (glows, reveal offsets) must never
+     widen the page on mobile — clip at the root, not just <main>. */
+  html,
+  body {
+    overflow-x: clip;
+    max-width: 100%;
+  }
 }
 /* Pro pricing card — neon light travelling around the border */
 @layer components {

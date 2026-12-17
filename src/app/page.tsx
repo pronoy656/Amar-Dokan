@@ -443,7 +443,7 @@ function Hero() {
       <div data-reveal="zoom" className="relative mx-auto mt-16 max-w-4xl sm:mt-20">
         <div
           aria-hidden
-          className="absolute -inset-x-10 top-6 -bottom-10 rounded-[48px] bg-[radial-gradient(55%_60%_at_30%_40%,rgba(196,181,253,0.35),transparent_70%),radial-gradient(50%_55%_at_75%_60%,rgba(168,224,99,0.28),transparent_70%)] blur-2xl"
+          className="absolute inset-x-0 top-6 sm:-inset-x-10 -bottom-10 rounded-[48px] bg-[radial-gradient(55%_60%_at_30%_40%,rgba(196,181,253,0.35),transparent_70%),radial-gradient(50%_55%_at_75%_60%,rgba(168,224,99,0.28),transparent_70%)] blur-2xl"
         />
         <Annotation className="-top-[74px] right-1 text-right xl:-right-24" flip>
           Clean &amp; simple layout
@@ -1520,7 +1520,7 @@ function AppIntro() {
         <div data-reveal="left" className="relative">
           <div
             aria-hidden
-            className="absolute top-1/2 left-1/2 size-[380px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#E4DBFA] blur-3xl"
+            className="absolute top-1/2 left-1/2 size-[min(380px,90vw)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#E4DBFA] blur-3xl"
           />
           <div className="relative">
             <PhoneMock />
@@ -2655,7 +2655,7 @@ function Footer() {
 
 export default function LandingPage() {
   return (
-    <main className="min-h-screen overflow-x-clip bg-[#FAF6EE] [font-family:var(--font-hind-siliguri),var(--font-jakarta),ui-sans-serif,system-ui,sans-serif]">
+    <main className="min-h-screen w-full min-w-0 overflow-x-clip bg-[#FAF6EE] [font-family:var(--font-hind-siliguri),var(--font-jakarta),ui-sans-serif,system-ui,sans-serif]">
       <ScrollReveal />
       <Nav />
       <Hero />
