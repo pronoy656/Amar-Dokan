@@ -5,6 +5,10 @@ import { Play, X } from "lucide-react";
 
 export function VideoButton() {
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has("video")) setOpen(true);
+  }, []);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
