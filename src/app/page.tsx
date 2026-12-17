@@ -1097,12 +1097,48 @@ function PowerfulFeatures() {
 /* --------------------------- benefits --------------------------- */
 
 function Benefits() {
+  // Outcome-focused rows: what changes in the shopkeeper's daily life.
+  // (The feature list itself lives in the "কেন আমার দোকান আলাদা" section.)
   const rows = [
     {
-      icon: Wallet,
+      icon: Moon,
       tile: "bg-[#F6D34A] text-[#7A5B00]",
-      title: "বাকির হিসাব এক নজরে",
-      text: "কোন গ্রাহকের কত বাকি, কবে নিয়েছে, কত শোধ করেছে — খাতা উল্টে খুঁজতে হয় না, ভুলও হয় না।",
+      title: "রাতে হিসাব মেলানোর ঝামেলা শেষ",
+      text: "আগে দোকান বন্ধ করে খাতা নিয়ে বসতে হতো। এখন দিনের হিসাব সারাদিন নিজে নিজেই তৈরি — রাতে বাড়ি ফিরে পরিবারকে সময় দিন।",
+      widget: (
+        <div className="w-full shrink-0 space-y-1.5 sm:w-44" aria-hidden>
+          <p className="flex items-center justify-between rounded-lg bg-white/10 px-2.5 py-1.5 text-xs font-bold text-white/60">
+            <span>আগে</span>
+            <span className="line-through">খাতা মেলানো</span>
+          </p>
+          <p className="flex items-center justify-between rounded-lg bg-white px-2.5 py-1.5 text-xs font-bold text-neutral-700">
+            <span>এখন</span>
+            <span className="text-[#5B8A2E]">হিসাব তৈরি ✓</span>
+          </p>
+        </div>
+      ),
+    },
+    {
+      icon: Smartphone,
+      tile: "bg-[#A8DC6B] text-[#33550F]",
+      title: "দোকানে না থাকলেও মন শান্ত",
+      text: "বাজারে, বাসায় বা বাইরে — যেখানেই থাকুন, ফোনেই দেখুন আজ কত বিক্রি হলো। কর্মচারী দোকান চালালেও হিসাব আপনার হাতেই।",
+      widget: (
+        <div className="w-full shrink-0 rounded-xl bg-white px-3.5 py-3 sm:w-44" aria-hidden>
+          <p className="text-[11px] font-bold text-neutral-500">আজকের বিক্রি</p>
+          <p className="mt-0.5 flex items-center gap-1.5 text-xl font-extrabold text-neutral-900">
+            ৳১২,৪৫০
+            <TrendingUp className="size-4 text-[#5B8A2E]" />
+          </p>
+          <p className="text-[10px] font-medium text-neutral-400">ডেমো ডেটা</p>
+        </div>
+      ),
+    },
+    {
+      icon: ShieldCheck,
+      tile: "bg-[#F2A49B] text-[#8F2D22]",
+      title: "বাকি ভুলে যাওয়ার ভয় নেই",
+      text: "কার কাছে কত বাকি, মাথায় রাখতে হয় না। ভুলে যাওয়া বা হিসাব গুলিয়ে যাওয়ার চাপ ছাড়াই নিশ্চিন্তে দোকান চালান।",
       widget: (
         <div className="w-full shrink-0 space-y-1.5 sm:w-44" aria-hidden>
           {[
@@ -1118,46 +1154,6 @@ function Benefits() {
             </p>
           ))}
           <p className="text-right text-[10px] font-medium text-white/50">ডেমো ডেটা</p>
-        </div>
-      ),
-    },
-    {
-      icon: Bell,
-      tile: "bg-[#F2A49B] text-[#8F2D22]",
-      title: "স্টক শেষ হওয়ার আগেই জানুন",
-      text: "কোন পণ্য শেষ হয়ে আসছে সেটা আগেই চোখে পড়বে। ফুরিয়ে যাওয়ার আগেই অর্ডার দিয়ে রাখতে পারবেন।",
-      widget: (
-        <div className="w-full shrink-0 space-y-2.5 sm:w-44" aria-hidden>
-          {[
-            ["চিনি ১ কেজি", "মাত্র ৪টি", "w-[18%]"],
-            ["সয়াবিন তেল", "মাত্র ৭টি", "w-[32%]"],
-          ].map(([name, left, width]) => (
-            <div key={name}>
-              <p className="flex items-center justify-between text-xs font-bold text-white">
-                <span>{name}</span>
-                <span className="text-[#F6C6BF]">{left}</span>
-              </p>
-              <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-white/20">
-                <span className={cn("block h-full rounded-full bg-[#F2A49B]", width)} />
-              </span>
-            </div>
-          ))}
-        </div>
-      ),
-    },
-    {
-      icon: Smartphone,
-      tile: "bg-[#A8DC6B] text-[#33550F]",
-      title: "দোকানে না থাকলেও হিসাব হাতে",
-      text: "মোবাইল থেকেই আজকের বিক্রি, বাকি আর স্টক দেখতে পারবেন। কর্মচারী বিক্রি করলেও হিসাব আপনার কাছেই থাকবে।",
-      widget: (
-        <div className="w-full shrink-0 rounded-xl bg-white px-3.5 py-3 sm:w-44" aria-hidden>
-          <p className="text-[11px] font-bold text-neutral-500">আজকের বিক্রি</p>
-          <p className="mt-0.5 flex items-center gap-1.5 text-xl font-extrabold text-neutral-900">
-            ৳১২,৪৫০
-            <TrendingUp className="size-4 text-[#5B8A2E]" />
-          </p>
-          <p className="text-[10px] font-medium text-neutral-400">ডেমো ডেটা</p>
         </div>
       ),
     },
@@ -1190,11 +1186,11 @@ function Benefits() {
               </p>
             </div>
             <h2 className="mt-7 text-center text-[28px] leading-snug font-extrabold text-white sm:text-4xl lg:text-left">
-              দোকানদারদের জন্য যা যা সুবিধা
+              প্রতিদিনের জীবনে যা বদলে যাবে
             </h2>
             <p className="mt-3 text-center text-base leading-[1.75] font-medium text-white/75 lg:text-left">
-              প্রতিদিনের দোকান চালানোর আসল ঝামেলাগুলো মাথায় রেখেই আমার
-              দোকান বানানো হয়েছে।
+              ফিচারের তালিকা নয় — দোকানদারের প্রতিদিনের জীবনে আসলে
+              কী বদল আসে, সেটাই এখানে।
             </p>
           </div>
 
