@@ -405,10 +405,6 @@ function Hero() {
         <br />
         একদম{" "}
         <span className="relative inline-block px-2">
-          <span
-            aria-hidden
-            className="absolute inset-x-1 bottom-[0.02em] h-[0.3em] -rotate-1 rounded-md bg-[#CDEFA3]/70"
-          />
           <svg
             aria-hidden
             viewBox="0 0 220 96"
@@ -437,11 +433,11 @@ function Hero() {
         এক জায়গায়। মোবাইল থেকেই চলবে, আলাদা অ্যাপ ইনস্টল করার দরকার নেই।
       </p>
 
-      <div className="motion-safe:animate-fade-up mx-auto mt-8 flex max-w-sm flex-col items-stretch justify-center gap-3 [animation-delay:320ms] sm:max-w-none sm:items-center">
+      <div className="motion-safe:animate-fade-up mx-auto mt-9 flex max-w-sm flex-col items-stretch justify-center gap-6 sm:gap-7 [animation-delay:320ms] sm:max-w-none sm:items-center">
         <div className="flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
         <a
           href="#dashboard"
-          className="rounded-full bg-[#F6D34A] px-9 py-4 text-center text-base font-bold text-neutral-900 shadow-[0_14px_30px_-12px_rgba(214,178,40,0.9)] transition duration-300 hover:-translate-y-0.5 hover:bg-[#f2c93c] hover:shadow-[0_18px_36px_-12px_rgba(214,178,40,0.95)]"
+          className="rounded-full bg-[#F6D34A] px-9 py-4 text-center text-base font-bold text-neutral-900 transition duration-300 hover:-translate-y-0.5 hover:bg-[#f2c93c]"
         >
           ডেমো দেখুন
         </a>
