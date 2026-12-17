@@ -50,7 +50,7 @@ export function VideoButton() {
             onClick={() => setOpen(false)}
           >
             <div
-              className="relative aspect-[9/16] max-h-[90dvh] w-[min(400px,92vw,calc(90dvh*9/16))] overflow-hidden rounded-[28px] bg-black shadow-2xl"
+              className="relative aspect-video max-h-[90dvh] w-[min(896px,94vw,calc(90dvh*16/9))] overflow-hidden rounded-[24px] bg-black shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             >
               <button
