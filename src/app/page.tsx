@@ -1097,56 +1097,48 @@ function PowerfulFeatures() {
 /* --------------------------- benefits --------------------------- */
 
 function Benefits() {
-  const cards = [
+  const rows = [
     {
       icon: Wallet,
-      chip: "bg-[#FFF3C4] text-[#B7791F]",
-      ring: "hover:border-[#E8C84A] focus-visible:border-[#E8C84A]",
-      bar: "bg-[#E8C84A]",
+      tile: "bg-[#F6D34A] text-[#7A5B00]",
       title: "বাকির হিসাব এক নজরে",
-      text: "কোন গ্রাহকের কত বাকি, কবে নিয়েছে, কত শোধ করেছে — সব এক জায়গায়। খাতা উল্টে খুঁজতে হয় না, ভুলও হয় না।",
-      demo: (
-        <ul className="space-y-2 text-sm font-bold text-neutral-700" aria-hidden>
+      text: "কোন গ্রাহকের কত বাকি, কবে নিয়েছে, কত শোধ করেছে — খাতা উল্টে খুঁজতে হয় না, ভুলও হয় না।",
+      widget: (
+        <div className="w-full shrink-0 space-y-1.5 sm:w-44" aria-hidden>
           {[
             ["রহিম উদ্দিন", "৳২,৪০০"],
             ["করিম শেখ", "৳৮৫০"],
           ].map(([name, amount]) => (
-            <li
+            <p
               key={name}
-              className="flex items-center justify-between rounded-xl bg-[#FFF8E1] px-3.5 py-2.5 transition duration-300 group-hover:translate-x-1"
+              className="flex items-center justify-between rounded-lg bg-white px-2.5 py-1.5 text-xs font-bold text-neutral-700"
             >
               <span>{name}</span>
-              <span className="text-[#B7791F]">{amount} বাকি</span>
-            </li>
+              <span className="text-[#B7791F]">{amount}</span>
+            </p>
           ))}
-        </ul>
+          <p className="text-right text-[10px] font-medium text-white/50">ডেমো ডেটা</p>
+        </div>
       ),
     },
     {
-      icon: TriangleAlert,
-      chip: "bg-[#EFEAFB] text-[#6D5BB5]",
-      ring: "hover:border-[#B8A9E8] focus-visible:border-[#B8A9E8]",
-      bar: "bg-[#8B76D6]",
+      icon: Bell,
+      tile: "bg-[#F2A49B] text-[#8F2D22]",
       title: "স্টক শেষ হওয়ার আগেই জানুন",
-      text: "কোন পণ্য শেষ হয়ে আসছে সেটা আগেই দেখতে পাবেন। স্টক ফুরিয়ে যাওয়ার আগেই অর্ডার দিয়ে রাখতে পারবেন।",
-      demo: (
-        <div className="space-y-3" aria-hidden>
+      text: "কোন পণ্য শেষ হয়ে আসছে সেটা আগেই চোখে পড়বে। ফুরিয়ে যাওয়ার আগেই অর্ডার দিয়ে রাখতে পারবেন।",
+      widget: (
+        <div className="w-full shrink-0 space-y-2.5 sm:w-44" aria-hidden>
           {[
-            ["চিনি ১ কেজি", "মাত্র ৪টি বাকি", "w-[18%]"],
-            ["সয়াবিন তেল", "মাত্র ৭টি বাকি", "w-[32%]"],
+            ["চিনি ১ কেজি", "মাত্র ৪টি", "w-[18%]"],
+            ["সয়াবিন তেল", "মাত্র ৭টি", "w-[32%]"],
           ].map(([name, left, width]) => (
             <div key={name}>
-              <p className="flex items-center justify-between text-sm font-bold text-neutral-700">
+              <p className="flex items-center justify-between text-xs font-bold text-white">
                 <span>{name}</span>
-                <span className="text-[#6D5BB5]">{left}</span>
+                <span className="text-[#F6C6BF]">{left}</span>
               </p>
-              <span className="mt-1.5 block h-2 overflow-hidden rounded-full bg-[#EFEAFB]">
-                <span
-                  className={cn(
-                    "block h-full rounded-full bg-[#8B76D6] transition-all duration-500 group-hover:brightness-110",
-                    width,
-                  )}
-                />
+              <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-white/20">
+                <span className={cn("block h-full rounded-full bg-[#F2A49B]", width)} />
               </span>
             </div>
           ))}
@@ -1155,70 +1147,88 @@ function Benefits() {
     },
     {
       icon: Smartphone,
-      chip: "bg-[#EEF7DC] text-[#5B8A2E]",
-      ring: "hover:border-[#A8DC6B] focus-visible:border-[#A8DC6B]",
-      bar: "bg-[#7FB83E]",
+      tile: "bg-[#A8DC6B] text-[#33550F]",
       title: "দোকানে না থাকলেও হিসাব হাতে",
       text: "মোবাইল থেকেই আজকের বিক্রি, বাকি আর স্টক দেখতে পারবেন। কর্মচারী বিক্রি করলেও হিসাব আপনার কাছেই থাকবে।",
-      demo: (
-        <div
-          className="flex items-center justify-between rounded-xl bg-[#F2F9E4] px-3.5 py-3 transition duration-300 group-hover:translate-x-1"
-          aria-hidden
-        >
-          <span className="text-sm font-bold text-neutral-700">
-            আজকের বিক্রি
-          </span>
-          <span className="text-lg font-extrabold text-[#44661F]">
+      widget: (
+        <div className="w-full shrink-0 rounded-xl bg-white px-3.5 py-3 sm:w-44" aria-hidden>
+          <p className="text-[11px] font-bold text-neutral-500">আজকের বিক্রি</p>
+          <p className="mt-0.5 flex items-center gap-1.5 text-xl font-extrabold text-neutral-900">
             ৳১২,৪৫০
-          </span>
+            <TrendingUp className="size-4 text-[#5B8A2E]" />
+          </p>
+          <p className="text-[10px] font-medium text-neutral-400">ডেমো ডেটা</p>
         </div>
       ),
     },
   ];
   return (
     <section className="mx-auto w-full max-w-6xl px-5 pb-16 sm:px-8 sm:pb-24">
-      <SectionHeading
-        title="দোকানদারদের জন্য যা যা সুবিধা"
-        sub="প্রতিদিনের দোকান চালানোর আসল ঝামেলাগুলো মাথায় রেখেই আমার দোকান বানানো হয়েছে।"
-      />
-      <div className="mt-12 grid gap-5 md:grid-cols-3">
-        {cards.map((card, i) => (
-          <article
-            key={card.title}
-            data-reveal
-            data-reveal-delay={i * 100}
-            tabIndex={0}
-            className={cn(
-              "group relative overflow-hidden rounded-[24px] border border-neutral-200/70 bg-white p-6 shadow-[0_16px_40px_-24px_rgba(60,50,20,0.25)] transition duration-300 outline-none hover:-translate-y-1.5 hover:shadow-[0_28px_48px_-26px_rgba(60,50,20,0.4)] focus-visible:-translate-y-1.5 sm:p-7",
-              card.ring,
-            )}
-          >
-            <span
-              aria-hidden
-              className={cn(
-                "absolute inset-x-0 top-0 h-1 origin-left scale-x-0 transition-transform duration-500 group-hover:scale-x-100 group-focus-visible:scale-x-100",
-                card.bar,
-              )}
-            />
-            <span
-              className={cn(
-                "flex size-11 items-center justify-center rounded-2xl transition duration-300 group-hover:scale-110 group-hover:-rotate-6",
-                card.chip,
-              )}
-            >
-              <card.icon className="size-5" />
-            </span>
-            <h3 className="mt-5 text-xl font-extrabold text-neutral-900">
-              {card.title}
-            </h3>
-            <p className="mt-2 text-base leading-[1.75] font-medium text-neutral-600">
-              {card.text}
-            </p>
-            <div className="mt-5 border-t border-dashed border-neutral-200 pt-5">
-              {card.demo}
+      <div
+        data-reveal="zoom"
+        className="relative overflow-hidden rounded-[32px] bg-[#0B3D2E] p-7 sm:p-10"
+      >
+        <span
+          aria-hidden
+          className="absolute -top-24 -right-24 size-72 rounded-full bg-[#14634C]"
+        />
+        <span
+          aria-hidden
+          className="absolute -bottom-32 -left-16 size-72 rounded-full bg-[#0E4D39]"
+        />
+        <div className="relative grid items-center gap-10 lg:grid-cols-5">
+          {/* shopkeeper avatar + heading */}
+          <div className="lg:col-span-2">
+            <div className="relative mx-auto w-fit lg:mx-0">
+              <span
+                aria-hidden
+                className="absolute inset-x-4 bottom-0 h-[78%] rounded-t-full bg-[#F6D34A]"
+              />
+              <ShopkeeperMascot className="relative h-56 w-auto drop-shadow-[0_16px_24px_rgba(0,0,0,0.35)] sm:h-64" />
+              <p className="absolute -right-16 bottom-16 hidden rotate-3 rounded-2xl rounded-bl-sm bg-white px-3.5 py-2 text-sm font-extrabold text-neutral-900 shadow-lg sm:block">
+                হিসাব আমার হাতে!
+              </p>
             </div>
-          </article>
-        ))}
+            <h2 className="mt-7 text-center text-[28px] leading-snug font-extrabold text-white sm:text-4xl lg:text-left">
+              দোকানদারদের জন্য যা যা সুবিধা
+            </h2>
+            <p className="mt-3 text-center text-base leading-[1.75] font-medium text-white/75 lg:text-left">
+              প্রতিদিনের দোকান চালানোর আসল ঝামেলাগুলো মাথায় রেখেই আমার
+              দোকান বানানো হয়েছে।
+            </p>
+          </div>
+
+          {/* dashboard-style benefit rows */}
+          <div className="space-y-4 lg:col-span-3">
+            {rows.map((row, i) => (
+              <article
+                key={row.title}
+                data-reveal
+                data-reveal-delay={i * 100}
+                tabIndex={0}
+                className="group flex flex-col gap-4 rounded-3xl border border-white/10 bg-white/[0.07] p-5 outline-none backdrop-blur transition duration-300 hover:-translate-y-1 hover:border-white/25 hover:bg-white/[0.12] focus-visible:-translate-y-1 focus-visible:border-white/40 sm:flex-row sm:items-center sm:p-6"
+              >
+                <span
+                  className={cn(
+                    "flex size-12 shrink-0 items-center justify-center rounded-2xl transition duration-300 group-hover:scale-110 group-hover:-rotate-6",
+                    row.tile,
+                  )}
+                >
+                  <row.icon className="size-6" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <h3 className="text-lg font-extrabold text-white sm:text-xl">
+                    {row.title}
+                  </h3>
+                  <p className="mt-1 text-base leading-[1.7] font-medium text-white/70">
+                    {row.text}
+                  </p>
+                </div>
+                {row.widget}
+              </article>
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   );
