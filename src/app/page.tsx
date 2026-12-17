@@ -23,7 +23,6 @@ import {
   Search,
   TrendingUp,
   Clock,
-  Star,
   Home,
   LayoutGrid,
   Download,
@@ -376,11 +375,6 @@ function Hero() {
   return (
     <section className="mx-auto w-full max-w-6xl px-5 pt-8 pb-14 text-center sm:px-8 sm:pt-20 sm:pb-16">
       <p className="motion-safe:animate-fade-up flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[13px]">
-        <span className="flex items-center gap-0.5" aria-hidden>
-          {Array.from({ length: 5 }).map((_, i) => (
-            <Star key={i} className="size-4 fill-[#F6D34A] text-[#F6D34A]" />
-          ))}
-        </span>
         <span className="font-extrabold text-neutral-900">সহজ হিসাব</span>
         <span className="font-medium text-neutral-500">
           বাংলাদেশের ছোট দোকানের জন্য তৈরি
@@ -392,12 +386,9 @@ function Hero() {
         <span className="-rotate-3 rounded-full bg-[#C4B5FD] px-3.5 py-1.5 text-xs font-bold text-neutral-800 shadow-sm">
           বাকি খাতা সহ
         </span>
-        <span className="rotate-3 rounded-full bg-[#A8E063] px-3.5 py-1.5 text-xs font-bold text-neutral-800 shadow-sm">
-          খাতা ছাড়াই!
-        </span>
       </div>
 
-      <h1 className="motion-safe:animate-fade-up relative mx-auto mt-5 [animation-delay:120ms] max-w-4xl text-[38px] leading-[1.25] font-extrabold text-neutral-900 sm:text-7xl sm:leading-[1.16] lg:mt-10">
+      <h1 className="motion-safe:animate-fade-up relative mx-auto mt-5 [animation-delay:120ms] max-w-4xl text-[38px] leading-[1.25] font-extrabold [word-spacing:0.14em] text-neutral-900 sm:text-7xl sm:leading-[1.16] lg:mt-10">
         <span className="absolute -top-9 left-[10%] hidden -rotate-6 rounded-full bg-[#C4B5FD] px-3.5 py-1.5 text-xs font-bold text-neutral-800 shadow-sm lg:block">
           বাকি খাতা সহ
         </span>
@@ -422,9 +413,6 @@ function Hero() {
             />
           </svg>
           <span className="relative">সহজ</span>
-          <span className="absolute top-1/2 -right-32 hidden -translate-y-1/2 rotate-6 rounded-full bg-[#A8E063] px-3.5 py-1.5 text-xs font-bold whitespace-nowrap text-neutral-800 shadow-sm lg:block">
-            খাতা ছাড়াই!
-          </span>
         </span>
       </h1>
 
