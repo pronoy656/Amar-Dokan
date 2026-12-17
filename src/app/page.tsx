@@ -1472,9 +1472,6 @@ function AppIntro() {
           <Annotation className="top-20 -left-2 text-left [&>p]:max-w-[108px]">
             app-এর মতোই চলবে!
           </Annotation>
-          <Annotation flip className="right-0 bottom-36 text-right [&>p]:ml-auto [&>p]:max-w-[108px] [&>svg]:ml-auto">
-            এক হাতে সব হিসাব
-          </Annotation>
         </div>
 
         <div>
@@ -1631,11 +1628,6 @@ function InstallStepMenu() {
           <li className="rounded-lg px-2.5 py-1.5">শেয়ার করুন</li>
         </ul>
       </div>
-      {/* tap ripple + finger */}
-      <span aria-hidden className="absolute right-6 bottom-9">
-        <span className="absolute -top-3 -left-3 size-9 rounded-full bg-[#B7A6F2]/30" />
-        <span className="relative block size-3.5 rounded-full bg-[#7C63D8] ring-4 ring-white" />
-      </span>
     </div>
   );
 }
