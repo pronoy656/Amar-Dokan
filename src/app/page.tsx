@@ -1129,7 +1129,7 @@ function Benefits() {
             key={card.title}
             data-reveal
             data-reveal-delay={i * 100}
-            className="rounded-[24px] border border-neutral-200/70 bg-white p-6 shadow-[0_16px_40px sm:p-7_-24px_rgba(60,50,20,0.25)]"
+            className="rounded-[24px] border border-neutral-200/70 bg-white p-6 shadow-[0_16px_40px_-24px_rgba(60,50,20,0.25)] sm:p-7"
           >
             <span
               className={cn(
@@ -1555,7 +1555,7 @@ function InstallStepMenu() {
       </div>
       {/* tap ripple + finger */}
       <span aria-hidden className="absolute right-6 bottom-9">
-        <span className="absolute -top-3 -left-3 size-9 animate-ping rounded-full bg-[#B7A6F2]/50 motion-reduce:animate-none" />
+        <span className="absolute -top-3 -left-3 size-9 rounded-full bg-[#B7A6F2]/30" />
         <span className="relative block size-3.5 rounded-full bg-[#7C63D8] ring-4 ring-white" />
       </span>
     </div>
@@ -1973,13 +1973,6 @@ function Integrations() {
         </div>
       </div>
 
-      <Link
-        href="#features"
-        className="mt-16 inline-flex items-center gap-2 rounded-full border border-neutral-300 bg-white px-6 py-3 text-sm font-bold text-neutral-800 shadow-sm transition hover:border-neutral-400 lg:mt-20"
-      >
-        সব ফিচার দেখুন
-        <ArrowRight className="size-4" />
-      </Link>
     </section>
   );
 }
@@ -2108,7 +2101,7 @@ function Branding() {
               aria-hidden
               className="absolute top-8 left-1/2 size-[250px] -translate-x-1/2 rounded-full border-2 border-dashed border-[#B7791F]/40 sm:size-[340px]"
             />
-            <div className="motion-safe:animate-float relative">
+            <div className="relative">
               <ShopkeeperMascot className="mx-auto h-[300px] w-auto drop-shadow-[0_20px_28px_rgba(60,50,20,0.28)] sm:h-[384px]" />
             </div>
             {/* speech bubble */}
@@ -2118,7 +2111,7 @@ function Branding() {
               </p>
             </div>
             {/* floating proof chips */}
-            <div className="motion-safe:animate-float-slow absolute top-44 -right-2 hidden items-center gap-2 rounded-full bg-white py-1.5 pr-4 pl-1.5 shadow-[0_14px_30px_-14px_rgba(60,50,20,0.45)] sm:flex">
+            <div className="absolute top-44 -right-2 hidden items-center gap-2 rounded-full bg-white py-1.5 pr-4 pl-1.5 shadow-[0_14px_30px_-14px_rgba(60,50,20,0.45)] sm:flex">
               <span className="flex size-7 items-center justify-center rounded-full bg-[#DCFCE7] text-[#15803D]">
                 <Check className="size-4" />
               </span>
@@ -2126,7 +2119,7 @@ function Branding() {
                 বাকি হিসাব মিলেছে
               </span>
             </div>
-            <div className="motion-safe:animate-float absolute bottom-16 -left-1 hidden items-center gap-2 rounded-full bg-neutral-900 py-1.5 pr-4 pl-1.5 shadow-[0_14px_30px_-14px_rgba(60,50,20,0.55)] sm:flex">
+            <div className="absolute bottom-16 -left-1 hidden items-center gap-2 rounded-full bg-neutral-900 py-1.5 pr-4 pl-1.5 shadow-[0_14px_30px_-14px_rgba(60,50,20,0.55)] sm:flex">
               <span className="flex size-7 items-center justify-center rounded-full bg-[#F6D34A] text-neutral-900">
                 <TrendingUp className="size-4" />
               </span>
