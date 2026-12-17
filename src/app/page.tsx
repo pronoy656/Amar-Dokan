@@ -404,10 +404,10 @@ function Hero() {
         দোকানের হিসাব এখন
         <br />
         একদম{" "}
-        <span className="relative inline-block px-1.5">
+        <span className="relative inline-block px-2">
           <span
             aria-hidden
-            className="absolute inset-x-0 bottom-[0.02em] h-[0.3em] -rotate-1 rounded-md bg-[#CDEFA3]"
+            className="absolute inset-x-1 bottom-[0.02em] h-[0.3em] -rotate-1 rounded-md bg-[#CDEFA3]/70"
           />
           <span className="relative">সহজ</span>
           <span className="absolute top-1/2 -right-32 hidden -translate-y-1/2 rotate-6 rounded-full bg-[#A8E063] px-3.5 py-1.5 text-xs font-bold whitespace-nowrap text-neutral-800 shadow-sm lg:block">
@@ -421,7 +421,8 @@ function Hero() {
         এক জায়গায়। মোবাইল থেকেই চলবে, আলাদা অ্যাপ ইনস্টল করার দরকার নেই।
       </p>
 
-      <div className="motion-safe:animate-fade-up mx-auto mt-8 flex max-w-sm flex-col items-stretch justify-center gap-3 [animation-delay:320ms] sm:max-w-none sm:flex-row sm:flex-wrap sm:items-center">
+      <div className="motion-safe:animate-fade-up mx-auto mt-8 flex max-w-sm flex-col items-stretch justify-center gap-3 [animation-delay:320ms] sm:max-w-none sm:items-center">
+        <div className="flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
         <a
           href="#dashboard"
           className="rounded-full bg-[#F6D34A] px-9 py-4 text-center text-base font-bold text-neutral-900 shadow-[0_14px_30px_-12px_rgba(214,178,40,0.9)] transition duration-300 hover:-translate-y-0.5 hover:bg-[#f2c93c] hover:shadow-[0_18px_36px_-12px_rgba(214,178,40,0.95)]"
@@ -435,6 +436,7 @@ function Hero() {
           ফ্রি অ্যাকাউন্ট খুলুন
           <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
         </Link>
+        </div>
         <InstallButton variant="hero" />
       </div>
 
@@ -443,9 +445,6 @@ function Hero() {
           aria-hidden
           className="absolute -inset-x-10 top-6 -bottom-10 rounded-[48px] bg-[radial-gradient(55%_60%_at_30%_40%,rgba(196,181,253,0.35),transparent_70%),radial-gradient(50%_55%_at_75%_60%,rgba(168,224,99,0.28),transparent_70%)] blur-2xl"
         />
-        <Annotation className="-top-[74px] left-1 text-left xl:-left-24">
-          Quick action buttons!
-        </Annotation>
         <Annotation className="-top-[74px] right-1 text-right xl:-right-24" flip>
           Clean &amp; simple layout
         </Annotation>
