@@ -325,45 +325,49 @@ function DashboardMock({
 
 function Nav() {
   return (
-    <header className="mx-auto flex w-full max-w-6xl items-center gap-2 px-4 py-4 sm:gap-4 sm:px-8 sm:py-5">
-      <Link href="/" className="flex items-center gap-2">
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-neutral-900 text-white sm:size-9">
-          <Store className="size-4.5 sm:size-5" />
-        </span>
-        <span className="text-base font-extrabold tracking-tight whitespace-nowrap text-neutral-900 sm:text-lg">
-          আমার দোকান
-        </span>
-      </Link>
-
-      <nav className="mx-auto hidden items-center gap-8 text-[15px] font-semibold text-neutral-600 md:flex">
-        <a href="#features" className="transition hover:text-neutral-900">
-          ফিচার
-        </a>
-        <a href="#dashboard" className="transition hover:text-neutral-900">
-          ড্যাশবোর্ড
-        </a>
-        <a href="#pricing" className="transition hover:text-neutral-900">
-          দাম
-        </a>
-        <a href="#faq" className="transition hover:text-neutral-900">
-          জিজ্ঞাসা
-        </a>
-      </nav>
-
-      <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2 md:ml-0">
-        <InstallButton variant="nav" className="hidden md:inline-flex" />
-        <Link
-          href="/login"
-          className="rounded-full px-2.5 py-2 text-sm font-semibold whitespace-nowrap text-neutral-700 transition hover:bg-white sm:px-4"
-        >
-          লগইন
+    <header className="sticky top-3 z-50 mx-auto w-full max-w-6xl px-3 sm:top-4 sm:px-6">
+      <div className="flex items-center gap-2 rounded-full border border-white/70 bg-white/75 py-2 pr-2 pl-3 shadow-[0_10px_36px_rgba(60,50,20,0.10)] backdrop-blur-xl sm:gap-4 sm:py-2.5 sm:pr-2.5 sm:pl-4">
+        <Link href="/" className="flex items-center gap-2.5">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#0E7A5F] to-[#0B6350] text-white sm:size-10">
+            <Store className="size-4.5 sm:size-5" />
+          </span>
+          <span className="text-base font-extrabold tracking-tight whitespace-nowrap text-neutral-900 sm:text-lg">
+            আমার দোকান
+          </span>
         </Link>
-        <Link
-          href="/register"
-          className="rounded-full bg-neutral-900 px-3.5 py-2.5 text-[13px] font-semibold whitespace-nowrap text-white shadow-sm transition hover:bg-neutral-700 sm:px-5 sm:text-sm"
-        >
-          ফ্রি শুরু করুন
-        </Link>
+
+        <nav className="mx-auto hidden items-center gap-1 text-[15px] font-semibold text-neutral-600 md:flex">
+          {[
+            ["#features", "ফিচার"],
+            ["#dashboard", "ড্যাশবোর্ড"],
+            ["#pricing", "দাম"],
+            ["#faq", "জিজ্ঞাসা"],
+          ].map(([href, label]) => (
+            <a
+              key={href}
+              href={href}
+              className="rounded-full px-4 py-2 transition hover:bg-[#F3EFE3] hover:text-neutral-900"
+            >
+              {label}
+            </a>
+          ))}
+        </nav>
+
+        <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5 md:ml-0">
+          <InstallButton variant="nav" className="hidden md:inline-flex" />
+          <Link
+            href="/login"
+            className="rounded-full px-3 py-2 text-sm font-semibold whitespace-nowrap text-neutral-700 transition hover:bg-[#F3EFE3] hover:text-neutral-900 sm:px-4"
+          >
+            লগইন
+          </Link>
+          <Link
+            href="/register"
+            className="rounded-full bg-neutral-900 px-4 py-2.5 text-[13px] font-semibold whitespace-nowrap text-white transition hover:bg-[#0B6350] sm:px-5 sm:text-sm"
+          >
+            ফ্রি শুরু করুন
+          </Link>
+        </div>
       </div>
     </header>
   );
