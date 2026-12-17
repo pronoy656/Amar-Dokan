@@ -38,6 +38,7 @@ import {
 import { cn } from "@/lib/utils";
 import { CountUp, ScrollReveal } from "@/components/landing/scroll-reveal";
 import { InstallButton } from "@/components/landing/install-button";
+import { FaqItem } from "@/components/landing/faq-item";
 
 /* ------------------------------------------------------------------ */
 /*  Amar Dokan landing — warm cream + pastel (yellow / lime /        */
@@ -1725,7 +1726,30 @@ function Integrations() {
   return (
     <section className="mx-auto w-full max-w-6xl px-5 pb-24 text-center sm:px-8">
       <SectionHeading
-        title="যা যা দরকার, সব একসাথে"
+        title={
+          <>
+            যা যা দরকার,{" "}
+            <span className="relative inline-block px-2.5">
+              <svg
+                aria-hidden
+                viewBox="0 0 330 96"
+                preserveAspectRatio="none"
+                className="pointer-events-none absolute top-1/2 left-1/2 h-[1.5em] w-[calc(100%+0.6em)] -translate-x-1/2 -translate-y-[54%]"
+              >
+                <path
+                  className="bento-circle-draw"
+                  pathLength={1}
+                  d="M168 7 C238 3 322 14 325 40 C328 67 248 90 162 91 C80 92 7 78 6 50 C5 26 78 9 172 8 C224 7 288 12 312 27"
+                  fill="none"
+                  stroke="#D97706"
+                  strokeWidth="4.5"
+                  strokeLinecap="round"
+                />
+              </svg>
+              <span className="relative">সব একসাথে</span>
+            </span>
+          </>
+        }
         sub="পেমেন্ট নেওয়া থেকে বাকি রিমাইন্ডার — আলাদা আলাদা সফটওয়্যার লাগবে না, আমার দোকানেই সব পাবেন।"
       />
 
@@ -1947,13 +1971,10 @@ function Integrations() {
             </div>
           </BentoTile>
         </div>
-        <Annotation up className="-bottom-16 left-2 text-left">
-          সবকিছু এক জায়গায়!
-        </Annotation>
       </div>
 
       <Link
-        href="/register"
+        href="#features"
         className="mt-16 inline-flex items-center gap-2 rounded-full border border-neutral-300 bg-white px-6 py-3 text-sm font-bold text-neutral-800 shadow-sm transition hover:border-neutral-400 lg:mt-20"
       >
         সব ফিচার দেখুন
@@ -2249,7 +2270,7 @@ const faqs = [
   {
     tag: "শুরু করা",
     tint: "bg-[#FEF3C7]",
-    openTint: "open:bg-[#FFF8E1] open:border-[#F6D34A]/50",
+    openTint: "bg-[#FFF8E1] border-[#F6D34A]/50",
     question: "আমার দোকান ব্যবহার করতে কি কম্পিউটার লাগবে?",
     answer:
       "না, কম্পিউটার লাগবে না। মোবাইল, ট্যাবলেট বা কম্পিউটার — যেকোনো ডিভাইসের ব্রাউজার থেকেই চলবে। চাইলে ফোনের হোম স্ক্রিনে অ্যাপের মতো করে বসিয়েও নিতে পারবেন, আলাদা ইনস্টলের ঝামেলা নেই।",
@@ -2257,7 +2278,7 @@ const faqs = [
   {
     tag: "দাম",
     tint: "bg-[#ECFCCB]",
-    openTint: "open:bg-[#F7FEE7] open:border-[#A8E063]/50",
+    openTint: "bg-[#F7FEE7] border-[#A8E063]/50",
     question: "ব্যবহার করতে কি টাকা লাগবে?",
     answer:
       "মূল হিসাব — পণ্য, বিক্রি, বাকি, ইনভয়েস — সবসময় বিনামূল্যে। Pro plan মাসে ৳৪৯৯, তাতে বাকি আদায়ের SMS রিমাইন্ডার আর রাতের রিপোর্টের মতো বাড়তি সুবিধা পাবেন।",
@@ -2265,7 +2286,7 @@ const faqs = [
   {
     tag: "বাকি খাতা",
     tint: "bg-[#EDE9FE]",
-    openTint: "open:bg-[#F5F3FF] open:border-[#C4B5FD]/60",
+    openTint: "bg-[#F5F3FF] border-[#C4B5FD]/60",
     question: "বাকির হিসাব কীভাবে রাখব?",
     answer:
       "গ্রাহকের নাম ও মোবাইল নম্বর যোগ করে রাখুন। বিক্রির সময় 'বাকি' বেছে নিলেই সেই গ্রাহকের নামে বাকি জমা হবে। টাকা পেলে এক ক্লিকেই হিসাব আপডেট, আর Pro থাকলে গ্রাহককে SMS রিমাইন্ডারও পাঠাতে পারবেন।",
@@ -2273,7 +2294,7 @@ const faqs = [
   {
     tag: "নিরাপত্তা",
     tint: "bg-[#FEF3C7]",
-    openTint: "open:bg-[#FFF8E1] open:border-[#F6D34A]/50",
+    openTint: "bg-[#FFF8E1] border-[#F6D34A]/50",
     question: "আমার দোকানের তথ্য কি নিরাপদ থাকবে?",
     answer:
       "হ্যাঁ। প্রতিটা দোকানের হিসাব আলাদা থাকে — আপনার তথ্য শুধু আপনিই দেখতে পারবেন, অন্য কোনো দোকানদার দেখতে পাবে না। পাসওয়ার্ড এনক্রিপ্ট করে সংরক্ষণ করা হয়।",
@@ -2281,7 +2302,7 @@ const faqs = [
   {
     tag: "কর্মচারী",
     tint: "bg-[#ECFCCB]",
-    openTint: "open:bg-[#F7FEE7] open:border-[#A8E063]/50",
+    openTint: "bg-[#F7FEE7] border-[#A8E063]/50",
     question: "কর্মচারীকে কি আলাদা লগইন দেওয়া যাবে?",
     answer:
       "যাবে। মালিক কর্মচারীকে ইমেইলে আমন্ত্রণ পাঠাতে পারবেন। কর্মচারী বিক্রি ও হিসাবের কাজ করতে পারবে, কিন্তু বিলিং বা অ্যাডমিন অংশে ঢুকতে পারবে না — সেটা শুধু মালিকের জন্য।",
@@ -2337,42 +2358,15 @@ function Faq() {
 
         <div className="space-y-3.5 lg:col-span-3">
           {faqs.map((faq, i) => (
-            <details
+            <FaqItem
               key={faq.question}
-              data-reveal="right"
-              data-reveal-delay={i * 70}
-              className={cn(
-                "group rounded-[22px] border border-neutral-200/70 bg-white px-5 py-5 sm:px-6 shadow-[0_12px_32px_-22px_rgba(60,50,20,0.35)] transition-colors duration-300",
-                faq.openTint,
-              )}
-            >
-              <summary className="flex cursor-pointer list-none items-center gap-3 sm:gap-4 [&::-webkit-details-marker]:hidden">
-                <span className="flex-1">
-                  <span
-                    className={cn(
-                      "mb-1.5 inline-block rounded-full px-3 py-1 text-xs font-bold text-neutral-700",
-                      faq.tint,
-                    )}
-                  >
-                    {faq.tag}
-                  </span>
-                  <span className="block text-base leading-snug font-extrabold text-neutral-900 sm:text-[17px]">
-                    {faq.question}
-                  </span>
-                </span>
-                <span
-                  className={cn(
-                    "flex size-9 shrink-0 items-center justify-center rounded-full text-neutral-800 transition-transform duration-300 group-open:rotate-45",
-                    faq.tint,
-                  )}
-                >
-                  <Plus className="size-4" />
-                </span>
-              </summary>
-              <p className="mt-3 text-[15px] sm:pr-[52px] leading-[1.8] font-medium text-neutral-600">
-                {faq.answer}
-              </p>
-            </details>
+              tag={faq.tag}
+              tint={faq.tint}
+              openTint={faq.openTint}
+              question={faq.question}
+              answer={faq.answer}
+              revealDelay={i * 70}
+            />
           ))}
         </div>
       </div>
