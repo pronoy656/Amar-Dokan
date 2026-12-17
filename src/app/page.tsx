@@ -38,6 +38,8 @@ import {
 import { cn } from "@/lib/utils";
 import { CountUp, ScrollReveal } from "@/components/landing/scroll-reveal";
 import { InstallButton } from "@/components/landing/install-button";
+import { Logo } from "@/components/brand/logo";
+import { VideoButton } from "@/components/landing/video-modal";
 import { FaqItem } from "@/components/landing/faq-item";
 
 /* ------------------------------------------------------------------ */
@@ -329,9 +331,7 @@ function Nav() {
     <header className="sticky top-3 z-50 mx-auto w-full max-w-6xl px-3 sm:top-4 sm:px-6">
       <div className="flex items-center gap-2 rounded-full border border-white/70 bg-white/75 py-2 pr-2 pl-3 shadow-[0_10px_36px_rgba(60,50,20,0.10)] backdrop-blur-xl sm:gap-4 sm:py-2.5 sm:pr-2.5 sm:pl-4">
         <Link href="/" className="flex items-center gap-2.5">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#0E7A5F] to-[#0B6350] text-white sm:size-10">
-            <Store className="size-4.5 sm:size-5" />
-          </span>
+          <Logo className="size-9 shrink-0 sm:size-10" />
           <span className="text-base font-extrabold tracking-tight whitespace-nowrap text-neutral-900 sm:text-lg">
             আমার দোকান
           </span>
@@ -428,12 +428,7 @@ function Hero() {
 
       <div className="motion-safe:animate-fade-up mx-auto mt-9 flex max-w-sm flex-col items-stretch justify-center gap-6 sm:gap-7 [animation-delay:320ms] sm:max-w-none sm:items-center">
         <div className="flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
-        <a
-          href="#dashboard"
-          className="rounded-full bg-[#F6D34A] px-9 py-4 text-center text-base font-bold text-neutral-900 transition duration-300 hover:-translate-y-0.5 hover:bg-[#f2c93c]"
-        >
-          ডেমো দেখুন
-        </a>
+        <VideoButton />
         <Link
           href="/register"
           className="group inline-flex items-center justify-center gap-1.5 rounded-full bg-white/70 px-4 py-3.5 text-base font-bold text-neutral-800 transition hover:bg-white sm:bg-transparent sm:py-3"
@@ -2573,9 +2568,7 @@ function Footer() {
       <div className="mx-auto grid w-full max-w-6xl grid-cols-2 gap-x-6 gap-y-10 px-5 py-12 sm:px-8 sm:py-14 md:grid-cols-4">
         <div className="col-span-2 md:col-span-1">
           <div className="flex items-center gap-2">
-            <span className="flex size-9 items-center justify-center rounded-xl bg-[#F6D34A] text-neutral-900">
-              <Store className="size-5" />
-            </span>
+            <Logo className="size-9 shrink-0" />
             <span className="text-lg font-extrabold tracking-tight text-white">
               আমার দোকান
             </span>

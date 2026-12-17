@@ -20,10 +20,36 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Amar Dokan — দোকানের হিসাব, এক ক্লিকে",
+  metadataBase: new URL("https://amar-dokan-amber.vercel.app"),
+  title: "আমার দোকান — দোকানের হিসাব এখন একদম সহজ",
   description:
-    "Small-shop management for Bangladesh — POS, inventory, invoices, customer dues (বাকি) and daily reports in one place.",
+    "বাংলাদেশের ছোট দোকানের জন্য সহজ হিসাবের সফটওয়্যার — স্টক, বিক্রি (POS), বাকি খাতা, ইনভয়েস আর প্রতিদিনের রিপোর্ট এক জায়গায়। মোবাইল থেকেই চলবে।",
   applicationName: "Amar Dokan",
+  icons: {
+    icon: [
+      { url: "/logo.svg", type: "image/svg+xml" },
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
+  },
+  openGraph: {
+    type: "website",
+    locale: "bn_BD",
+    url: "https://amar-dokan-amber.vercel.app",
+    siteName: "আমার দোকান",
+    title: "আমার দোকান — দোকানের হিসাব এখন একদম সহজ",
+    description:
+      "স্টক, বিক্রি, বাকি খাতা আর ইনভয়েস — সব হিসাব এক জায়গায়। বাংলাদেশের ছোট দোকানের জন্য তৈরি।",
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "আমার দোকান লোগো" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "আমার দোকান — দোকানের হিসাব এখন একদম সহজ",
+    description:
+      "স্টক, বিক্রি, বাকি খাতা আর ইনভয়েস — সব হিসাব এক জায়গায়।",
+    images: ["/opengraph-image"],
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
@@ -35,7 +61,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#4c1d95",
+  themeColor: "#0B6350",
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
