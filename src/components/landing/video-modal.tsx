@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Play, X } from "lucide-react";
 
 export function VideoButton() {
@@ -17,11 +18,12 @@ export function VideoButton() {
       if (e.key === "Escape") setOpen(false);
     };
     document.addEventListener("keydown", onKey);
+    const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     videoRef.current?.play().catch(() => {});
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
+      document.body.style.overflow = prevOverflow;
     };
   }, [open]);
 
@@ -38,36 +40,38 @@ export function VideoButton() {
         ভিডিও দেখুন
       </button>
 
-      {open && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="আমার দোকান পরিচিতি ভিডিও"
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-neutral-950/80 p-4 backdrop-blur-sm"
-          onClick={() => setOpen(false)}
-        >
+      {open &&
+        createPortal(
           <div
-            className="relative w-full max-w-[400px] overflow-hidden rounded-[28px] bg-black shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label="আমার দোকান পরিচিতি ভিডিও"
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-neutral-950/80 p-4 backdrop-blur-sm"
+            onClick={() => setOpen(false)}
           >
-            <button
-              type="button"
-              aria-label="ভিডিও বন্ধ করুন"
-              onClick={() => setOpen(false)}
-              className="absolute top-3 right-3 z-10 flex size-9 items-center justify-center rounded-full bg-black/55 text-white transition hover:bg-black/80"
+            <div
+              className="relative aspect-[9/16] max-h-[90dvh] w-[min(400px,92vw,calc(90dvh*9/16))] overflow-hidden rounded-[28px] bg-black shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
             >
-              <X className="size-5" />
-            </button>
-            <video
-              ref={videoRef}
-              src="/videos/amar-dokan-marketing.mp4"
-              controls
-              playsInline
-              className="aspect-[9/16] max-h-[86vh] w-full object-contain"
-            />
-          </div>
-        </div>
-      )}
+              <button
+                type="button"
+                aria-label="ভিডিও বন্ধ করুন"
+                onClick={() => setOpen(false)}
+                className="absolute top-3 right-3 z-10 flex size-9 items-center justify-center rounded-full bg-black/55 text-white transition hover:bg-black/80"
+              >
+                <X className="size-5" />
+              </button>
+              <video
+                ref={videoRef}
+                src="/videos/amar-dokan-marketing.mp4"
+                controls
+                playsInline
+                className="h-full w-full object-contain"
+              />
+            </div>
+          </div>,
+          document.body,
+        )}
     </>
   );
 }
