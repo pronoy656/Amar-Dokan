@@ -39,7 +39,7 @@ import { cn } from "@/lib/utils";
 import { CountUp, ScrollReveal } from "@/components/landing/scroll-reveal";
 import { InstallButton } from "@/components/landing/install-button";
 import { Logo } from "@/components/brand/logo";
-import { VideoButton } from "@/components/landing/video-modal";
+import { StoryVideo, VideoButton } from "@/components/landing/video-modal";
 import { FaqItem } from "@/components/landing/faq-item";
 
 /* ------------------------------------------------------------------ */
@@ -2307,6 +2307,22 @@ function Branding() {
   );
 }
 
+/* --------------------------- story video --------------------------- */
+
+function StorySection() {
+  return (
+    <section id="story" className="mx-auto w-full max-w-6xl scroll-mt-24 px-5 pb-16 sm:px-8 sm:pb-24">
+      <SectionHeading
+        title="একজন দোকানদারের গল্প"
+        sub="খাতায় হিসাবের গরমিল থেকে ফোনেই সব হিসাব — ছোট্ট গল্পে দেখুন আমার দোকান কীভাবে কাজ করে।"
+      />
+      <div data-reveal="zoom" className="mx-auto mt-10 max-w-4xl sm:mt-12">
+        <StoryVideo />
+      </div>
+    </section>
+  );
+}
+
 /* ----------------------------- pricing ----------------------------- */
 
 function Pricing() {
@@ -2667,6 +2683,7 @@ export default function LandingPage() {
       <AppIntro />
       <Integrations />
       <Branding />
+      <StorySection />
       <Pricing />
       <Faq />
       <Cta />
