@@ -157,9 +157,19 @@ prisma/
 
 ---
 
+## 📌 Project Status (December 2026)
+
+- **Live:** [amar-dokan-amber.vercel.app](https://amar-dokan-amber.vercel.app) — installable as a PWA
+- **Quality:** 169 automated tests, with GitHub Actions CI on Node 20 and 22 plus a production build
+- **Companion app:** the Flutter UI lives in [pronoy656/amar-dokan-app](https://github.com/pronoy656/amar-dokan-app) (UI-first with mock data; API connection is next)
+- **Architecture notes:** see [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
+- **Before a real production launch:** configure SMS/SMTP providers, rotate demo credentials, and remove the testing Quick Access accounts
+
+---
+
 ## 🗺️ Roadmap
 
-- [ ] Deploy to Vercel with a public demo
+- [x] Deploy to Vercel with a public demo — [amar-dokan-amber.vercel.app](https://amar-dokan-amber.vercel.app)
 - [ ] **Owner WhatsApp report** — nightly summary on WhatsApp as well as email (Pro)
 - [ ] Staff audit log
 - [ ] Per-product profit report
