@@ -3,6 +3,7 @@ import { Wallet, CalendarDays, CalendarRange } from "lucide-react";
 import { db } from "@/lib/db";
 import {
   addDhakaDays,
+  formatDhakaDateParam,
   startOfDhakaDay,
   startOfDhakaMonth,
 } from "@/lib/dhaka-time";
@@ -97,8 +98,9 @@ export default async function ExpensesPage() {
           title: expense.title,
           amount: Number(expense.amount),
           note: expense.note,
-          date: expense.createdAt.toISOString().slice(0, 10),
+          date: formatDhakaDateParam(expense.createdAt),
           displayDate: expense.createdAt.toLocaleDateString("en-GB", {
+            timeZone: "Asia/Dhaka",
             day: "numeric",
             month: "short",
             year: "numeric",
