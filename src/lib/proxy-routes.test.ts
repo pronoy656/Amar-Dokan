@@ -13,6 +13,7 @@ describe("isProtectedPage", () => {
       "/reports",
       "/admin",
       "/billing",
+      "/platform-admin",
     ]) {
       expect(isProtectedPage(path)).toBe(true);
     }
@@ -27,6 +28,7 @@ describe("isProtectedPage", () => {
   it("does not match lookalike prefixes", () => {
     expect(isProtectedPage("/administrator")).toBe(false);
     expect(isProtectedPage("/billing-info")).toBe(false);
+    expect(isProtectedPage("/platform-administrator")).toBe(false);
   });
 });
 

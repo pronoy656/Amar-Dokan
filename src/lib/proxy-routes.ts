@@ -19,6 +19,9 @@ const PROTECTED_PAGE_PREFIXES = [
   "/reports",
   "/admin",
   "/billing",
+  // Cross-shop platform stats — the most sensitive dashboard page,
+  // so it must not be the one page missing from this guard.
+  "/platform-admin",
 ] as const;
 
 /**

@@ -39,6 +39,7 @@ export const config = {
     "/reports/:path*",
     "/admin/:path*",
     "/billing/:path*",
+    "/platform-admin/:path*",
     "/api/admin/:path*",
     "/api/reports/:path*",
     "/api/payments/subscription",
